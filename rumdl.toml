@@ -1,0 +1,4 @@
+# The Markdown linter covers the .md notes. The .mdx pages hold JSX components and imports it cannot
+# parse, so remark (bun run lint:mdx) checks those instead.
+[global]
+exclude = ["**/*.mdx", "node_modules", "dist"]

@@ -7,3 +7,5 @@ dist
 .rumdl_cache
 # scratch logs and scripts written by the planner and worker
 content/handoff/tmp/
+# compiled copies of the .mdx pages for the type check
+.mdx-check/
