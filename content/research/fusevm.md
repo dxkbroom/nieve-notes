@@ -10,7 +10,7 @@ updated: 2026-12-10
 > crate `fusevm 0.26.7` in `~/.cargo/registry/src/index.crates.io-*/fusevm-0.26.7/`, the version
 > strykelang pins (`strykelang/Cargo.toml:181`, features `jit`, `jit-disk-cache`, `aot`, `ffi`)
 > and zshrs pins with `rkyv-archive` added (`zshrs/Cargo.toml:198`). Paths below are relative to
-> that crate. Upstream: [github.com/MenkeTechnologies/fusevm](https://github.com/MenkeTechnologies/fusevm).
+> that crate. Upstream: [MenkeTechnologies/fusevm](https://github.com/MenkeTechnologies/fusevm).
 
 ## What it is
 

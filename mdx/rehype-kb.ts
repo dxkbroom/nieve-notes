@@ -6,7 +6,8 @@
  */
 import { figureHtml, figureOf, hastFromHtml } from '../src/lib/code-figure'
 
-const REPO = 'https://github.com/dxkbroom/nieve'
+import { sourceCitationHtml, sourcePreview } from '../src/lib/source-citation'
+import { REPO } from '../src/lib/status-data'
 
 type Node = {
   type: string
@@ -36,13 +37,14 @@ function metaAttrs(meta: string): Record<string, string> {
   return attrs
 }
 
-function codeFigure(code: Node): Node {
+function codeFigure(code: Node, revision?: string): Node {
   const text = textOf(code).replace(/\n$/, '')
   const lang = String(((code.properties?.className as string[] | undefined) ?? []).find((cl) => cl.startsWith('language-'))?.slice(9) ?? 'text')
   const attrs = metaAttrs(code.data?.meta ?? '')
   // The figure is built as HTML by the shared code-figure module, the same as for markdown pages.
   // MDX cannot compile raw HTML nodes, so parse the HTML into hast elements.
-  return { type: 'kb-fragment', children: hastFromHtml(figureHtml(figureOf(lang, attrs, text))) } as unknown as Node
+  const preview = lang === 'source-preview' && attrs.source ? sourcePreview(text, attrs.source, revision) : undefined
+  return { type: 'kb-fragment', children: hastFromHtml(preview ?? figureHtml(figureOf(lang, attrs, text))) } as unknown as Node
 }
 
 const COMMIT = /^(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,10}$/
@@ -68,7 +70,9 @@ function prLinks(value: string): Node[] {
 }
 
 export default function rehypeKb() {
-  return (tree: Node) => {
+  return (tree: Node, file: { value: string | Uint8Array }) => {
+    const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(String(file.value))?.[1]
+    const revision = /^nieve_revision:[ \t]*"?([0-9a-f]{40})"?[ \t]*\r?$/m.exec(frontmatter ?? '')?.[1]
     const seen = new Map<string, number>()
     let seenTitle = false
 
@@ -83,7 +87,7 @@ export default function rehypeKb() {
         }
         const tag = child.type === 'element' ? child.tagName : undefined
         if (tag === 'pre' && child.children?.[0]?.tagName === 'code') {
-          next.push(...(codeFigure(child.children[0]).children ?? []))
+          next.push(...(codeFigure(child.children[0], revision).children ?? []))
           continue
         }
         if (tag && /^h[1-6]$/.test(tag)) {
@@ -101,9 +105,17 @@ export default function rehypeKb() {
           next.push(child)
           continue
         }
-        if (tag === 'code' && !skip && child.children?.length === 1 && child.children[0].type === 'text' && COMMIT.test(child.children[0].value ?? '')) {
-          next.push(link(REPO + '/commit/' + child.children[0].value, [child]))
-          continue
+        if (tag === 'code' && !skip && child.children?.length === 1 && child.children[0].type === 'text') {
+          const value = child.children[0].value ?? ''
+          const citation = sourceCitationHtml(value, revision)
+          if (citation) {
+            next.push(...hastFromHtml(citation) as unknown as Node[])
+            continue
+          }
+          if (COMMIT.test(value)) {
+            next.push(link(REPO + '/commit/' + value, [child]))
+            continue
+          }
         }
         if (child.type === 'text' && !skip) {
           next.push(...prLinks(child.value ?? ''))

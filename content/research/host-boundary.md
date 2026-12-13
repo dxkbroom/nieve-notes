@@ -6,6 +6,8 @@ order: 40
 updated: 2026-12-10
 ---
 
+> Nieve source citations use [commit 37a81e8](https://github.com/dxkbroom/nieve/commit/37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9).
+
 ## The short answer
 
 - **Lua** crosses the boundary **synchronously at every host call**: Lua calls a C function on the
@@ -17,7 +19,7 @@ updated: 2026-12-10
 - **FuseVM** today runs host code synchronously inside the dispatch loop (builtins, extension
   handlers, host traits), and also has a park-and-resume pattern for its scheduler.
 - **Nieve's docs** pick the Monty side: a host-backed operation suspends the guest and becomes a
-  typed request (`architecture.md:127-131`, `capabilities.md:23-25`).
+  typed request (`docs/architecture.md:127-131@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/capabilities.md:23-25@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 
 **Proposal.** In Nieve, control passes to the host at suspension points, and **every host-backed
 operation is a suspension point**. Not every suspension reaches the host, though: tasks waiting on
@@ -82,17 +84,17 @@ park the same way through the public `request_halt()` (`src/vm.rs:985-987`). See
 ## What Nieve's docs already say
 
 - "Host calls suspend the relevant guest computation and emit typed requests; Rust dispatches
-  operations and submits encoded responses." (`architecture.md:127-129`)
+  operations and submits encoded responses." (`docs/architecture.md:127-129@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`)
 - "Calling a host-backed operation suspends the relevant computation and returns a typed request
   to Rust." Reading a contextual reference "need not suspend if resolved locally"
-  (`capabilities.md:23-26`).
+  (`docs/capabilities.md:23-26@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 - The example `find_user` infers `suspend`, `throws DatabaseError` and `requires
-  replica_database` (`embedding.md:110-118`).
+  replica_database` (`docs/embedding.md:110-118@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 - The schematic driver loop polls with an instruction budget and handles `HostCall`,
   `CancelHostCall`, `ScopeOpened`, `ScopeClosing` and `Completed` events, and must not block other
-  guest tasks while one waits (`embedding.md:158-190`).
+  guest tasks while one waits (`docs/embedding.md:158-190@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 - Today, host package functions declare their effects in their `.nv` signatures; a host iterator
-  method can declare its `Next` effect (`embedding.md:196-201`). Automatic suspension of every host
+  method can declare its `Next` effect (`docs/embedding.md:196-201@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`). Automatic suspension of every host
   call is the documented direction, not something the analyzer does today.
 
 ## Proposal: the crossing points
@@ -152,6 +154,6 @@ loop {
 
 - Callback re-entrancy: can a host, while answering a request, call back into the same guest?
   Lua allows it (`lua_call` from a C function). Monty's model has no such path. The Nieve docs list
-  "callback reentrancy" as open (`capabilities.md:106-107`).
+  "callback reentrancy" as open (`docs/capabilities.md:106-107@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 - Whether host-driven calls into pure guest functions (the Ratatui "host-driven" shape in
-  `embedding.md:232-235`) should share the same `Progress` API or get a simpler synchronous one.
+  `docs/embedding.md:232-235@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`) should share the same `Progress` API or get a simpler synchronous one.

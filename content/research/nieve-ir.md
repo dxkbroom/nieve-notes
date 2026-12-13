@@ -4,16 +4,41 @@ summary: What the architecture already says about the IR, what exists today, and
 status: research + proposal
 order: 10
 updated: 2026-12-10
+nieve_revision: 37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9
 ---
 
 > **Reading guide.** Statements with a citation are what a source says. Paragraphs marked
-> **Proposal** are my suggestions for discussion, not decisions. Repo citations are against
-> `origin/main` at `37a81e8` (Dec 10, 2026, 4:13 AM UTC-6).
+> **Proposal** are my suggestions for discussion, not decisions.
+>
+> <span class="kb-source-snapshot">
+> <strong>Nieve source snapshot</strong>
+> <a class="kb-git-ref" href="https://github.com/dxkbroom/nieve/tree/main" target="_blank" rel="noreferrer" aria-label="Browse the main branch on GitHub"><span class="kb-git-branch" aria-hidden="true"></span> origin/main</a>
+> <a class="kb-git-ref" href="https://github.com/dxkbroom/nieve/commit/37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9" target="_blank" rel="noreferrer" aria-label="View pinned commit 37a81e8 on GitHub"><span class="kb-git-commit" aria-hidden="true"></span> 37a81e8</a>
+> <time datetime="2026-12-10T04:13:00-06:00" title="4:13 AM UTC−6">Dec 10, 2026</time>
+> </span>
 
 ## What the architecture already says
 
 The pipeline in the architecture doc puts an IR between the compiler and FuseVM
-(`docs/architecture.md:21-35`):
+(`docs/architecture.md:21-35`).
+
+~~~~source-preview source=docs/architecture.md:21-35
+```text
+Source / external resources / host descriptors
+                 |
+       Rust frontend and resolver
+                 |
+          Semantic database
+        /        |         \
+   Analyzer    Compiler    Documentation / LSP / lint
+                 |
+             Nieve IR
+                 |
+         FuseVM instructions
+                 |
+          Runtime / host
+```
+~~~~
 
 ```mermaid
 flowchart TD
@@ -37,18 +62,18 @@ What that doc treats as settled and what it leaves open:
 
 | Topic | Status in the docs | Source |
 | --- | --- | --- |
-| FuseVM is the execution foundation; reuse its instructions rather than build an independent VM | Design baseline | `architecture.md:10-11` |
-| Compile-time and runtime have distinct capability environments | Requirement ("must") | `architecture.md:41-44` |
-| Reusing FuseVM for compile-time evaluation | "Preferred implementation direction, not yet a verified integration contract" | `architecture.md:42-43`, `comptime.md:124-125` |
-| General runtime lowering and execution | "Still planned" | `architecture.md:48-50` |
-| Host calls suspend the guest and emit typed requests | "Desired integration contract, not a verified FuseVM feature set" | `architecture.md:127-131` |
-| Representation of effects in IR/ABI | Open | `effects.md:151-152` |
-| Runtime representation and execution of compile-time features | "Deliberately deferred" | `comptime.md:131-132` |
-| Memory management, runtime ownership | Open | `embedding.md:94-97` |
+| FuseVM is the execution foundation; reuse its instructions rather than build an independent VM | Design baseline | `docs/architecture.md:10-11` |
+| Compile-time and runtime have distinct capability environments | Requirement ("must") | `docs/architecture.md:41-44` |
+| Reusing FuseVM for compile-time evaluation | "Preferred implementation direction, not yet a verified integration contract" | `docs/architecture.md:42-43`, `docs/comptime.md:124-125` |
+| General runtime lowering and execution | "Still planned" | `docs/architecture.md:48-50` |
+| Host calls suspend the guest and emit typed requests | "Desired integration contract, not a verified FuseVM feature set" | `docs/architecture.md:127-131` |
+| Representation of effects in IR/ABI | Open | `docs/effects.md:151-152` |
+| Runtime representation and execution of compile-time features | "Deliberately deferred" | `docs/comptime.md:131-132` |
+| Memory management, runtime ownership | Open | `docs/embedding.md:94-97` |
 
 The semantic database already records per-callable effect sets: typed expected errors, named
 requirements and suspension, plus optional dependencies and pending managed-lifetime effects
-(`architecture.md:112-118`). Whatever the IR is, it has to carry those, because the runtime
+(`docs/architecture.md:112-118`). Whatever the IR is, it has to carry those, because the runtime
 boundary depends on them.
 
 ## What exists today: the compile-time evaluator IR
@@ -57,16 +82,16 @@ The only IR in the codebase is the compile-time evaluator's, in
 `crates/nieve_analysis/src/eval/mod.rs`. It is a typed **tree** (not a CFG) that the evaluator
 walks directly:
 
-- Expressions (`eval/mod.rs:33-71`): `Value`, `Local`, `Block`, `If`, `Match`,
+- Expressions (`crates/nieve_analysis/src/eval/mod.rs:33-71`): `Value`, `Local`, `Block`, `If`, `Match`,
   `Invoke(Intrinsic, …)`, `Reflect`, `Literal`, `Attribute`, `Call { target: BodyKey, … }`,
   `List`, `Map`, `Variant`, `Record`, `Field`.
-- Statements (`eval/mod.rs:97-100`): `Bind`, `Assign`, `Evaluate`, `For`.
-- Failures (`eval/mod.rs:111-125`) include `FuelLimit`, `DepthLimit`, `ValueLimit`, `Overflow`,
+- Statements (`crates/nieve_analysis/src/eval/mod.rs:97-100`): `Bind`, `Assign`, `Evaluate`, `For`.
+- Failures (`crates/nieve_analysis/src/eval/mod.rs:111-125`) include `FuelLimit`, `DepthLimit`, `ValueLimit`, `Overflow`,
   `DivideByZero` and `Thrown`.
-- Budgets: `FUEL_LIMIT = 10_000`, `DEPTH_LIMIT = 128` (`eval/mod.rs:28-29`).
+- Budgets: `FUEL_LIMIT = 10_000`, `DEPTH_LIMIT = 128` (`crates/nieve_analysis/src/eval/mod.rs:28-29`).
 - The module doc says it evaluates "without a session, host, or runtime environment"
-  (`eval/mod.rs:1`), and `docs/comptime.md:74` says "the evaluator has no host callbacks or
-  suspension". Helper parameters must be immutable (`comptime.md:72-74`), which is what the
+  (`crates/nieve_analysis/src/eval/mod.rs:1`), and `docs/comptime.md:74` says "the evaluator has no host callbacks or
+  suspension". Helper parameters must be immutable (`docs/comptime.md:72-74`), which is what the
   write-back decision in the strings batch changes.
 
 The earlier architecture review in the planning folder made three points that still apply:
@@ -79,20 +104,20 @@ a suspend function, or a CPS-able control flow" in the IR (`:111`).
 These requirements come straight from the docs:
 
 - **Resolved identities.** Overloads, named operations and imports are resolved by declaration
-  identity, not spelling (`architecture.md:92-97`, `requirements.md` "declaration identity").
+  identity, not spelling (`docs/architecture.md:92-97`, `docs/requirements.md` "declaration identity").
 - **Effects per call site.** `throws`, `suspend` and `requires` ceilings and inferred sets
-  (`effects.md:7-13`). Argument effects and invocation effects are tracked separately
-  (`effects.md:35-38`).
+  (`docs/effects.md:7-13`). Argument effects and invocation effects are tracked separately
+  (`docs/effects.md:35-38`).
 - **Typed errors without exceptions in the surface language.** `throw`, `try` and `try_report` are
-  compiler-recognized callables (`architecture.md:122-124`, `effects.md:71-89`).
+  compiler-recognized callables (`docs/architecture.md:122-124`, `docs/effects.md:71-89`).
 - **Writable places.** `var` parameters take a place with `&` and need exclusive access;
-  collection storage has value semantics with copy-on-write (`bindings.md:260-263`).
+  collection storage has value semantics with copy-on-write (`docs/bindings.md:260-263`).
 - **Managed lifetimes.** `resource_scope` and `task_scope` over a runtime lifetime tree;
   `defer`, `using` and `spawn` are library code over trusted runtime primitives
-  (`architecture.md:120-125`, `resources.md:7-15`, `resources.md:194-210`).
+  (`docs/architecture.md:120-125`, `docs/resources.md:7-15`, `docs/resources.md:194-210`).
 - **Requirements and host calls.** A requirement read need not suspend; a host-backed operation
   suspends and becomes a typed request carrying execution, task, scope, requirement, callable,
-  arguments and source span (`capabilities.md:21-26`, `embedding.md:120-139`).
+  arguments and source span (`docs/capabilities.md:21-26`, `docs/embedding.md:120-139`).
 
 ## Proposal: three lowering stages
 
@@ -101,11 +126,11 @@ stages after it.
 
 ### Stage 1: checked bodies to HIR
 
-Input: the cached `infer_body` result per function (`architecture.md:64-82`). Output: a typed tree
+Input: the cached `infer_body` result per function (`docs/architecture.md:64-82`). Output: a typed tree
 where everything implicit is explicit:
 
 - every call names a declaration identity, with default arguments filled in and labels gone;
-- pipelines are desugared (`$$` becomes one temporary, as `value_flow.md` specifies);
+- pipelines are desugared (`$$` becomes one temporary, as `docs/value_flow.md` specifies);
 - trailing lambdas, partial application and composition become ordinary closures;
 - each call carries its resolved effect set and a source span;
 - generic calls keep their type arguments (whether to monomorphize is decided at stage 2).
@@ -125,7 +150,7 @@ A control-flow graph of basic blocks over typed locals. It makes control explici
 - `var` arguments lower to **copy-in/copy-out**: the callee returns the final value of each
   writable parameter as an extra result and the caller stores it back. This is the same
   write-back rule decided for the compile-time evaluator, and exclusive access
-  (`bindings.md:260`) is what makes it equivalent to mutation in place;
+  (`docs/bindings.md:260`) is what makes it equivalent to mutation in place;
 - scope open/close, finalizer registration and host requests are explicit instructions, not
   library calls the backend has to recognize.
 
@@ -182,8 +207,8 @@ the chunk small and keeps compile-time evaluation simple; monomorphize hot numer
 **Proposal.** Once stage 2 exists, the compile-time evaluator can run Nieve IR instead of its own
 tree. It would be a FuseVM instance with no host-call handler installed, so any host-call op is a
 compile error, which matches "the evaluator has no host callbacks or suspension"
-(`comptime.md:74`). The existing fuel and depth limits become instruction and frame limits. This is
-the integration the docs call a preferred direction (`architecture.md:42-43`) and it removes the
+(`docs/comptime.md:74`). The existing fuel and depth limits become instruction and frame limits. This is
+the integration the docs call a preferred direction (`docs/architecture.md:42-43`) and it removes the
 need for a second implementation of interpolation in constants.
 
 ## Unknowns
@@ -192,6 +217,6 @@ need for a second implementation of interpolation in constants.
   nothing.
 - How the effect algebra (`satisfy`, `errors_of`, `without_errors`, `complete_scope`) shows up
   at run time. Most of it should erase after checking, but pending finalization effects need
-  runtime scope bookkeeping (`effects.md:100-108`).
+  runtime scope bookkeeping (`docs/effects.md:100-108`).
 - Whether closures capture by value only. Capture rules for `var` are partly specified ("only be
-  captured by a lambda called in place", `bindings.md:261-262`).
+  captured by a lambda called in place", `docs/bindings.md:261-262`).

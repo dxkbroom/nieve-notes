@@ -4,6 +4,7 @@ summary: Proposal to introduce named contextual requirements into Nieve now, man
 status: proposal
 order: 15
 updated: 2026-12-10
+nieve_revision: 142b3ebca2e54b2827160b8b178a14605a98069b
 ---
 
 > **Status.** A proposal, pending review. It turns the preferred direction in
@@ -24,7 +25,7 @@ updated: 2026-12-10
 | `docs/context.md` | `Context<R>` values keyed by requirement identity, `provide(context) { }` as a compiler-recognized callable, `satisfy(E, R)`. |
 | `docs/effects.md` | `effect E` binders on callbacks; `satisfy`, `errors_of`, `without_errors`; `complete_scope(E, resource_scope)` as a sketch for pending effects. |
 | `docs/capabilities.md` | `#[requires(_ capability: String)]` in `nv::lang::capability`: stored, not enforced, "a placeholder until the requirement syntax above settles". |
-| Grammar (`tree-sitter-nieve/grammar.js`) | No `requirement` declaration and no `requires` clause. The effect clause is `throws T` or `effects (suspend [throws T] \| op(x) \| projection)`. Precedents for a new declaration kind exist: `operation name;` and `diagnostic name;`. |
+| Grammar (`crates/tree-sitter-nieve/grammar.js`) | No `requirement` declaration and no `requires` clause. The effect clause is `throws T` or `effects (suspend [throws T] \| op(x) \| projection)`. Precedents for a new declaration kind exist: `operation name;` and `diagnostic name;`. |
 | Bundled library | `nv::control::provide<C, T, effect E>(_ context: C, _ action: function() -> T effects E) -> T effects E` is a lang item (`#[compiler::lang("provide")]`, intrinsic `context.provide`), with an untyped context and no discharge. No `coroutine_scope`, `launch` or `using` declarations. |
 | Checker | Infers `suspend` and `throws`, including effect-polymorphic callbacks. Nothing tracks requirements. Attribute parameters resolve `ModuleRef`, `TypeRef`, `CallableRef`, `ParamRef` and `LintRef`; there is no `RequirementRef`. |
 

@@ -56,6 +56,17 @@ second snippet
 Use `title=name.ext` on a normal fence to set the file name shown in the header.
 Nieve fences (`nieve`) are highlighted as Rust until Nieve has a grammar the highlighter knows.
 
+### Source citations
+
+Markdown and MDX both support Nieve citations. Set `nieve_revision` in frontmatter to the full
+commit SHA, then write a repository-relative path in backticks, such as
+`docs/architecture.md:21-35`. A citation can also include its own revision as
+`path/to/file.rs:10-20@<full-commit-sha>`. Use the explicit form in notes that mix repositories
+or snapshots. Check the path and lines at the cited commit before publishing.
+
+To include a collapsible excerpt, put the exact cited text in a `source-preview` fence with
+`source=path/to/file:10-20`. The same revision rules apply to previews.
+
 ## Stack
 
 TanStack Start 2.0.0-rc.12 (Solid), Solid 2.0.5, Vite 8, Tailwind CSS 4, @subf/ui 0.3.0,

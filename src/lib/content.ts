@@ -4,6 +4,7 @@ import mdxSources from 'virtual:mdx-sources'
 import { slugify } from './slug'
 import { figureHtml, figureOf } from './code-figure'
 import { REPO } from './status-data'
+import { sourceCitationHtml, sourcePreview } from './source-citation'
 
 /** Every markdown file under /content, bundled at build time as raw text. */
 const files = import.meta.glob(['/content/**/*.md', '!/content/handoff/tmp/**'], {
@@ -163,7 +164,7 @@ const COMMIT = /^(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,10}$/
  */
 function citationBreaks(html: string): string {
   return html.replace(/<table>([\s\S]*?)<\/table>/g, (table: string, inner: string) => {
-    if (!/<td[^>]*>[\s\S]*?<code>[^<]*<\/code>/.test(inner)) return table
+    if (!/<td[^>]*>[\s\S]*?(?:<code>|class="kb-source-cite")/.test(inner)) return table
     let cited = false
     const headers = [...(inner.match(/<th[^>]*>([\s\S]*?)<\/th>/g) ?? [])].map((th) =>
       th.replace(/<[^>]+>/g, '').trim().replace(/"/g, '&quot;'),
@@ -173,6 +174,7 @@ function citationBreaks(html: string): string {
       let i = 0
       return '<tr>' + cells.replace(/<td([^>]*)>([\s\S]*?)<\/td>/g, (_m, attrs: string, cell: string) => {
         const label = headers[i++]
+        if (cell.includes('class="kb-source-cite"')) cited = true
         const marked = cell.replace(/<code>([^<]*)<\/code>/g, (code: string, text: string) => {
           if (!/\.[a-z]+[:\d]|:\d/.test(text)) return code
           cited = true
@@ -186,7 +188,7 @@ function citationBreaks(html: string): string {
 }
 
 /** Link PR numbers (#162) to the pull request and hash-like code spans to the commit, outside links, code blocks and headings. */
-function linkRefs(html: string): string {
+function linkRefs(html: string, revision?: string): string {
   const toks = html.match(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g) ?? []
   const out: string[] = []
   let a = 0
@@ -202,9 +204,17 @@ function linkRefs(html: string): string {
         if (name === 'a') a += d
         else if (name === 'pre' || name === 'figure') pre += d
         else if (/^h[1-6]$/.test(name)) head += d
-        else if (name === 'code' && d === 1 && !a && !pre && !head && toks[i + 2] === '</code>' && COMMIT.test(toks[i + 1] ?? '')) {
-          const sha = toks[i + 1]
-          out.push('<a href="' + REPO + '/commit/' + sha + '" target="_blank" rel="noreferrer"><code>' + sha + '</code></a>')
+        else if (name === 'code' && d === 1 && !a && !pre && !head && toks[i + 2] === '</code>' && toks[i + 1][0] !== '<') {
+          const value = toks[i + 1]
+          const citation = sourceCitationHtml(value, revision)
+          if (citation) {
+            out.push(citation)
+          } else if (COMMIT.test(value)) {
+            out.push('<a href="' + REPO + '/commit/' + value + '" target="_blank" rel="noreferrer"><code>' + value + '</code></a>')
+          } else {
+            out.push(t)
+            continue
+          }
           i += 2
           continue
         }
@@ -222,7 +232,7 @@ function linkRefs(html: string): string {
   return out.join('')
 }
 
-function render(body: string, dir: string): { html: string; headings: Heading[] } {
+function render(body: string, dir: string, revision?: string): { html: string; headings: Heading[] } {
   const headings: Heading[] = []
   const seen = new Map<string, number>()
   let seenTitle = false
@@ -230,6 +240,11 @@ function render(body: string, dir: string): { html: string; headings: Heading[] 
   marked.use({
     renderer: {
       ...commonRenderer(dir),
+      code(token) {
+        const { lang, attrs } = parseInfo(token.lang ?? '')
+        return (lang === 'source-preview' && attrs.source ? sourcePreview(token.text, attrs.source, revision) : undefined)
+          ?? codePlaceholder(token)
+      },
       heading(token) {
         // The page header already shows the title, so the first h1 is not repeated in the body.
         if (token.depth === 1 && !seenTitle) {
@@ -246,7 +261,7 @@ function render(body: string, dir: string): { html: string; headings: Heading[] 
       },
     },
   })
-  return { html: citationBreaks(linkRefs(marked.parse(body, { async: false }) as string)), headings }
+  return { html: citationBreaks(linkRefs(marked.parse(body, { async: false }) as string, revision)), headings }
 }
 
 /** Body text with fenced code removed, as lines. */
@@ -390,7 +405,7 @@ function load(): Note[] {
       const folder = top === 'language' || top === 'handoff' ? parts.slice(1) : parts
       const heading = /^#\s+(.+)$/m.exec(body)?.[1]?.trim()
       const mdDir = dir === 'meta' ? '' : dir
-      const rendered = kind === 'md' ? render(body, mdDir) : { html: '', headings: mdxHeadings(body) }
+      const rendered = kind === 'md' ? render(body, mdDir, data.nieve_revision) : { html: '', headings: mdxHeadings(body) }
       const title = data.title ?? (heading ? plain(heading) : base)
       const text = kind === 'md' ? proseLines(body).join(' ').replace(/\s+/g, ' ').toLowerCase().slice(0, 12000) : mdxText(body)
       return {

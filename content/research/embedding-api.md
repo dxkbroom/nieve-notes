@@ -13,24 +13,24 @@ updated: 2026-12-10
 ## What Nieve has today
 
 The analysis half of embedding exists. `nieve_embed` gives a host an `Engine` with one session per
-VM: `register_host`, `load`, `check` and `host_calls` (`docs/embedding.md:67-78`). A host package is
-ordinary `.nv` modules whose bodyless functions the host implements (`embedding.md:42-57`).
+VM: `register_host`, `load`, `check` and `host_calls` (`docs/embedding.md:67-78@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`). A host package is
+ordinary `.nv` modules whose bodyless functions the host implements (`docs/embedding.md:42-57@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 `Snapshot::host_calls` lists every host function a module can reach, counting any mention as a
-reach, "so a host can refuse a script before it runs" (`embedding.md:68-73`). The crate says it
-plainly: "Nothing here runs a script yet" (`crates/nieve_embed/src/lib.rs:7`).
+reach, "so a host can refuse a script before it runs" (`docs/embedding.md:68-73@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`). The crate says it
+plainly: "Nothing here runs a script yet" (`crates/nieve_embed/src/lib.rs:7@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 
 The docs choose a Monty-inspired runtime boundary as the preferred direction
-(`embedding.md:99-145`, `capabilities.md:3`):
+(`docs/embedding.md:99-145@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/capabilities.md:3@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`):
 
 - runtime native operations are **descriptors**, emitted as **typed requests** when a guest task
   suspends, executed by Rust, and resumed with **encoded responses**;
 - native objects, pointers, pools, terminal state and native closures stay **host-owned**;
 - three layers stay separate: a semantic registry, an authorization policy per execution and
-  operation, and a host dispatcher (`capabilities.md:78-82`);
+  operation, and a host dispatcher (`docs/capabilities.md:78-82@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`);
 - an illustrative `HostRequest { id, execution, task, scope, requirement, callable, arguments,
-  dispatcher, source }` and `HostResponse { Return | Throw | Denied }` (`embedding.md:120-139`);
+  dispatcher, source }` and `HostResponse { Return | Throw | Denied }` (`docs/embedding.md:120-139@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`);
 - a suspended execution is not an `Exit`; uncaught failures become `Exit::Failure(Cause)`
-  (`embedding.md:141-145`).
+  (`docs/embedding.md:141-145@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 
 ## How Monty does it
 
@@ -90,7 +90,7 @@ paused call stack (`snapshots.md:8-14`). Only one suspension is live per session
 
 ## Proposal: a Nieve host API
 
-**Proposal.** Keep the three layers from `capabilities.md:78-82` visible in the API:
+**Proposal.** Keep the three layers from `docs/capabilities.md:78-82@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9` visible in the API:
 
 1. **Static.** What the program may name. This is today's `Engine` plus compilation.
 2. **Per execution.** Grants and limits, given when an execution starts.
@@ -151,9 +151,9 @@ What differs from Monty, and why:
   Nieve already checks scripts against `.nv` host packages, so the set of callable host functions
   is known before the run and the request carries a stable callable identity, not a name string.
 - **Grants are separate from declarations.** A program can name `app::data::get_data` and still be
-  denied at run time (`capabilities.md:68-76`). `Denied` is a first-class response.
+  denied at run time (`docs/capabilities.md:68-76@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`). `Denied` is a first-class response.
 - **Typed errors cross as data.** `HostResponse::Throw` carries an encoded report checked against
-  the callable's `throws` clause (`embedding.md:141-145`).
+  the callable's `throws` clause (`docs/embedding.md:141-145@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).
 - **A budget pause is resumable.** Monty's time limits raise `TimeoutError`. Because FuseVM has no
   interrupt, Nieve would insert fuel checks, and a fuel check can park like a host call, so the host
   decides whether to continue.
@@ -183,11 +183,11 @@ and validated against the declared types on both sides.
 
 ### Values that cross
 
-Ordinary encoded values only (`capabilities.md:28-36`): `Int`, `Float`, `Bool`, `String`,
+Ordinary encoded values only (`docs/capabilities.md:28-36@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`): `Int`, `Float`, `Bool`, `String`,
 `Bytes`, collections, structs by declaration identity plus fields, enums by variant identity plus
 payload, `Option` and `Result`. No native pointers, closures or handles. If a host needs to hand out
 something addressable, the docs suggest exploring "a deliberate opaque, scoped resource protocol"
-that must not become arbitrary object injection (`capabilities.md:33-35`). Monty's `Obj`-like
+that must not become arbitrary object injection (`docs/capabilities.md:33-35@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`). Monty's `Obj`-like
 host object policies are one model for that.
 
 ### Limits
@@ -197,7 +197,7 @@ host object policies are one model for that.
 | Instructions or time | feed and turn durations, wall or CPU | none | compiler-inserted fuel checks that park |
 | Memory | counted allocator | none | count in Nieve-owned heap and builtins first; a counting global allocator later |
 | Recursion | `max_recursion_depth` | `frames.len()` visible | check at function entry |
-| Host interactions | `max_suspensions` | n/a | count in the driver; also cap outstanding requests (`capabilities.md:100-102`) |
+| Host interactions | `max_suspensions` | n/a | count in the driver; also cap outstanding requests (`docs/capabilities.md:100-102@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`) |
 | Crash isolation | subprocess pool | n/a | later: run the VM in a worker process |
 
 ### Snapshots
@@ -205,14 +205,14 @@ host object policies are one model for that.
 **Proposal.** Snapshots only at a suspension point, never mid-instruction. Contents: program
 identity (hash of the compiled chunk and host API version), the VM state FuseVM already exposes
 (stack, frames, globals, ip), the Nieve-owned heap, pending request ids, and budgets spent.
-Restoring follows the rules `embedding.md:192-194` already sets: compatible program and ABI,
+Restoring follows the rules `docs/embedding.md:192-194@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9` already sets: compatible program and ABI,
 authority revalidated, explicit resource policy. Because host resources never enter guest memory,
 the same argument Monty makes (`snapshots.md:5-6`) holds for Nieve.
 
 ## Unknowns
 
 - Whether the first runtime should support multiple outstanding requests (the docs want them,
-  `embedding.md:147-156`) or start with one live suspension like Monty (`snapshots.md:139`).
+  `docs/embedding.md:147-156@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`) or start with one live suspension like Monty (`snapshots.md:139`).
 - Whether the embedding API should be async-first. The docs say "no mandatory Tokio runtime"
-  (`embedding.md:156`); Monty's pool is Tokio-based but its in-process API is synchronous.
-- How denial is classified: typed error, defect or policy failure (`capabilities.md:75-76`).
+  (`docs/embedding.md:156@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`); Monty's pool is Tokio-based but its in-process API is synchronous.
+- How denial is classified: typed error, defect or policy failure (`docs/capabilities.md:75-76@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`).

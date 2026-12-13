@@ -593,3 +593,127 @@ html[data-sidebar='collapsed'] .kb-compare {
     color: #a1a1aa;
   }
 }
+
+.kb-prose a.kb-source-cite,
+.kb-prose a.kb-git-ref {
+  @apply inline-flex max-w-full items-baseline gap-1.5 rounded-md border border-sky-900/70 bg-sky-950/35 px-1.5
+    font-mono text-xs leading-5 text-sky-200 no-underline align-baseline
+    hover:border-sky-600 hover:bg-sky-900/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400;
+}
+
+.kb-prose .kb-source-cite > code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  min-width: 0;
+}
+
+.kb-source-file-icon {
+  @apply shrink-0 text-[0.625rem] text-sky-400;
+}
+
+.kb-source-range {
+  @apply shrink-0 whitespace-nowrap border-l border-sky-900/80 pl-1.5 text-[0.6875rem] text-sky-300;
+}
+
+.kb-source-snapshot {
+  @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-zinc-400;
+}
+
+.kb-source-snapshot > strong {
+  @apply mr-0.5 text-zinc-200;
+}
+
+.kb-prose a.kb-git-ref {
+  @apply items-center;
+}
+
+.kb-git-branch {
+  @apply relative inline-block size-3 text-sky-400;
+  background: linear-gradient(currentColor, currentColor) 2px 2px / 1px 8px no-repeat;
+}
+
+.kb-git-branch::before {
+  content: '';
+  @apply absolute top-[2px] left-[2px] h-[6px] w-[7px] rounded-br-md border-r border-b;
+}
+
+.kb-git-branch::after {
+  content: '';
+  @apply absolute top-px left-px size-[3px] rounded-full bg-current;
+  box-shadow: 0 8px currentColor, 7px 0 currentColor;
+}
+
+.kb-git-commit {
+  @apply relative inline-block h-px w-3 bg-sky-400;
+}
+
+.kb-git-commit::after {
+  content: '';
+  @apply absolute top-1/2 left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-sky-400 bg-sky-950;
+}
+
+.kb-source-preview {
+  @apply my-4 rounded-lg border border-zinc-800 bg-zinc-900/40 text-sm;
+}
+
+.kb-source-preview > summary {
+  @apply px-4 py-2 text-sky-400;
+}
+
+.kb-source-preview > summary::marker {
+  color: #71717a;
+}
+
+.kb-source-header {
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-zinc-800 px-4 py-2 text-zinc-400;
+}
+
+.kb-prose .kb-source-preview > pre {
+  @apply m-0 overflow-x-auto rounded-t-none border-0 border-t border-zinc-800 px-4 py-3;
+}
+
+.kb-source-line {
+  display: inline-block;
+}
+
+.kb-source-number {
+  @apply mr-4 inline-block w-5 text-right text-zinc-500 select-none;
+}
+
+/* Give note navigation a document marker and a distinct surface in prose. */
+.kb-prose a:is([href^='/notes/'], [href^='#']):not(.kb-anchor):not([target='_blank']) {
+  @apply rounded-md border border-violet-500/40 bg-violet-500/15 px-1.5 py-0.5
+    text-[0.9em] font-medium text-violet-100 no-underline
+    hover:border-violet-400 hover:bg-violet-500/25
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.kb-prose a:is([href^='/notes/'], [href^='#']):not(.kb-anchor):not([target='_blank'])::before {
+  @apply font-mono text-violet-300;
+  content: '▤\00a0' / '';
+}
+
+.kb-prose a[href^='#']:not(.kb-anchor):not([target='_blank'])::before {
+  content: '#\00a0' / '';
+}
+
+/* GitHub links use the Octicons mark. Pinned source links have their own metadata. */
+.kb-prose a[href^='https://github.com/']:not(.kb-source-cite, .kb-git-ref, .kb-source-header a) {
+  @apply rounded-md border border-zinc-600 bg-zinc-800/75 px-1.5 py-0.5 text-[0.9em] font-medium
+    text-zinc-100 no-underline hover:border-zinc-400 hover:bg-zinc-700
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-300;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
+}
+
+.kb-prose a[href^='https://github.com/']:not(.kb-source-cite, .kb-git-ref, .kb-source-header a)::before {
+  @apply mr-1.5 inline-block size-3.5 bg-current align-[-0.15em];
+  content: '' / 'GitHub';
+  mask: url('@primer/octicons/build/svg/mark-github-16.svg') center / contain no-repeat;
+}

@@ -9,12 +9,12 @@ updated: 2026-12-10
 ## Nieve
 
 - Repo [github.com/dxkbroom/nieve](https://github.com/dxkbroom/nieve), `origin/main` at `37a81e8`
-  (Dec 10, 2026, 4:13 AM UTC-6). Read with `git show origin/main:<path>`.
-- Docs: `docs/architecture.md`, `docs/inspiration.md`, `docs/embedding.md`, `docs/effects.md`,
-  `docs/capabilities.md`, `docs/comptime.md`, `docs/resources.md`, `docs/requirements.md`,
-  `docs/bindings.md`, `docs/value_flow.md`, `docs/numeric_types.md`.
-- Code: `crates/nieve_analysis/src/eval/mod.rs` (compile-time evaluator IR),
-  `crates/nieve_embed/src/lib.rs` (embedding engine).
+  (Dec 10, 2026, 4:13 AM UTC-6). Read with `git show 37a81e8:<path>`.
+- Docs: `docs/architecture.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/inspiration.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/embedding.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/effects.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`,
+  `docs/capabilities.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/comptime.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/resources.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/requirements.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`,
+  `docs/bindings.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/value_flow.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`, `docs/numeric_types.md@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`.
+- Code: `crates/nieve_analysis/src/eval/mod.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9` (compile-time evaluator IR),
+  `crates/nieve_embed/src/lib.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9` (embedding engine).
 - Planning folder: `architecture-review.md` beside the checkout.
 
 ## Strykelang and FuseVM
@@ -71,7 +71,7 @@ updated: 2026-12-10
 
 ## Nieve, second pass
 
-- `origin/main` at `142b3eb` (Dec 10, 2026, 5:46 AM UTC-6): `docs/effects.md`,
+- `origin/main` at `142b3eb` (Dec 10, 2026, 5:46 AM UTC-6): `docs/effects.md@142b3ebca2e54b2827160b8b178a14605a98069b`,
   `docs/capabilities.md`, `docs/requirements.md`, `docs/errors.md`, `docs/embedding.md`,
   `docs/generics.md`, `docs/typed_literals.md`, `docs/numeric_types.md`,
   `docs/reference/syntax/{pipeline,lambda,string,attribute,defer,package}.md`,
