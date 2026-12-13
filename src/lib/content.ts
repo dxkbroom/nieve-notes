@@ -11,44 +11,54 @@ export type Heading = { depth: number; text: string; id: string }
 
 export type Note = {
   slug: string
+  /** Path under content/ without the extension, e.g. language/strings/00-overview. */
+  path: string
+  /** The directory the file sits in, e.g. language/strings. */
   section: string
+  /** The site section (tab) the note belongs to. */
+  tab: string
+  /** Folders below the tab root, e.g. ['strings'] for language/strings/x.md. Research, design and discussion keep their own name. */
+  folder: string[]
+  file: string
   title: string
+  /** A shorter title for the sidebar. */
+  label: string
   summary: string
   status: string
+  lane: string
   updated: string
   order: number
+  words: number
   html: string
   headings: Heading[]
+  /** Plain lower-case body text, trimmed, for search. */
+  text: string
 }
 
-export const SECTIONS: { id: string; label: string; blurb: string }[] = [
-  { id: 'research', label: 'Research', blurb: 'What the sources say, with citations.' },
-  { id: 'design', label: 'Design', blurb: 'Proposals built on the research, pending review.' },
-  { id: 'discussion', label: 'Discussion', blurb: 'Decisions, open questions and the running log.' },
-  { id: 'handoff', label: 'Handoff', blurb: 'Planner and worker protocol: state, log, questions, notes.' },
-  { id: 'handoff/tasks', label: 'Handoff: tasks', blurb: 'One brief per task, with a status line.' },
-  { id: 'handoff/reports', label: 'Handoff: reports', blurb: 'The worker report for each task.' },
-  { id: 'language', label: 'Language notes', blurb: 'Standalone reviews and syntax plans.' },
-  { id: 'language/strings', label: 'Language: strings', blurb: 'String literals, interpolation, text types.' },
-  { id: 'language/control-flow', label: 'Language: control flow', blurb: 'Match, patterns, loops, defer.' },
-  { id: 'language/compile-time', label: 'Language: compile time', blurb: 'Compiler magic and user attributes.' },
-  { id: 'language/library-methods', label: 'Language: library methods', blurb: 'Core library methods plan.' },
-  { id: 'language/stack-plans', label: 'Language: stack plans', blurb: 'The eight enum, callable, method and error stacks.' },
-]
+/** Which site section a top-level content directory belongs to. */
+const TAB_OF_DIR: Record<string, string> = {
+  research: 'kb',
+  design: 'kb',
+  discussion: 'kb',
+  language: 'language',
+  handoff: 'handoff',
+}
 
 /** Sections whose notes keep a short slug (the file name). Every other section uses its path. */
 const SHORT_SLUG_SECTIONS = new Set(['research', 'design', 'discussion'])
 
-/** The label of a section id, falling back to the id. */
-export function sectionLabel(id: string): string {
-  return SECTIONS.find((s) => s.id === id)?.label ?? id
+function slugFor(rel: string): string {
+  const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : 'meta'
+  const base = rel.split('/').pop() ?? rel
+  return SHORT_SLUG_SECTIONS.has(dir) ? base : rel.replace(/\//g, '--').toLowerCase()
 }
 
 function parseFrontmatter(raw: string): { data: Record<string, string>; body: string } {
-  const match = /^---\n([\s\S]*?)\n---\n?/.exec(raw)
+  // Handoff tasks start with bare "key: value" lines and no --- fences.
+  const match = /^---\n([\s\S]*?)\n---\n?/.exec(raw) ?? /^((?:[a-z_]+: ?[^\n]*\n)+)(?=\n)/.exec(raw)
   if (!match) return { data: {}, body: raw }
   const data: Record<string, string> = {}
-  for (const line of match[1].split('\n')) {
+  for (const line of match[1].trim().split('\n')) {
     const i = line.indexOf(':')
     if (i <= 0) continue
     data[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^"(.*)"$/, '$1')
@@ -60,6 +70,7 @@ function slugify(text: string): string {
   return text
     .toLowerCase()
     .replace(/<[^>]+>/g, '')
+    .replace(/https?:\/\/\S+/g, '')
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-')
@@ -67,6 +78,16 @@ function slugify(text: string): string {
 
 function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+/** Markdown inline syntax removed, whitespace collapsed. */
+function plain(text: string): string {
+  return text
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[`*_]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 /** Fence languages mapped to what the highlighter knows. Nieve has no grammar yet. */
@@ -111,8 +132,35 @@ function codePlaceholder(token: Tokens.Code): string {
   )
 }
 
-function render(body: string): { html: string; headings: Heading[] } {
+/** Resolve a relative path against the directory of a note, or undefined when it leaves content/. */
+function joinPath(dir: string, href: string): string | undefined {
+  const out = dir ? dir.split('/') : []
+  for (const part of href.split('/')) {
+    if (part === '' || part === '.') continue
+    if (part === '..') {
+      if (out.length === 0) return undefined
+      out.pop()
+    } else out.push(part)
+  }
+  return out.join('/')
+}
+
+/** Rewrite links between notes to site routes. Anything else is returned untouched. */
+function resolveHref(href: string, dir: string): { href: string; external: boolean } {
+  const local = /^https?:\/\/localhost:4317(\/.*)$/.exec(href)
+  if (local) return { href: local[1], external: false }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('//')) return { href, external: /^https?:/.test(href) }
+  const m = /^([^#?]+\.md)(#.*)?$/.exec(href)
+  if (!m || m[1].startsWith('/')) return { href, external: false }
+  const rel = joinPath(dir, m[1])?.replace(/\.md$/, '')
+  if (rel && ('/content/' + rel + '.md') in files) return { href: '/notes/' + slugFor(rel) + (m[2] ?? ''), external: false }
+  return { href, external: false }
+}
+
+function render(body: string, dir: string): { html: string; headings: Heading[] } {
   const headings: Heading[] = []
+  const seen = new Map<string, number>()
+  let seenTitle = false
   const marked = new Marked({ gfm: true })
   marked.use({
     renderer: {
@@ -120,19 +168,94 @@ function render(body: string): { html: string; headings: Heading[] } {
         return codePlaceholder(token)
       },
       heading(token) {
+        // The page header already shows the title, so the first h1 is not repeated in the body.
+        if (token.depth === 1 && !seenTitle) {
+          seenTitle = true
+          return ''
+        }
         const inner = this.parser.parseInline(token.tokens)
-        const id = slugify(token.text)
-        if (token.depth >= 2 && token.depth <= 3) headings.push({ depth: token.depth, text: token.text, id })
+        const base = slugify(token.text) || 'section'
+        const n = seen.get(base) ?? 0
+        seen.set(base, n + 1)
+        const id = n === 0 ? base : base + '-' + n
+        if (token.depth >= 2 && token.depth <= 3) headings.push({ depth: token.depth, text: plain(token.text), id })
         return '<h' + token.depth + ' id="' + id + '"><a class="kb-anchor" href="#' + id + '">' + inner + '</a></h' + token.depth + '>'
       },
       link(token) {
         const inner = this.parser.parseInline(token.tokens)
-        const external = /^https?:/.test(token.href)
-        return '<a href="' + escapeHtml(token.href) + '"' + (external ? ' target="_blank" rel="noreferrer"' : '') + '>' + inner + '</a>'
+        const { href, external } = resolveHref(token.href, dir)
+        return '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noreferrer"' : '') + '>' + inner + '</a>'
       },
     },
   })
   return { html: marked.parse(body, { async: false }) as string, headings }
+}
+
+/** Body text with fenced code removed, as lines. */
+function proseLines(body: string): string[] {
+  const out: string[] = []
+  let fence = false
+  for (const line of body.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fence = !fence
+      continue
+    }
+    if (!fence) out.push(line)
+  }
+  return out
+}
+
+/** The first prose paragraphs found from a line index until the next heading. */
+function paragraphsFrom(lines: string[], start: number): string[] {
+  const paras: string[] = []
+  let cur: string[] = []
+  const flush = () => {
+    if (cur.length) paras.push(plain(cur.join(' ')))
+    cur = []
+  }
+  for (let i = start; i < lines.length; i++) {
+    const line = lines[i]
+    if (/^#{1,6}\s/.test(line)) {
+      flush()
+      if (paras.length) break
+      continue
+    }
+    if (!line.trim()) flush()
+    else if (/^\s*([>|]|[-*+]\s|\d+[.)]\s)/.test(line)) flush()
+    else if (cur.length === 0 && /^\s/.test(line)) continue
+    else cur.push(line.trim())
+  }
+  flush()
+  return paras
+}
+
+/** Hand-written summaries for the handoff files, which carry no frontmatter and are written by other jobs. */
+const SUMMARY_OVERRIDES: Record<string, string> = {
+  'handoff/README': 'How the planner and the Cursor worker share work through this folder: the files, who writes what and how a task flows.',
+  'handoff/STATE': 'The current picture from the planner: the plan, the repository, stack status, open PRs and what runs next.',
+  'handoff/PROTOCOL': 'The rules both sides follow: task states, the merge gate, how drafts are opened and how reports are written.',
+  'handoff/LOG': 'The running log of what the planner and the worker did.',
+  'handoff/QUESTIONS': 'Questions the worker raised and the planner answers.',
+  'handoff/STRINGS-NOTES': 'Notes for the strings worker about its worktree and what to read first.',
+}
+
+function deriveSummary(body: string): string {
+  const lines = proseLines(body)
+  const usable = (p: string) => p.length > 20 && !/^(Part of|Previous:|Next:|Status:|See |Back to )/i.test(p)
+  const preferred = lines.findIndex((l) => /^##\s+(Goal|Result|Summary|TL;DR|Overview)\b/i.test(l))
+  const h1 = lines.findIndex((l) => /^#\s/.test(l))
+  const candidates = [
+    ...(preferred >= 0 ? paragraphsFrom(lines, preferred) : []),
+    ...paragraphsFrom(lines, h1 >= 0 ? h1 : 0),
+  ].filter(usable)
+  const first = candidates[0] ?? ''
+  if (first.length <= 200) return first
+  return first.slice(0, 200).replace(/\s+\S*$/, '') + '…'
+}
+
+/** A short sidebar label: drops the "Report for" prefix and "(as of ...)" suffix. */
+function shortLabel(title: string): string {
+  return title.replace(/^Report for\s+/i, 'Report ').replace(/\s*\(as of[^)]*\)\s*$/i, '').trim()
 }
 
 function load(): Note[] {
@@ -142,19 +265,32 @@ function load(): Note[] {
       const rel = path.replace(/^\/content\//, '').replace(/\.md$/, '')
       const dir = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : 'meta'
       const base = rel.split('/').pop() ?? rel
-      const slug = SHORT_SLUG_SECTIONS.has(dir) ? base : rel.replace(/\//g, '--').toLowerCase()
+      const top = rel.split('/')[0]
+      const tab = TAB_OF_DIR[top] ?? 'other'
+      const parts = rel.split('/').slice(0, -1)
+      const folder = top === 'language' || top === 'handoff' ? parts.slice(1) : parts
       const heading = /^#\s+(.+)$/m.exec(body)?.[1]?.trim()
-      const { html, headings } = render(body)
+      const { html, headings } = render(body, dir === 'meta' ? '' : dir)
+      const title = data.title ?? (heading ? plain(heading) : base)
+      const text = proseLines(body).join(' ').replace(/\s+/g, ' ').toLowerCase().slice(0, 8000)
       return {
-        slug,
+        slug: slugFor(rel),
+        path: rel,
         section: data.section ?? dir,
-        title: data.title ?? heading ?? base,
-        summary: data.summary ?? '',
-        status: data.status ?? 'draft',
+        tab,
+        folder,
+        file: base,
+        title,
+        label: data.label ?? shortLabel(title),
+        summary: data.summary ?? SUMMARY_OVERRIDES[rel] ?? deriveSummary(body),
+        status: data.status ?? '',
+        lane: data.lane ?? '',
         updated: data.updated ?? '',
         order: Number(data.order ?? 99),
+        words: body.split(/\s+/).filter(Boolean).length,
         html,
         headings,
+        text,
       }
     })
     .sort((a, b) => a.order - b.order || a.title.localeCompare(b.title))
@@ -166,6 +302,3 @@ export function noteBySlug(slug: string): Note | undefined {
   return notes.find((n) => n.slug === slug)
 }
 
-export function notesIn(section: string): Note[] {
-  return notes.filter((n) => n.section === section)
-}
