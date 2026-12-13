@@ -32,17 +32,17 @@ Salsa facts below come from crates.io and a shallow clone of `salsa-rs/salsa` ma
 
 Dependency direction, top depends on bottom:
 
-```
-nieve (bin)   nieve_lsp   nieve_embed (later)
-      \          |         /
-       \         |        /
-        +--- nieve_session  (Session, Snapshot, salsa Db, ide queries)
-                  |
-            nieve_analysis   (salsa inputs, interned, tracked queries; the compiler front end)
-             /    |     \
-    nieve_syntax  nieve_core_lib   nieve_base
-        |
- tree-sitter-nieve
+```mermaid
+flowchart TD
+  N["nieve (bin)"] --> S
+  L["nieve_lsp"] --> S
+  E["nieve_embed (later)"] --> S
+  S["nieve_session<br/><small>Session, Snapshot, salsa Db, ide queries</small>"]
+  S --> A["nieve_analysis<br/><small>salsa inputs, interned, tracked queries; the compiler front end</small>"]
+  A --> X["nieve_syntax"]
+  A --> C["nieve_core_lib"]
+  A --> B["nieve_base"]
+  X --> T["tree-sitter-nieve"]
 ```
 
 | Crate | Responsibility | Source today |
@@ -326,12 +326,18 @@ Legend: P = can run in parallel with its siblings at the same level.
 22. **(Later) IR lowering query `lower(db, pkg) -> ir::Program`** and VM (FuseVM or other). Outside this plan, but `Snapshot::lower` is the hook.
 
 Dependency summary and parallelism:
-```
-1 ─┐
-2 ─┼─> 6 ─> 7 ─> 8 ─> 9 ─> 10 ─┬─> 11 ─> 12 ─> 13 ─> 14 ─> 15 ─┬─> 16
-3 ─┤                            │                              ├─> 17
-4 ─┘ (3 before 4)               └─> (10 parallel with 11 prep)   └─> 18
-5 (after 4)                                         14,10 ─> 19 ─> 20 ─> 21
+```mermaid
+flowchart TD
+  A["1, 2, 3, 4<br/><small>3 before 4</small>"] --> B["6"] --> C["7"] --> D["8"] --> E["9"] --> F["10"]
+  P5["5<br/><small>after 4</small>"]
+  F --> G["11"] --> H["12"] --> I["13"] --> J["14"] --> K["15"]
+  F -.->|"10 parallel with 11 prep"| G
+  K --> L16["16"]
+  K --> L17["17"]
+  K --> L18["18"]
+  J --> M["19"]
+  F --> M
+  M --> N["20"] --> O["21"]
 ```
 Safe parallel groups: {1, 2, 3}; {5 after 4, in parallel with 6}; {10, and the design work for 11}; {12 and parts of 11 if files are disjoint}; {16, 17, 18}; {19 after 14, parallel with 16/17}.
 

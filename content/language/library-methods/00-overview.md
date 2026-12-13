@@ -76,17 +76,18 @@ Stack as one `gh stack` of drafts. Planner marks ready and merges bottom-up.
 
 ## Dependency sketch
 
-```text
-R1 (strings on main)
-  ├─ lib/01 trait defaults ──────────────┐
-  ├─ lib/02 bound ops ───────────────────┼─► lib/08 option/result
-  ├─ lib/03 effect forward ──────────────┤        │
-  ├─ lib/04 variant-as-fn ───────────────┘        ▼
-  ├─ lib/05 field visibility                 lib/09 lists
-  ├─ lib/06 overflow / widths ─► lib/07 assign/toggle
-  └─ (strings String API) ──────────────────► lib/11 strings
-                                              lib/10 sets/maps (after 09)
-                                              lib/12 docs (last)
+```mermaid
+flowchart TD
+  R1(["R1: strings on main"])
+  R1 --> G1
+  subgraph G1["lib/01 to lib/05: analysis and language, can overlap in review"]
+    direction TB
+    L1["lib/01 trait defaults"] ~~~ L2["lib/02 bound ops"] ~~~ L3["lib/03 effect forward"] ~~~ L4["lib/04 variant-as-fn"] ~~~ L5["lib/05 field visibility"]
+  end
+  R1 --> L6["lib/06 overflow / widths"] --> L7["lib/07 assign/toggle"]
+  G1 --> L8["lib/08 option/result"] --> L9["lib/09 lists"] --> L10["lib/10 sets/maps"]
+  R1 --> L11["lib/11 strings<br/><small>strings String API</small>"]
+  L10 --> L12["lib/12 docs (last)"]
 ```
 
 `lib/01`–`lib/05` are mostly analysis / language and can overlap in review once each is green.

@@ -15,20 +15,22 @@ updated: 2026-12-10
 The pipeline in the architecture doc puts an IR between the compiler and FuseVM
 (`docs/architecture.md:21-35`):
 
-```text title=architecture.md
-Source / external resources / host descriptors
-                 |
-       Rust frontend and resolver
-                 |
-          Semantic database
-        /        |         \
-   Analyzer    Compiler    Documentation / LSP / lint
-                 |
-             Nieve IR
-                 |
-         FuseVM instructions
-                 |
-          Runtime / host
+```mermaid
+flowchart TD
+  A["Source / external resources / host descriptors"]
+  B["Rust frontend and resolver"]
+  C[("Semantic database")]
+  D["Analyzer"]
+  E["Compiler"]
+  F["Documentation / LSP / lint"]
+  G["Nieve IR"]
+  H["FuseVM instructions"]
+  I["Runtime / host"]
+  A --> B --> C
+  C --> D
+  C --> E
+  C --> F
+  E --> G --> H --> I
 ```
 
 What that doc treats as settled and what it leaves open:
