@@ -1,4 +1,4 @@
-status: ready
+status: in-progress
 lane: vm
 next: stop
 
@@ -205,8 +205,7 @@ Capture from the **tree interpreter** (`--tree`) before it is deleted.
 - Replace the differential test with the golden test. Keep `nieve_vm/tests/chunk_snapshots.rs`.
 - Acceptance: VM output equals the golden for every file; no golden changed between capture and the
   final phase-3 commit except through the bless flag, and the PR lists each changed file; a
-  reviewer can diff `--tree` against the VM one last time with `git stash`-free commands noted in
-  the report.
+  reviewer can rerun `--tree` against the VM once more with the commands noted in the report.
 
 ### Phase 5 (measure here, before phase 4 merges): performance
 The baseline only exists while the interpreter exists, so run this at the phase-3 tip.
