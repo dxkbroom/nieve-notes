@@ -33,7 +33,6 @@ function PageLink(props: { slug: string; label: string; title: string; active: b
           : 'border-transparent text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100')
       }
     >
-      <NavIcon name="file" />
       <span class="min-w-0 truncate">{props.label}</span>
     </Link>
   )
@@ -54,7 +53,6 @@ function Folder(props: { node: FolderNode; active: () => string; ancestors: () =
           (holdsActive() ? 'text-zinc-100' : 'text-zinc-300')
         }
       >
-        <NavIcon name="folder" />
         <span class="flex-1 truncate">{props.node.label}</span>
         <span class="kb-nav-count">{props.node.count}</span>
         <NavIcon name="chevronRight" class={isOpen() ? 'kb-folder-chevron is-open' : 'kb-folder-chevron'} />

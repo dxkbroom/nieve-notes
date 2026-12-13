@@ -85,11 +85,11 @@ export function Shell(props: { children: JSX.Element }) {
                 <SidebarIcon collapsed={sidebarCollapsed()} />
               </button>
             </Show>
-            <Link to="/" class="flex min-w-0 items-center gap-2.5">
+            <Link to="/" aria-label="Nieve notes home" class="flex min-w-0 items-center gap-2.5">
               <span class="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-violet-400 text-sm font-bold text-zinc-950">N</span>
-              <span class="truncate font-semibold tracking-tight text-zinc-100">Nieve notes</span>
+              <span class="hidden truncate font-semibold tracking-tight text-zinc-100 lg:block">Nieve notes</span>
             </Link>
-            <nav class="ml-4 hidden h-full items-stretch gap-1 md:flex" aria-label="Sections">
+            <nav class="ml-4 hidden h-full items-stretch gap-1 lg:flex" aria-label="Sections">
               <For each={TABS}>
                 {(t) => (
                   <Link
@@ -111,16 +111,16 @@ export function Shell(props: { children: JSX.Element }) {
               type="button"
               aria-label="Search notes"
               onClick={() => setSearchOpen(true)}
-              class="ml-auto flex h-9 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 text-sm text-zinc-500 transition-colors hover:border-zinc-700 hover:text-zinc-300 md:w-64"
+              class="ml-auto flex size-10 shrink-0 items-center justify-center gap-2 rounded-lg text-zinc-300 transition-colors hover:bg-zinc-800 lg:h-9 lg:w-64 lg:justify-start lg:border lg:border-zinc-800 lg:bg-zinc-900/70 lg:px-3 lg:text-sm lg:text-zinc-500 lg:hover:border-zinc-700 lg:hover:text-zinc-300"
             >
-              <svg viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <svg viewBox="0 0 20 20" class="size-[18px] shrink-0 lg:size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <circle cx="9" cy="9" r="6" />
                 <path d="M14 14l4 4" />
               </svg>
-              <span class="hidden flex-1 text-left md:block">Search</span>
-              <kbd class="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] md:block">{mac() ? '⌘ K' : 'Ctrl K'}</kbd>
+              <span class="hidden flex-1 text-left lg:block">Search</span>
+              <kbd class="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] lg:block">{mac() ? '⌘ K' : 'Ctrl K'}</kbd>
             </button>
-            <Appearance />
+            <div class="hidden lg:block"><Appearance /></div>
             <Dialog.Trigger class="kb-drawer-trigger lg:hidden" aria-label="Open navigation">
               <NavIcon name="sidebar" />
             </Dialog.Trigger>

@@ -1,7 +1,8 @@
 import { For, createSignal, onSettled } from 'solid-js'
-import { DARK_QUERY, DEFAULT_PALETTE, MODES, PALETTES, isPalette, readAppearance, setAppearance, type Mode, type Palette } from '~/lib/appearance'
+import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, MODES, PALETTES, isPalette, readAppearance, setAppearance, type Mode, type Palette } from '~/lib/appearance'
 
-export function Appearance() {
+export function Appearance(props: { id?: string }) {
+  const menuId = () => props.id ?? 'kb-appearance'
   const [palette, setPalette] = createSignal<Palette>(DEFAULT_PALETTE)
   const [mode, setMode] = createSignal<Mode>('system')
   const [systemDark, setSystemDark] = createSignal(false)
@@ -13,14 +14,21 @@ export function Appearance() {
   let menu!: HTMLDivElement
 
   onSettled(() => {
-    const saved = readAppearance()
-    setPalette(saved.palette)
-    setMode(saved.mode)
+    const syncAppearance = () => {
+      const saved = readAppearance()
+      setPalette(saved.palette)
+      setMode(saved.mode)
+    }
+    syncAppearance()
+    window.addEventListener(APPEARANCE_CHANGE, syncAppearance)
     const media = matchMedia(DARK_QUERY)
     const sync = () => setSystemDark(media.matches)
     sync()
     media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
+    return () => {
+      media.removeEventListener('change', sync)
+      window.removeEventListener(APPEARANCE_CHANGE, syncAppearance)
+    }
   })
 
   return (
@@ -47,7 +55,7 @@ export function Appearance() {
       </button>
       <button
         type="button"
-        popovertarget="kb-appearance"
+        popovertarget={menuId()}
         aria-label="Site appearance"
         title="Site appearance"
         class="grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-zinc-800 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
@@ -57,7 +65,7 @@ export function Appearance() {
           <path stroke-linecap="round" d="M6.1 7.4h.01M10 5.7h.01M13.9 7.4h.01M5.5 11.3h.01"/>
         </svg>
       </button>
-      <div ref={menu} id="kb-appearance" popover="auto" class="kb-theme-menu" role="group" aria-label="Site appearance">
+      <div ref={menu} id={menuId()} popover="auto" class="kb-theme-menu" role="group" aria-label="Site appearance">
         <div class="kb-theme-title">Appearance</div>
         <div class="mb-1 grid grid-cols-3 gap-0.5 rounded-md bg-zinc-950 p-0.5" role="group" aria-label="Color mode">
           <For each={MODES}>{(value) => (
