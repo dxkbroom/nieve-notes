@@ -1,8 +1,12 @@
 import { Link, createFileRoute } from '@tanstack/solid-router'
-import { For } from 'solid-js'
-import { SECTIONS, notesIn } from '~/lib/content'
+import { For, Show } from 'solid-js'
+import { notes } from '~/lib/content'
+import { TABS, countIn, treeOf, type FolderNode, type Tab } from '~/lib/nav'
+import { STACKS, STATES, UPDATED } from '~/lib/status-data'
+import { setSearchOpen } from '~/lib/ui'
 
 export const Route = createFileRoute('/')({
+  head: () => ({ meta: [{ title: 'Nieve notes' }] }),
   component: Home,
 })
 
@@ -17,28 +21,95 @@ const QUESTIONS = [
   ['Can Nieve be a shell language?', 'shell-language'],
 ] as const
 
-function Home() {
+function SectionCard(props: { tab: Tab }) {
+  const folders = () => treeOf(props.tab).filter((n): n is FolderNode => n.type === 'folder')
+  const first = () => notes.find((n) => n.slug === props.tab.start)
   return (
-    <div class="mx-auto max-w-4xl px-6 py-12">
-      <p class="text-xs uppercase tracking-[0.25em] text-sky-400">Exploration</p>
-      <h1 class="mt-2 text-3xl font-semibold text-white">Nieve runtime knowledge base</h1>
+    <div class="flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 transition-colors hover:border-zinc-700">
+      <Link to="/section/$id" params={{ id: props.tab.id }} class="group">
+        <h3 class="flex items-center justify-between text-lg font-semibold text-white group-hover:text-sky-300">
+          {props.tab.label}
+          <span class="text-sm font-normal text-zinc-500">{countIn(props.tab)} pages →</span>
+        </h3>
+      </Link>
+      <p class="mt-2 text-sm leading-relaxed text-zinc-400">{props.tab.blurb}</p>
+      <ul class="mt-4 flex flex-wrap gap-1.5">
+        <For each={folders()}>
+          {(f) => (
+            <li class="rounded-full border border-zinc-800 px-2.5 py-0.5 text-xs text-zinc-400">
+              {f.label} <span class="text-zinc-600">{f.count}</span>
+            </li>
+          )}
+        </For>
+      </ul>
+      <Show when={first()}>
+        <Link
+          to="/notes/$slug"
+          params={{ slug: props.tab.start }}
+          class="mt-auto pt-5 text-sm text-sky-400 hover:underline"
+        >
+          Start with: {first()!.label}
+        </Link>
+      </Show>
+    </div>
+  )
+}
+
+function Home() {
+  const counts = () => STATES.map((s) => ({ ...s, n: STACKS.filter((x) => x.state === s.id).length })).filter((s) => s.n > 0)
+  return (
+    <div class="mx-auto max-w-5xl px-5 py-12 lg:px-10">
+      <p class="text-xs tracking-[0.25em] text-sky-400 uppercase">Nieve</p>
+      <h1 class="mt-2 text-4xl font-semibold tracking-tight text-white">Nieve notes</h1>
       <p class="mt-4 max-w-2xl leading-relaxed text-zinc-400">
-        Notes from the conversation about how Nieve gets a runtime: the IR between the checker and the VM,
-        FuseVM as the execution foundation, an embedding API in the style of Pydantic Monty, and where control
-        crosses between a host application and a Nieve program. The second round adds structured concurrency, host
-        operations with streaming, nieve run with usage-spec entry points, and Nieve as a shell language. This site
-        lives outside the Nieve repo on purpose.
+        Everything written down around the Nieve language, in one place and outside the repo: the runtime knowledge base,
+        the language design notes, and the Cursor handoff that keeps the shipping work moving. Pick a section, or press{' '}
+        <button type="button" onClick={() => setSearchOpen(true)} class="rounded border border-zinc-700 px-1.5 py-0.5 text-xs text-zinc-300 hover:border-sky-600">
+          Ctrl K
+        </button>{' '}
+        to search.
       </p>
 
-      <h2 class="mt-12 text-sm font-semibold uppercase tracking-wider text-zinc-500">The questions</h2>
-      <ol class="mt-4 grid gap-3 sm:grid-cols-2">
+      <Link
+        to="/notes/$slug"
+        params={{ slug: 'status' }}
+        class="group mt-10 block rounded-2xl border border-sky-900/60 bg-gradient-to-br from-sky-950/40 to-zinc-900/40 p-6 transition-colors hover:border-sky-600"
+      >
+        <p class="text-xs font-semibold tracking-wider text-sky-400 uppercase">Start here</p>
+        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-white group-hover:text-sky-200">
+          Current status
+          <span class="text-base font-normal text-sky-400">Open the dashboard →</span>
+        </h2>
+        <p class="mt-2 text-sm text-zinc-400">Where every PR stack stands right now, with filters, lanes and the next steps. Updated {UPDATED}.</p>
+        <div class="mt-4 flex h-2 overflow-hidden rounded-full bg-zinc-800">
+          <For each={counts()}>{(s) => <span class={s.bar} style={{ width: (s.n / STACKS.length) * 100 + '%' }} />}</For>
+        </div>
+        <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-zinc-400">
+          <For each={counts()}>
+            {(s) => (
+              <li class="flex items-center gap-1.5">
+                <span class={'h-2 w-2 rounded-full ' + s.dot} />
+                {s.n} {s.label.toLowerCase()}
+              </li>
+            )}
+          </For>
+        </ul>
+      </Link>
+
+      <h2 class="mt-12 mb-4 text-sm font-semibold tracking-wider text-zinc-500 uppercase">Sections</h2>
+      <div class="grid gap-4 md:grid-cols-3">
+        <For each={TABS}>{(t) => <SectionCard tab={t} />}</For>
+      </div>
+
+      <h2 class="mt-12 mb-4 text-sm font-semibold tracking-wider text-zinc-500 uppercase">The runtime questions</h2>
+      <ol class="grid gap-3 sm:grid-cols-2">
         <For each={QUESTIONS}>
           {(q, i) => (
             <li>
               <Link
                 to="/notes/$slug"
                 params={{ slug: q[1] }}
-                class="block h-full rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 hover:border-sky-700"
+                class="block h-full rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition-colors hover:border-sky-700"
               >
                 <span class="text-xs text-zinc-500">Q{i() + 1}</span>
                 <span class="mt-1 block text-zinc-100">{q[0]}</span>
@@ -47,36 +118,7 @@ function Home() {
           )}
         </For>
       </ol>
-
-      <For each={SECTIONS}>
-        {(section) => (
-          <section class="mt-12">
-            <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-500">{section.label}</h2>
-            <p class="mt-1 text-sm text-zinc-500">{section.blurb}</p>
-            <ul class="mt-4 divide-y divide-zinc-800 rounded-xl border border-zinc-800">
-              <For each={notesIn(section.id)}>
-                {(note) => (
-                  <li>
-                    <Link
-                      to="/notes/$slug"
-                      params={{ slug: note.slug }}
-                      class="flex items-start justify-between gap-4 px-4 py-3 hover:bg-zinc-900"
-                    >
-                      <span>
-                        <span class="block text-zinc-100">{note.title}</span>
-                        <span class="block text-sm text-zinc-500">{note.summary}</span>
-                      </span>
-                      <span class="shrink-0 rounded-full border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-400">
-                        {note.status}
-                      </span>
-                    </Link>
-                  </li>
-                )}
-              </For>
-            </ul>
-          </section>
-        )}
-      </For>
     </div>
   )
 }
+
