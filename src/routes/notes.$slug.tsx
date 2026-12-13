@@ -3,7 +3,6 @@ import { Show } from 'solid-js'
 import { Breadcrumbs } from '~/components/Breadcrumbs'
 import { Markdown } from '~/components/Markdown'
 import { PageNav } from '~/components/PageNav'
-import { StatusBoard } from '~/components/StatusBoard'
 import { Toc } from '~/components/Toc'
 import { noteBySlug } from '~/lib/content'
 import { statusChip } from '~/lib/ui'
@@ -22,12 +21,12 @@ export const Route = createFileRoute('/notes/$slug')({
 
 function NotePage() {
   const note = Route.useLoaderData()
-  const dashboard = () => note().slug === 'status'
-  const hasToc = () => !dashboard() && note().headings.length > 1
+  const wide = () => note().layout === 'wide'
+  const hasToc = () => note().headings.length > 1
   const minutes = () => Math.max(1, Math.round(note().words / 220))
   return (
-    <div class="mx-auto flex max-w-[68rem] gap-12 px-5 py-8 lg:px-10">
-      <div class={'min-w-0 flex-1 ' + (dashboard() ? '' : 'max-w-3xl')}>
+    <div class={'mx-auto flex gap-12 px-5 py-8 lg:px-10 ' + (wide() ? 'max-w-[84rem]' : 'max-w-[68rem]')}>
+      <div class={'min-w-0 flex-1 ' + (wide() ? '' : 'max-w-3xl')}>
         <Breadcrumbs note={note()} />
         <header class="mt-5 border-b border-zinc-800 pb-6">
           <h1 class="text-3xl leading-tight font-semibold tracking-tight text-white">{note().title}</h1>
@@ -44,14 +43,14 @@ function NotePage() {
             <Show when={note().updated}>
               <span>updated {note().updated}</span>
             </Show>
-            <Show when={!dashboard()}>
+            <Show when={!wide()}>
               <span>{minutes()} min read</span>
             </Show>
           </p>
         </header>
 
         <Show when={hasToc()}>
-          <details class="group mt-6 rounded-xl border border-zinc-800 bg-zinc-900/40 xl:hidden">
+          <details class={'group mt-6 rounded-xl border border-zinc-800 bg-zinc-900/40 ' + (wide() ? '2xl:hidden' : 'xl:hidden')}>
             <summary class="cursor-pointer list-none px-4 py-2.5 text-sm text-zinc-300 marker:content-none">
               On this page <span class="text-zinc-600">· {note().headings.length} sections</span>
             </summary>
@@ -62,9 +61,7 @@ function NotePage() {
         </Show>
 
         <div class="mt-8">
-          <Show when={dashboard()} fallback={<Markdown html={note().html} />}>
-            <StatusBoard />
-          </Show>
+          <Markdown blocks={note().blocks} />
         </div>
 
         <PageNav note={note()} />
@@ -73,7 +70,7 @@ function NotePage() {
         </p>
       </div>
       <Show when={hasToc()}>
-        <aside class="hidden w-56 shrink-0 xl:block">
+        <aside class={'hidden w-56 shrink-0 ' + (wide() ? '2xl:block' : 'xl:block')}>
           <div class="kb-scroll sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto">
             <p class="mb-3 text-xs font-semibold tracking-wider text-zinc-500 uppercase">On this page</p>
             <Toc headings={note().headings} slug={note().slug} />

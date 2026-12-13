@@ -112,3 +112,53 @@ html {
   scrollbar-width: thin;
   scrollbar-color: theme(--color-zinc-800) transparent;
 }
+
+/* ---- component kit ---- */
+.kb-prose-tight > :first-child {
+  margin-top: 0;
+}
+.kb-prose-tight > :last-child {
+  margin-bottom: 0;
+}
+.kb-prose-tight p {
+  @apply my-2;
+}
+.kb-prose-tight ul,
+.kb-prose-tight ol {
+  @apply my-2;
+}
+.kb-cell {
+  @apply leading-snug;
+}
+.kb-cell p {
+  margin: 0;
+}
+.kb-cell ul,
+.kb-cell ol {
+  @apply my-1;
+}
+
+/* Bold lead-in words such as "Asked." or "Done." in the log become small labels. */
+.kb-prose p.kb-lbl > strong:first-child {
+  @apply mr-1.5 inline-block rounded-md bg-zinc-800 px-1.5 py-px align-baseline text-[11px] font-semibold tracking-wider text-sky-300 uppercase;
+}
+
+/* Plain markdown tables: softer rows, a rounded frame. */
+.kb-prose table {
+  @apply rounded-xl border border-zinc-800;
+}
+.kb-prose thead th {
+  @apply bg-zinc-900/80 text-xs tracking-wide text-zinc-400 uppercase;
+}
+.kb-prose tbody tr:nth-child(odd) {
+  @apply bg-zinc-900/20;
+}
+.kb-prose tbody tr:hover {
+  @apply bg-zinc-800/30;
+}
+.kb-prose tbody tr:last-child td {
+  @apply border-b-0;
+}
+.kb-prose details > summary {
+  @apply cursor-pointer;
+}

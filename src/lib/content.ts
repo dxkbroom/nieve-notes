@@ -1,4 +1,6 @@
-import { Marked, type Tokens } from 'marked'
+import { Marked, type MarkedExtension, type Tokens } from 'marked'
+import { REPO } from './status-data'
+import { parseInfo as parseUiInfo, parseUi, type Md } from './ui-parse'
 
 /** Every markdown file under /content, bundled at build time as raw text. */
 const files = import.meta.glob(['/content/**/*.md', '!/content/handoff/tmp/**'], {
@@ -8,6 +10,12 @@ const files = import.meta.glob(['/content/**/*.md', '!/content/handoff/tmp/**'],
 }) as Record<string, string>
 
 export type Heading = { depth: number; text: string; id: string }
+
+/** A page is a list of blocks: rendered markdown, or a Solid component with its data (see lib/ui-parse.ts). */
+export type Block = { t: 'html'; html: string } | { t: 'ui'; name: string; attrs: Record<string, string>; data: unknown }
+
+/** One dated log entry or one question card, with its own blocks. */
+export type Section = { id: string; date: string; title: string; tag: string; answer: string; text: string; blocks: Block[] }
 
 export type Note = {
   slug: string
@@ -29,7 +37,10 @@ export type Note = {
   updated: string
   order: number
   words: number
+  /** The page layout from the frontmatter: wide, log or qa. */
+  layout: string
   html: string
+  blocks: Block[]
   headings: Heading[]
   /** Plain lower-case body text, trimmed, for search. */
   text: string
@@ -157,15 +168,155 @@ function resolveHref(href: string, dir: string): { href: string; external: boole
   return { href, external: false }
 }
 
-function render(body: string, dir: string): { html: string; headings: Heading[] } {
+type RendererSet = NonNullable<MarkedExtension['renderer']>
+
+/** Renderers every markdown pass shares: code placeholders and in-app links. */
+function commonRenderer(dir: string): RendererSet {
+  return {
+    code(token) {
+      return codePlaceholder(token)
+    },
+    link(token) {
+      const inner = this.parser.parseInline(token.tokens)
+      const { href, external } = resolveHref(token.href, dir)
+      return '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noreferrer"' : '') + '>' + inner + '</a>'
+    },
+  }
+}
+
+const COMMIT = /^(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,10}$/
+
+/** Link PR numbers (#162) to the pull request and hash-like code spans to the commit, outside links, code blocks and headings. */
+function linkRefs(html: string): string {
+  const toks = html.match(/<!--[\s\S]*?-->|<[^>]+>|[^<]+/g) ?? []
+  const out: string[] = []
+  let a = 0
+  let pre = 0
+  let head = 0
+  for (let i = 0; i < toks.length; i++) {
+    const t = toks[i]
+    if (t[0] === '<') {
+      const m = t[1] === '!' ? null : /^<(\/?)([a-z][a-z0-9]*)/i.exec(t)
+      if (m) {
+        const d = m[1] ? -1 : 1
+        const name = m[2].toLowerCase()
+        if (name === 'a') a += d
+        else if (name === 'pre' || name === 'figure') pre += d
+        else if (/^h[1-6]$/.test(name)) head += d
+        else if (name === 'code' && d === 1 && !a && !pre && !head && toks[i + 2] === '</code>' && COMMIT.test(toks[i + 1] ?? '')) {
+          const sha = toks[i + 1]
+          out.push('<a href="' + REPO + '/commit/' + sha + '" target="_blank" rel="noreferrer"><code>' + sha + '</code></a>')
+          i += 2
+          continue
+        }
+      }
+      out.push(t)
+    } else if (a || pre || head) out.push(t)
+    else
+      out.push(
+        t.replace(
+          /(^|[^\w&#/])#(\d{3})(?!\w)/g,
+          (_m, lead: string, n: string) => lead + '<a href="' + REPO + '/pull/' + n + '" target="_blank" rel="noreferrer">#' + n + '</a>',
+        ),
+      )
+  }
+  return out.join('')
+}
+
+type UiBlock = Extract<Block, { t: 'ui' }>
+
+function splitBlocks(html: string, ui: UiBlock[]): Block[] {
+  const parts = html.split(/<!--kb-ui:(\d+)-->/)
+  const out: Block[] = []
+  parts.forEach((p, i) => {
+    if (i % 2) out.push(ui[Number(p)])
+    else if (p.trim()) out.push({ t: 'html', html: p })
+  })
+  return out
+}
+
+const decode = (s: string) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+const textOf = (html: string) => decode(html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim())
+
+function makeSection(piece: string, ui: UiBlock[], variant: 'log' | 'cards'): Section {
+  const m = /^<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/.exec(piece)!
+  const heading = textOf(m[3])
+  let rest = piece.slice(m[0].length)
+  let date = ''
+  let title = heading
+  let tag = ''
+  let answer = ''
+  if (variant === 'log') {
+    const d = /^(\d{4}-\d\d-\d\d[^:]*?):\s+(.+)$/.exec(heading)
+    if (d) {
+      date = d[1]
+      title = d[2].charAt(0).toUpperCase() + d[2].slice(1)
+    }
+    rest = rest.replace(/<p><strong>([A-Z][a-z]{2,10})\.<\/strong>/g, '<p class="kb-lbl"><strong>$1</strong>')
+  } else {
+    const a = /^\s*<p><strong>(Answered|Deferred|Open|Accepted)\b[:.]?\s*([^<]*)<\/strong>/.exec(rest)
+    if (a) {
+      tag = a[1]
+      answer = a[2].replace(/\.$/, '').trim()
+    }
+  }
+  return { id: m[2], date, title, tag, answer, text: textOf(piece).toLowerCase(), blocks: splitBlocks(rest, ui) }
+}
+
+/** Turn the h2 sections of a log page, or the runs of h3 sections of a question page, into one sections block. */
+function sectioned(html: string, ui: UiBlock[], layout: string): string {
+  if (layout !== 'log' && layout !== 'qa') return html
+  const variant = layout === 'log' ? 'log' : 'cards'
+  const level = layout === 'log' ? '2' : '3'
+  const pieces = html.split(layout === 'log' ? /(?=<h2 id=")/ : /(?=<h[23] id=")/)
+  const out: string[] = []
+  let run: string[] = []
+  const flush = () => {
+    if (!run.length) return
+    ui.push({ t: 'ui', name: 'sections', attrs: { variant }, data: { variant, items: run.map((p) => makeSection(p, ui, variant)) } })
+    out.push('<!--kb-ui:' + (ui.length - 1) + '-->')
+    run = []
+  }
+  for (const p of pieces) {
+    if (p.startsWith('<h' + level + ' ')) run.push(p)
+    else {
+      // An h2 ends a run of h3 sections; a log keeps its own h2 pieces together.
+      flush()
+      out.push(p)
+    }
+  }
+  flush()
+  return out.join('')
+}
+
+function render(body: string, dir: string, layout: string): { html: string; blocks: Block[]; headings: Heading[]; uiText: string } {
   const headings: Heading[] = []
   const seen = new Map<string, number>()
   let seenTitle = false
+  const ui: UiBlock[] = []
+  const uiText: string[] = []
+
+  const nested = (parse: (m: Marked) => string) => {
+    const m = new Marked({ gfm: true })
+    m.use({ renderer: commonRenderer(dir) })
+    return linkRefs(parse(m))
+  }
+  const md: Md = {
+    inline: (s) => nested((m) => m.parseInline(s, { async: false }) as string),
+    block: (s) => nested((m) => m.parse(s, { async: false }) as string),
+    href: (h) => resolveHref(h, dir).href,
+  }
+
   const marked = new Marked({ gfm: true })
   marked.use({
     renderer: {
+      ...commonRenderer(dir),
       code(token) {
-        return codePlaceholder(token)
+        const spec = parseUiInfo(token.lang ?? '')
+        if (!spec) return codePlaceholder(token)
+        uiText.push(token.text)
+        ui.push({ t: 'ui', name: spec.name, attrs: spec.attrs, data: parseUi(spec, token.text, md) })
+        return '<!--kb-ui:' + (ui.length - 1) + '-->'
       },
       heading(token) {
         // The page header already shows the title, so the first h1 is not repeated in the body.
@@ -181,14 +332,11 @@ function render(body: string, dir: string): { html: string; headings: Heading[] 
         if (token.depth >= 2 && token.depth <= 3) headings.push({ depth: token.depth, text: plain(token.text), id })
         return '<h' + token.depth + ' id="' + id + '"><a class="kb-anchor" href="#' + id + '">' + inner + '</a></h' + token.depth + '>'
       },
-      link(token) {
-        const inner = this.parser.parseInline(token.tokens)
-        const { href, external } = resolveHref(token.href, dir)
-        return '<a href="' + escapeHtml(href) + '"' + (external ? ' target="_blank" rel="noreferrer"' : '') + '>' + inner + '</a>'
-      },
     },
   })
-  return { html: marked.parse(body, { async: false }) as string, headings }
+  const html = linkRefs(marked.parse(body, { async: false }) as string)
+  const blocks = splitBlocks(sectioned(html, ui, layout), ui)
+  return { html, blocks, headings, uiText: uiText.join(' ').replace(/^[a-z-]+:[ \t]*/gm, '') }
 }
 
 /** Body text with fenced code removed, as lines. */
@@ -270,9 +418,10 @@ function load(): Note[] {
       const parts = rel.split('/').slice(0, -1)
       const folder = top === 'language' || top === 'handoff' ? parts.slice(1) : parts
       const heading = /^#\s+(.+)$/m.exec(body)?.[1]?.trim()
-      const { html, headings } = render(body, dir === 'meta' ? '' : dir)
+      const layout = data.layout ?? ''
+      const { html, blocks, headings, uiText } = render(body, dir === 'meta' ? '' : dir, layout)
       const title = data.title ?? (heading ? plain(heading) : base)
-      const text = proseLines(body).join(' ').replace(/\s+/g, ' ').toLowerCase().slice(0, 8000)
+      const text = (proseLines(body).join(' ') + ' ' + uiText).replace(/\s+/g, ' ').toLowerCase().slice(0, 12000)
       return {
         slug: slugFor(rel),
         path: rel,
@@ -288,7 +437,9 @@ function load(): Note[] {
         updated: data.updated ?? '',
         order: Number(data.order ?? 99),
         words: body.split(/\s+/).filter(Boolean).length,
+        layout,
         html,
+        blocks,
         headings,
         text,
       }
