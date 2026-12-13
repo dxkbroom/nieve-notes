@@ -78,3 +78,37 @@ body {
 .kb-code[data-mounted='1'] .kb-code-fallback {
   display: none;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+.kb-prose h2,
+.kb-prose h3,
+.kb-prose h4 {
+  scroll-margin-top: 5rem;
+}
+.kb-prose img {
+  @apply my-6 max-w-full rounded-lg border border-zinc-800;
+}
+.kb-prose table {
+  @apply block overflow-x-auto;
+}
+.kb-prose pre:not(.kb-code pre) {
+  @apply my-6 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900 p-4 text-[13px] leading-6;
+}
+.kb-prose .kb-anchor {
+  color: inherit;
+  text-decoration: none;
+}
+.kb-prose h2 > .kb-anchor:hover::after,
+.kb-prose h3 > .kb-anchor:hover::after {
+  content: ' #';
+  @apply text-zinc-600;
+}
+
+/* thin scrollbars for the sidebar and the table of contents */
+.kb-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: theme(--color-zinc-800) transparent;
+}

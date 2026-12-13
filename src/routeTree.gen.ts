@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
+import { Route as SectionIdRouteImport } from './routes/section.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +23,40 @@ const NotesSlugRoute = NotesSlugRouteImport.update({
   path: '/notes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SectionIdRoute = SectionIdRouteImport.update({
+  id: '/section/$id',
+  path: '/section/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/section/$id': typeof SectionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/section/$id': typeof SectionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/notes/$slug': typeof NotesSlugRoute
+  '/section/$id': typeof SectionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/notes/$slug'
+  fullPaths: '/' | '/notes/$slug' | '/section/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/notes/$slug'
-  id: '__root__' | '/' | '/notes/$slug'
+  to: '/' | '/notes/$slug' | '/section/$id'
+  id: '__root__' | '/' | '/notes/$slug' | '/section/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   NotesSlugRoute: typeof NotesSlugRoute
+  SectionIdRoute: typeof SectionIdRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -65,12 +75,20 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof NotesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/section/$id': {
+      id: '/section/$id'
+      path: '/section/$id'
+      fullPath: '/section/$id'
+      preLoaderRoute: typeof SectionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NotesSlugRoute: NotesSlugRoute,
+  SectionIdRoute: SectionIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
