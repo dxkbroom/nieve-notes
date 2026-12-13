@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: run
 next: continue
 
@@ -45,3 +45,9 @@ implementations. They answer synchronously on the interpreter for now.
 
 ## Review notes
 Dec 10 (planner): start on top of the rebased `runtime/07` once 004 is merged or rebased.
+
+Dec 13, 4:11 AM (planner): merged #204 to #207 as `4cd05de` after rebasing onto main. Planner fix on
+top: `fs.write` and `fs.append` truncated characters above U+00FF with a lossy cast; they now refuse
+them, and `fs.write_text` and `fs.append_text` (UTF-8) were added with an example and a unit test.
+Later: `glob` matches `*` across `/` and backtracks exponentially, and `fs_roundtrip.nv` uses a fixed
+temp path; fold both into the next host task.

@@ -1,4 +1,4 @@
-status: reported
+status: changes-requested
 lane: tools
 next: stop
 
@@ -33,3 +33,17 @@ tests), `fmt/02-declarations`, `fmt/03-expressions`.
 
 Dec 10 (planner): the strings stack is on `main` (`716afc6`). Start from `origin/main`. Status flipped from blocked to ready.
 Still start only after task 010 (same lane) is reported. The formatter must handle `\(..)` holes, raw and multiline strings, char and byte literals, as they are on `main`.
+
+Dec 13, 4:00 AM (planner): **changes requested, not merged.** fmt, clippy and tests pass, but a smoke
+run (copy `examples/`, then `nieve check`, `nieve fmt` twice, and `nieve check` again on each of
+253 valid files) found 18 files that check before formatting and fail after it, plus one refused file:
+- keywords after a return type are glued on: `-> Int requires logger {` becomes `-> Intrequires`,
+  and the same happens to `when` and `throws` (`Stringwhen`, `->IntthrowsErrors`);
+- record patterns lose tokens (`.Pair(x :)`, examples/syntax/valid/patterns.nv);
+- spacing: `Payload :: Count`, `=` followed by two spaces, `logger :  Int`, struct-variant braces, and a
+  field attribute pulled onto the field line;
+- `examples/run/shebang_echo.nv` is refused because of its shebang.
+
+Fix these, add a corpus test (format every valid example, then assert idempotence, unchanged
+`check` diagnostics, and an unchanged token stream ignoring trivia and commas), then rebase onto
+`origin/main` (`4f87ee7`) and report again. Review comment: #196.

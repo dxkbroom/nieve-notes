@@ -1,5 +1,12 @@
 # Log
 
+- planner (Dec 13, 3:35 to 4:55 AM): reviewed and gated the worker wave. Merged #193 (016) as
+  `9e95b29`, #209 (fusevm poison fix) as `e9de52d`, #204 to #207 (008) as `4cd05de` with a planner
+  fs.write fix, #198 to #202 (014) as `06ecfe9` with the duplicate Vec Equatable dropped, and #210 and
+  #211 (009) as `4f87ee7` with string decoding, Int.min / -1 and preflight fixes. Held the formatter
+  (#194 to #196, 015): it breaks 18 valid examples. Review on #196, notes in tasks/015. Full
+  `cargo test --workspace` (with fusevm, in parallel) passed on every merged tip.
+
 - worker: task 008 — stacked draft #204–#207 as gh stack #208 (`host/01`–`04`) on
   `origin/main` `a5a4711` in `nieve-runtime/`; declared ops + exit 69, sys env/process/time/
   random/fs/term/permissions, signal unimplemented; gate green (fusevm serial); report is

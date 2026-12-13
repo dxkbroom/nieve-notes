@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: vm
 next: stop
 
@@ -45,3 +45,11 @@ is accepted and its stack has been rebased onto `main` (see 005's review notes).
   skipped programs, and the numbers.
 
 ## Review notes
+
+Dec 13 (planner): #209 merged early at 3:51 AM (`e9de52d`) so other gates can trust parallel fusevm
+runs. #210 and #211 merged at 4:49 AM as `4f87ee7`. Planner fixes on top: string literals are
+decoded in HIR (escapes printed raw on the VM before), `Int.min / -1` and `%` fail with an overflow
+instead of panicking (new differential test), and `run --vm` runs the host-op preflight. Differential
+SKIP gained `fs_roundtrip`, `process_run` and `term_permissions` (enum values passed to or returned
+from host calls are not converted on the VM yet; they print as `["File"]`), and `time_random`
+(prints the wall clock). Converting RunValue variants on the VM belongs in vm/06.

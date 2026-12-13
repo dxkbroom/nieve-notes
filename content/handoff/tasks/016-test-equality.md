@@ -28,3 +28,8 @@ and a line diff for long strings and collections.
 - One draft PR `test/02b-equality` on top of `test/02-runner`, gate green, `reports/016-test-equality.md`.
 
 ## Review notes
+
+Dec 13, 3:35 AM (planner): merged #193 as `9e95b29`. Follow-up for a later test task: when `assert`
+or `check` fails on a call, `condition_operands` evaluates the call's arguments a second time to
+print them. That repeats side effects, and an error during the second evaluation replaces the
+assertion failure. Capture the operand values during the first evaluation instead.

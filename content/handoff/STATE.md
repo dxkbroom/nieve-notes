@@ -1,4 +1,4 @@
-# State (as of Dec 13, 2026, 1:00 AM Managua time)
+# State (as of Dec 13, 2026, 4:55 AM Managua time)
 
 ## The plan
 
@@ -19,64 +19,66 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 ## Repository
 
 - Repo: `github.com/dxkbroom/nieve`. Local root: `/home/kbroom/dxkbroom/Projects/tries/2026-11-28-nieve/`.
-- `origin/main` is at `9e95b29` (Dec 13, ~3:35 AM): previous stacks through requirements `a5a4711`,
-  then test equality #193.
+- `origin/main` is at `4f87ee7` (Dec 13, 4:49 AM): everything through requirements `a5a4711`, then
+  test equality, the fusevm flake fix, host operations, library methods and the VM run stack.
 - The main checkout `nieve/` belongs to the owner. Don't edit it.
 
-## Status (Dec 13, 1:00 AM)
+## Status (Dec 13, 4:55 AM)
 
-- **Merged by the planner on Dec 12 and 13** (each stack rebased onto the previous main, gated,
-  and merged with `gh stack merge --merge`; every branch checked as an ancestor of main):
-  - VM foundation #162 to #164 (005) as `70c4b82`.
-  - Run command line #168 to #172 (004) as `4221825`.
-  - Lint command #178 (010) as `a3df69e`.
-  - Test runner #177 (011) as `f0acb67`.
-  - Cold-check perf #179 (017) as `f21d03d`.
-  - Library language features #180 to #186 (013) as `63d1b53`.
-  - Requirements #188 to #191 (012) as `a5a4711`.
-- **Rebases.** The planner rebased every stack after the VM stack and force-pushed the lane branches
-  with lease. The local branches in `nieve-runtime/`, `nieve-tools/`, `nieve-test/`,
-  `nieve-perf/`, `nieve-lib/` and `nieve-req/` are now stale. Start new work from a fresh
-  `origin/main`. Each rebased stack ends with a planner commit that regenerates the corpus snapshot
-  and, where needed, `nieve.usage.kdl`, the man page and `docs/reference/diagnostics.md`.
-- **Gates.** fmt, clippy and `cargo test --workspace` passed on every stack tip. `nvim:test`,
-  `site:build` and rumdl passed on the library and requirements tips. A flaky fusevm test
-  fails some runs (see LOG.md, Dec 13).
-- **Benchmark.** The planner's runs during merging were noisy (load 3 to 5 with other cargo jobs) and
-  don't settle the question. The worker's quiet runs put the 8,000-function cold check at +0.7
-  percent over the pre-strings baseline with #179. `latency_tests::large_file_report` fails on
-  main too (hard limit about 286 ms, measured about 320 ms). Follow-up in LOG.md.
-- **Ready now:** none. Post-merge wave fully **reported**: 008 / 009 / 014 / 015; 016 **merged**
-  (#193). Open drafts: #194–#196, #198–#202, #204–#207, #209–#211.
+- **Merged by the planner on Dec 13, early morning** (bottom-up, gated with fmt, clippy and the full
+  `cargo test --workspace` including fusevm, every branch checked as an ancestor of main):
+  - Test equality #193 (016) as `9e95b29` at 3:35 AM.
+  - fusevm lock-poison fix #209 (009, `vm/00`) as `e9de52d` at 3:51 AM. Parallel fusevm runs are
+    clean again (3 of 3 runs, 5,747 tests each).
+  - Host operations #204 to #207 (008) as `4cd05de` at 4:11 AM, plus a planner fix: `fs.write` and
+    `fs.append` cast each character to a byte, so text above U+00FF was silently truncated on disk.
+    They now refuse such characters, and new `fs.write_text` and `fs.append_text` write UTF-8.
+  - Library methods #198 to #202 (014) as `06ecfe9` at 4:14 AM. The planner dropped the duplicate
+    `Equatable for Vec` that #193 had added, keeping the library's version (which also adds `Hashable`).
+  - VM run #210 and #211 (009) as `4f87ee7` at 4:49 AM, plus a planner fix: HIR kept string literals
+    in source spelling and the VM only undid two escapes, so `\u{..}`, `\t` and `\\` printed raw; HIR
+    now holds the decoded value and interpolated strings lower as unsupported. Integer divide and
+    remainder now fail with an overflow for `Int.min / -1` instead of panicking, and `run --vm` runs
+    the missing-host-op preflight. The new host examples are on the differential SKIP list with reasons.
+- **Earlier merges (Dec 12 and 13, night):** VM foundation (005) `70c4b82`, run command line (004)
+  `4221825`, lint (010) `a3df69e`, test runner (011) `f0acb67`, cold-check perf (017) `f21d03d`,
+  library language features (013) `63d1b53`, requirements (012) `a5a4711`.
+- **Held: the formatter, #194 to #196 (015).** Gate green, but `nieve fmt` changes the meaning of valid
+  programs: over the 253 valid examples it is idempotent, yet 18 files that pass `nieve check` fail it
+  after formatting (keywords glued to return types, such as `Intrequires` and `Stringwhen`; dropped
+  pattern tokens), and a file with a shebang line is refused. Review comment on #196; follow-up in
+  task 015.
+- **Rebases.** The planner rebased every merged stack and force-pushed the lane branches with lease.
+  Local branches in the lane worktrees are stale; start new work from a fresh `origin/main`.
+- **Benchmark.** None of the merged stacks change the checker or resolver query shape (the library
+  stack adds bundled Nieve code and intrinsic names). No quiet benchmark run this round.
+  `latency_tests::large_file_report` still needs recalibrating (follow-up from Dec 13).
 
 ## Lanes
 
 | Lane | Who | Worktree | Branch prefixes | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | strings | planner | none | `str/` | **done**, merged |
-| lib | worker | `nieve-lib/` | `lib/` | 013 merged; 014 reported (#198–#202) |
+| lib | worker | `nieve-lib/` | `lib/` | 013 and 014 merged; set algebra is the next lib task |
 | scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
 | plan | worker | `nieve-perf/` | `perf/` | 017 merged |
-| run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 merged; 008 reported (#204–#207) |
-| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 merged; 009 reported (#209–#211) |
-| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; 015 reported (#194–#196) |
-| req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not scheduled yet |
-| test | worker | `nieve-test/` | `test/` | 011 merged; 016 merged (#193) |
+| run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 and 008 merged; host/05 and later not written yet |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 and 009 merged; vm/06 not written yet |
+| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; **015 changes requested** (#194 to #196) |
+| req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not written yet |
+| test | worker | `nieve-test/` | `test/` | 011 and 016 merged |
 
 If only one worker session runs, take the lowest-numbered ready task across lanes.
 
 ## Open PRs
 
-- #194–#196 formatter stack (gh stack #197) — 015 `fmt/01`–`fmt/03` (drafts).
-- #198–#202 library methods (gh stack #203) — 014 `lib/08`–`lib/12` (drafts).
-- #204–#207 host ops (gh stack #208) — 008 `host/01`–`host/04` (drafts).
-- #209–#211 VM run (gh stack #212) — 009 `vm/00` poison + `vm/04`–`vm/05` (drafts).
+- #194 to #196, the formatter (gh stack #197), task 015: changes requested, see the review on #196
+  and the review notes in tasks/015-formatter.md.
 
 ## In progress
 
-None. Worker wave reported. Planner already merged #193 (016). Remaining drafts await ready +
-merge. Notes: 014 still overlaps #193’s `Vec` `Equatable` (rebase); land `#209` early so other
-gates can trust parallel `fusevm` again.
+None. 015 is back with the worker (status `changes-requested`). The planner writes the next tasks:
+req/05 and later, vm/06, host/05 and later, set algebra, fmt/04 and fmt/05.
 
 ## Planned after strings lands on main
 

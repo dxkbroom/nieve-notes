@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: lib
 next: stop
 
@@ -33,3 +33,7 @@ Method surfaces for `Option`, `Result`, the nine collections and `String`, writt
 ## Review notes
 
 Dec 13, 1:00 AM (planner): task 013 is merged (#180 to #186). Status flipped from blocked to ready. Start from `origin/main` (`a5a4711`). The planner rebased and force-pushed the old `lib/0x` branches, so don't reuse the local branches in `nieve-lib/`: fetch, then branch `lib/08-*` from `origin/main`.
+
+Dec 13, 4:14 AM (planner): merged #198 to #202 as `06ecfe9`. Dropped #193's duplicate
+`Equatable for Vec` in favor of the library's version. Set algebra (needs `when` on inherent impls
+or `Self`-returning trait methods) is the next lib task.
