@@ -30,7 +30,7 @@ for (const rel of files) {
   writeFileSync(join(out, name), '// @ts-check\n// compiled from content/' + rel + '\n' + String(compiled))
 }
 
-const proc = spawnSync('bunx', ['tsc', '-p', 'tsconfig.mdx.json'], { cwd: root, encoding: 'utf8' })
+const proc = spawnSync('bunx', ['tsc', '-p', 'tsconfig.mdx.json', '--runExternalCode'], { cwd: root, encoding: 'utf8' })
 const text = proc.stdout + proc.stderr
 // Point each error at the .mdx file it came from.
 const fixed = text.replace(/\.mdx-check\/([\w.-]+\.jsx)/g, (m: string, f: string) => names.get(f) ?? m)
