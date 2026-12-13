@@ -182,3 +182,23 @@ are summarized in `content/discussion/decisions.mdx`, and the open items in `ope
   real design decisions or irreversible steps.
 - They answer short. Match that.
 - When they ask "how are you?", answer like a person-shaped teammate, briefly, with the status.
+
+## 8. Update on task 018 (written, ready)
+
+`tasks/018-remove-tree-interpreter.md` is written (commits `28830a5`, `2abb88a`). Key audit
+findings:
+
+- **There is no separate tree interpreter.** It is the compile-time evaluator in
+  `crates/nieve_analysis/src/eval/`, which `db/run.rs` reuses through `evaluate_with_host`. The
+  analyzer also needs it for constants, attributes, reflection and derive. The task removes only
+  the runtime mode and keeps the compile-time evaluator ("decision D-eval"). Confirm that with
+  the owner before phase 4.
+- **The VM gap is large.**
+  - Only the entry module is compiled, not imports or the bundled core library.
+  - The VM has 9 intrinsics against the interpreter's 107.
+  - HIR drops interpolation, maps, field assignment and `if let`.
+  - There is no VM path yet for `nieve test`, `nieve_embed` or `run_argv`.
+  - 7 of 21 `examples/run` programs run on the VM.
+- **Branches:** parity is `vm/07` to `vm/15`, switching callers is `vm/16`, goldens are `vm/17`,
+  then perf is measured before deletion, and deletion is `vm/18` and `vm/19`.
+- `nieve-vm/` is already on `vm/07-parity-ledger` at `4f87ee7`, so Cursor may have started.
