@@ -57,12 +57,7 @@ function SectionCard(props: { tab: Tab }) {
 
 /** The bullet list under "## At a glance" of the TL;DR page, as inline HTML, for the home card. */
 function tldrGlance(): string[] {
-  const html = noteBySlug('tldr')?.html ?? ''
-  const h = html.search(/<h2 id="at-a-glance"/)
-  if (h < 0) return []
-  const ul = /<ul>([\s\S]*?)<\/ul>/.exec(html.slice(h))
-  if (!ul) return []
-  return [...ul[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<\/?p>/g, '').trim())
+  return noteBySlug('tldr')?.glance ?? []
 }
 
 function Home() {

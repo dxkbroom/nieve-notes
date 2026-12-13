@@ -11,7 +11,7 @@ export const Route = createFileRoute('/notes/$slug')({
   loader: ({ params }) => {
     const note = noteBySlug(params.slug)
     if (!note) throw notFound()
-    return note
+    return { slug: note.slug, title: note.title }
   },
   head: ({ loaderData }) => ({
     meta: [{ title: (loaderData?.title ?? 'Note') + ' · Nieve notes' }],
@@ -20,13 +20,14 @@ export const Route = createFileRoute('/notes/$slug')({
 })
 
 function NotePage() {
-  const note = Route.useLoaderData()
+  const data = Route.useLoaderData()
+  const note = () => noteBySlug(data().slug)!
   const wide = () => note().layout === 'wide'
   const hasToc = () => note().headings.length > 1
   const minutes = () => Math.max(1, Math.round(note().words / 220))
   return (
-    <div class={'mx-auto flex gap-12 px-5 py-8 lg:px-10 ' + (wide() ? 'max-w-[84rem]' : 'max-w-[68rem]')}>
-      <div class={'min-w-0 flex-1 ' + (wide() ? '' : 'max-w-3xl')}>
+    <div class={'kb-page mx-auto flex gap-12 px-5 py-8 lg:px-10 ' + (wide() ? 'max-w-[84rem]' : 'max-w-[68rem]')}>
+      <div class={'min-w-0 flex-1 ' + (wide() ? '' : 'kb-col max-w-3xl')}>
         <Breadcrumbs note={note()} />
         <header class="mt-5 border-b border-zinc-800 pb-6">
           <h1 class="text-3xl leading-tight font-semibold tracking-tight text-white">{note().title}</h1>
@@ -61,7 +62,7 @@ function NotePage() {
         </Show>
 
         <div class="mt-8">
-          <Markdown blocks={note().blocks} />
+          <Markdown note={note()} />
         </div>
 
         <PageNav note={note()} />

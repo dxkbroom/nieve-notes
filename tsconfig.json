@@ -7,7 +7,8 @@
     "node_modules",
     "dist",
     ".output",
-    ".tanstack"
+    ".tanstack",
+    ".mdx-check"
   ],
   "compilerOptions": {
     "strict": true,
@@ -28,13 +29,15 @@
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "paths": {
       "~/*": [
         "./src/*"
       ]
     },
+    "allowImportingTsExtensions": true,
     "noEmit": true
   }
 }

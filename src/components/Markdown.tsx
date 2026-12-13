@@ -1,8 +1,8 @@
 import { useRouter } from '@tanstack/solid-router'
-import { createEffect } from 'solid-js'
-import type { Block } from '~/lib/content'
+import { Show, createEffect } from 'solid-js'
+import type { Note } from '~/lib/content'
 import { mountCode } from '~/lib/code'
-import { Blocks } from './kit/registry'
+import { mdxComponents } from './mdx-components'
 
 /** Open the collapsed sections around the element a #hash points to, then scroll to it. */
 function revealHash() {
@@ -24,12 +24,17 @@ function revealHash() {
   if (changed) target.scrollIntoView()
 }
 
-/** A note body: markdown chunks and embedded Solid components, with code views mounted over the code blocks. */
-export function Markdown(props: { blocks: Block[] }) {
+function MdxBody(props: { note: Note }) {
+  const Page = props.note.Component!
+  return <Page components={mdxComponents(props.note)} />
+}
+
+/** A note body: rendered markdown (.md) or a compiled MDX component, with code views mounted over the code blocks. */
+export function Markdown(props: { note: Note }) {
   const router = useRouter()
   let el: HTMLElement | undefined
   createEffect(
-    () => props.blocks,
+    () => props.note.slug,
     () => {
       if (!el) return
       let cancelled = false
@@ -57,8 +62,10 @@ export function Markdown(props: { blocks: Block[] }) {
     router.history.push(href)
   }
   return (
-    <article ref={(e) => (el = e)} onClick={onClick}>
-      <Blocks blocks={props.blocks} />
+    <article ref={(e) => (el = e)} class="kb-prose" onClick={onClick}>
+      <Show when={props.note.kind === 'mdx'} fallback={<div innerHTML={props.note.html} />}>
+        <MdxBody note={props.note} />
+      </Show>
     </article>
   )
 }
