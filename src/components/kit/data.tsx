@@ -2,14 +2,12 @@ import type { JSX } from '@solidjs/web'
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { notes } from '~/lib/content'
 import { MERGES, STACKS, STATES, stackById, type State } from '~/lib/status-data'
-import { Chip, Html } from './basics'
 import { CommitLink, PrList } from './links'
 import { StateBadge, stateMeta } from './stack'
-import { TONES, toneOf, type Tone } from './tone'
 
 /* ---------- search box shared by the data components ---------- */
 
-function SearchBox(props: { value: string; onInput: (v: string) => void; placeholder: string }) {
+export function SearchBox(props: { value: string; onInput: (v: string) => void; placeholder: string }) {
   return (
     <input
       type="search"
@@ -59,7 +57,7 @@ export function DataTable<T>(props: {
     else setSort(null)
   }
   return (
-    <div class="space-y-2">
+    <div class="kb-raw my-6 space-y-2">
       <Show when={props.filter}>
         <div class="flex flex-wrap items-center gap-3">
           <SearchBox value={query()} onInput={setQuery} placeholder={'Filter ' + (props.noun ?? 'rows') + '…'} />
@@ -106,154 +104,6 @@ export function DataTable<T>(props: {
   )
 }
 
-/** A table written as a markdown table in the page: cells arrive as rendered inline HTML. */
-export type MdRow = { cells: string[]; text: string[] }
-export function MdTable(props: { head: string[]; rows: MdRow[]; sortable: boolean; filter: boolean }) {
-  const cols = (): Col<MdRow>[] =>
-    props.head.map((label, i) => ({
-      label,
-      sort: props.sortable ? (r: MdRow) => (r.text[i] ?? '').toLowerCase() : undefined,
-      cell: (r: MdRow) => <div class="kb-prose kb-cell" innerHTML={r.cells[i] ?? ''} />,
-    }))
-  return <DataTable cols={cols()} rows={props.rows} search={(r) => r.text.join(' ')} filter={props.filter} noun="rows" />
-}
-
-/* ---------- decision cards ---------- */
-
-export type DecisionCard = { id?: string; date?: string; question?: string; choice: string; why?: string; tag?: string; text: string }
-
-function DecisionItem(props: { card: DecisionCard }) {
-  const c = () => props.card
-  return (
-    <article id={c().id ? c().id!.toLowerCase() : undefined} class="scroll-mt-20 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 transition-colors hover:border-zinc-700">
-      <header class="flex flex-wrap items-center gap-2 text-xs">
-        <Show when={c().id}>
-          <span class="rounded-md bg-sky-500/10 px-1.5 py-0.5 font-mono font-semibold text-sky-300">{c().id}</span>
-        </Show>
-        <Show when={c().date}>
-          <span class="text-zinc-500">{c().date}</span>
-        </Show>
-        <Show when={c().tag}>
-          <Chip tone={toneOf(c().tag)} dot>
-            {c().tag}
-          </Chip>
-        </Show>
-      </header>
-      <Show when={c().question}>
-        <p class="mt-2 text-sm text-zinc-500">{c().question}</p>
-      </Show>
-      <Html html={c().choice} class={'text-[15px] text-zinc-100 ' + (c().question ? 'mt-1' : 'mt-2')} />
-      <Show when={c().why}>
-        <div class="mt-3 border-l-2 border-zinc-700 pl-3">
-          <p class="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">Why</p>
-          <Html html={c().why!} class="mt-0.5 text-sm text-zinc-400" />
-        </div>
-      </Show>
-    </article>
-  )
-}
-
-export function Decisions(props: { cards: DecisionCard[]; groupByDate: boolean }) {
-  const [query, setQuery] = createSignal('')
-  const [date, setDate] = createSignal('')
-  const dates = () => [...new Set(props.cards.map((c) => c.date).filter((d): d is string => !!d))]
-  const visible = createMemo(() => {
-    const q = query().trim().toLowerCase()
-    return props.cards.filter((c) => (!date() || c.date === date()) && (!q || (c.id ?? '').toLowerCase() === q || c.text.toLowerCase().includes(q)))
-  })
-  const groups = () => {
-    const out: { date: string; cards: DecisionCard[] }[] = []
-    for (const c of visible()) {
-      const key = c.date ?? ''
-      let g = out.find((x) => x.date === key)
-      if (!g) out.push((g = { date: key, cards: [] }))
-      g.cards.push(c)
-    }
-    return out
-  }
-  return (
-    <div class="space-y-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <SearchBox value={query()} onInput={setQuery} placeholder="Filter decisions, or type an id like D9…" />
-        <Show when={dates().length > 1}>
-          <For each={dates()}>
-            {(d) => (
-              <button
-                type="button"
-                aria-pressed={date() === d ? 'true' : 'false'}
-                onClick={() => setDate(date() === d ? '' : d)}
-                class={'rounded-full border px-2.5 py-1 text-xs ' + (date() === d ? TONES.info.chip : 'border-zinc-800 text-zinc-400 hover:border-zinc-700')}
-              >
-                {d}
-              </button>
-            )}
-          </For>
-        </Show>
-        <span class="text-xs text-zinc-500">
-          {visible().length} of {props.cards.length}
-        </span>
-      </div>
-      <Show
-        when={props.groupByDate}
-        fallback={
-          <div class="grid gap-3">
-            <For each={visible()}>{(c) => <DecisionItem card={c} />}</For>
-          </div>
-        }
-      >
-        <For each={groups()}>
-          {(g) => (
-            <section>
-              <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-zinc-300">
-                {g.date}
-                <span class="rounded-full bg-zinc-800 px-2 text-[11px] font-normal text-zinc-400">{g.cards.length}</span>
-              </h3>
-              <div class="grid gap-2 lg:grid-cols-2">
-                <For each={g.cards}>{(c) => <DecisionItem card={c} />}</For>
-              </div>
-            </section>
-          )}
-        </For>
-      </Show>
-      <Show when={visible().length === 0}>
-        <p class="rounded-xl border border-dashed border-zinc-800 px-4 py-6 text-center text-sm text-zinc-500">No decisions match.</p>
-      </Show>
-    </div>
-  )
-}
-
-/* ---------- generic timeline ---------- */
-
-export type TimelineItem = { date: string; title: string; html: string; tone?: string; commit?: string; prs?: number[] }
-
-export function Timeline(props: { items: TimelineItem[] }) {
-  return (
-    <ol class="relative ml-2 border-l border-zinc-800">
-      <For each={props.items}>
-        {(it) => (
-          <li class="relative pb-6 pl-6 last:pb-0">
-            <span class={'absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full ring-4 ring-zinc-950 ' + TONES[toneOf(it.tone, 'info')].dot} />
-            <p class="text-xs text-zinc-500">{it.date}</p>
-            <p class="mt-0.5 font-medium text-zinc-100">{it.title}</p>
-            <Show when={it.html}>
-              <Html html={it.html} class="mt-1 text-sm text-zinc-400" />
-            </Show>
-            <Show when={it.commit || it.prs?.length}>
-              <p class="mt-2 flex flex-wrap items-center gap-1.5">
-                <Show when={it.commit}>
-                  <CommitLink sha={it.commit!} />
-                </Show>
-                <Show when={it.prs?.length}>
-                  <PrList prs={it.prs!} />
-                </Show>
-              </p>
-            </Show>
-          </li>
-        )}
-      </For>
-    </ol>
-  )
-}
 
 /* ---------- the merge timeline, from the status data ---------- */
 
@@ -283,7 +133,7 @@ export function MergeTimeline(props: { batch: 'night' | 'earlier' | 'all' }) {
     return '+' + (min >= 60 ? Math.floor(min / 60) + ' h ' + (min % 60) + ' min' : min + ' min')
   }
   return (
-    <div>
+    <div class="kb-raw my-6">
       <Show when={timed().length > 1}>
         <div class="mb-6 px-3 sm:px-8">
           <div class="relative h-12">
@@ -348,7 +198,7 @@ export function TaskCards(props: { state: State }) {
   const list = () => STACKS.filter((s) => s.state === props.state).sort((a, b) => (a.task ?? '').localeCompare(b.task ?? ''))
   const brief = (task?: string) => (task ? notes.find((n) => n.path.startsWith('handoff/tasks/' + task)) : undefined)
   return (
-    <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="kb-raw my-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       <For each={list()}>
         {(s) => (
           <article class="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 transition-colors hover:border-zinc-700">
@@ -402,121 +252,10 @@ export function StackTable() {
         },
         { label: 'State', sort: (s) => order.indexOf(s.state), cell: (s) => <StateBadge state={s.state} label={s.stateLabel} /> },
         { label: 'Task', sort: (s) => s.task ?? '', cell: (s) => <span class="font-mono text-xs text-zinc-400">{s.task ?? ''}</span> },
-        { label: 'PRs', sort: (s) => s.prs[0]?.n ?? 0, cell: (s) => <PrList prs={s.prs.map((p) => p.n)} max={3} /> },
+        { label: 'PRs', sort: (s) => s.prs[0]?.n ?? 0, cell: (s) => <PrList prs={s.prs.map((p) => p.n)} max={2} nowrap /> },
         { label: 'Merged as', sort: (s) => commitOf(s.id) ?? '', cell: (s) => <Show when={commitOf(s.id)}>{(c) => <CommitLink sha={c()} />}</Show> },
         { label: 'Lane', sort: (s) => s.lane, cell: (s) => <span class="text-xs text-zinc-400">{s.lane}</span> },
       ]}
     />
-  )
-}
-
-/* ---------- dated entries, for the discussion log ---------- */
-
-export type Entry = { id: string; date: string; title: string; tag?: string; answer?: string; text: string; blocks: unknown[] }
-type Render = (blocks: any[]) => JSX.Element
-
-export function Entries(props: { items: Entry[]; render: Render }) {
-  const [query, setQuery] = createSignal('')
-  let root: HTMLDivElement | undefined
-  const matches = (e: Entry) => {
-    const q = query().trim().toLowerCase()
-    return !q || e.text.includes(q)
-  }
-  const shown = () => props.items.filter(matches).length
-  const setAll = (open: boolean) => root?.querySelectorAll('details').forEach((d) => (d.open = open))
-  return (
-    <div ref={(e) => (root = e)} class="space-y-4">
-      <div class="flex flex-wrap items-center gap-2">
-        <SearchBox value={query()} onInput={setQuery} placeholder="Filter the log…" />
-        <button type="button" onClick={() => setAll(true)} class="rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:border-zinc-700">
-          Expand all
-        </button>
-        <button type="button" onClick={() => setAll(false)} class="rounded-lg border border-zinc-800 px-3 py-1.5 text-sm text-zinc-300 hover:border-zinc-700">
-          Collapse all
-        </button>
-        <span class="text-xs text-zinc-500">
-          {shown()} of {props.items.length} entries
-        </span>
-      </div>
-      <ol class="relative ml-2 border-l border-zinc-800">
-        <For each={props.items}>
-          {(e, i) => (
-            <li id={e.id} class={'relative scroll-mt-20 pb-5 pl-6 last:pb-0 ' + (matches(e) ? '' : 'hidden')}>
-              <span class="absolute top-4 -left-[5px] h-2.5 w-2.5 rounded-full bg-sky-400 ring-4 ring-zinc-950" />
-              <details open={i() < 2} class="group rounded-xl border border-zinc-800 bg-zinc-900/40 open:bg-zinc-900/60">
-                <summary class="flex cursor-pointer list-none flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3 marker:content-none">
-                  <span class="text-zinc-500 transition-transform group-open:rotate-90">›</span>
-                  <Show when={e.date}>
-                    <span class="font-mono text-xs text-sky-300">{e.date}</span>
-                  </Show>
-                  <span class="min-w-0 flex-1 font-medium text-zinc-100">{e.title}</span>
-                </summary>
-                <div class="border-t border-zinc-800/80 px-4 py-3">
-                  {props.render(e.blocks)}
-                </div>
-              </details>
-            </li>
-          )}
-        </For>
-      </ol>
-    </div>
-  )
-}
-
-/* ---------- question cards: a collapsible card per question, with its answer in the summary ---------- */
-
-export function QCards(props: { items: Entry[]; render: Render }) {
-  const [query, setQuery] = createSignal('')
-  const [tag, setTag] = createSignal('')
-  let root: HTMLDivElement | undefined
-  const tags = () => [...new Set(props.items.map((i) => i.tag).filter((t): t is string => !!t))]
-  const count = (t: string) => props.items.filter((i) => i.tag === t).length
-  const matches = (e: Entry) => (!tag() || e.tag === tag()) && (!query().trim() || e.text.includes(query().trim().toLowerCase()))
-  const setAll = (open: boolean) => root?.querySelectorAll('details').forEach((d) => (d.open = open))
-  return (
-    <div ref={(e) => (root = e)} class="space-y-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <SearchBox value={query()} onInput={setQuery} placeholder="Filter the questions…" />
-        <For each={tags()}>
-          {(t) => (
-            <button
-              type="button"
-              aria-pressed={tag() === t ? 'true' : 'false'}
-              onClick={() => setTag(tag() === t ? '' : t)}
-              class={'rounded-full border px-2.5 py-1 text-xs ' + (tag() === t ? TONES[toneOf(t)].chip : 'border-zinc-800 text-zinc-400 hover:border-zinc-700')}
-            >
-              {t} <span class="text-zinc-500">{count(t)}</span>
-            </button>
-          )}
-        </For>
-        <button type="button" onClick={() => setAll(true)} class="rounded-lg border border-zinc-800 px-3 py-1 text-xs text-zinc-300 hover:border-zinc-700">
-          Expand all
-        </button>
-        <button type="button" onClick={() => setAll(false)} class="rounded-lg border border-zinc-800 px-3 py-1 text-xs text-zinc-300 hover:border-zinc-700">
-          Collapse all
-        </button>
-      </div>
-      <For each={props.items}>
-        {(e) => (
-          <details id={e.id} class={'group scroll-mt-20 rounded-xl border border-zinc-800 bg-zinc-900/40 open:bg-zinc-900/60 ' + (matches(e) ? '' : 'hidden')}>
-            <summary class="flex cursor-pointer list-none items-start gap-3 px-4 py-3 marker:content-none">
-              <span class="mt-0.5 text-zinc-500 transition-transform group-open:rotate-90">›</span>
-              <span class="min-w-0 flex-1">
-                <span class="block font-medium text-zinc-100">{e.title}</span>
-                <Show when={e.answer}>
-                  <span class="mt-0.5 block text-sm text-zinc-400">{e.answer}</span>
-                </Show>
-              </span>
-              <Show when={e.tag}>
-                <Chip tone={toneOf(e.tag)} dot>
-                  {e.tag}
-                </Chip>
-              </Show>
-            </summary>
-            <div class="border-t border-zinc-800/80 px-4 py-2">{props.render(e.blocks)}</div>
-          </details>
-        )}
-      </For>
-    </div>
   )
 }

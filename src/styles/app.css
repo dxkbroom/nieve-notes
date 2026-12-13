@@ -20,91 +20,8 @@ body {
   }
 }
 
-.kb-prose {
-  @apply leading-relaxed text-zinc-300;
-}
-.kb-prose h2 {
-  @apply mt-12 mb-4 border-b border-zinc-800 pb-2 text-2xl font-semibold text-white;
-}
-.kb-prose h3 {
-  @apply mt-8 mb-3 text-lg font-semibold text-zinc-100;
-}
-.kb-prose h4 {
-  @apply mt-6 mb-2 font-semibold text-zinc-200;
-}
-.kb-prose .kb-anchor {
-  @apply no-underline;
-}
-.kb-prose p {
-  @apply my-4;
-}
-.kb-prose a {
-  @apply text-sky-400 underline decoration-sky-400/30 underline-offset-2 hover:decoration-sky-400;
-}
-.kb-prose ul {
-  @apply my-4 list-disc space-y-1.5 pl-6;
-}
-.kb-prose ol {
-  @apply my-4 list-decimal space-y-1.5 pl-6;
-}
-.kb-prose blockquote {
-  @apply my-6 border-l-2 border-sky-700 bg-sky-950/20 px-4 py-2 text-zinc-300;
-}
-.kb-prose :not(pre) > code {
-  @apply rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] text-zinc-100;
-}
-.kb-prose table {
-  @apply my-6 w-full border-collapse text-sm;
-}
-.kb-prose th {
-  @apply border-b border-zinc-700 px-3 py-2 text-left font-semibold text-zinc-200;
-}
-.kb-prose td {
-  @apply border-b border-zinc-800 px-3 py-2 align-top;
-}
-.kb-prose strong {
-  @apply text-zinc-100;
-}
-.kb-prose hr {
-  @apply my-10 border-zinc-800;
-}
-
-.kb-code {
-  @apply my-6 overflow-hidden rounded-lg border border-zinc-800;
-}
-.kb-code pre {
-  @apply overflow-x-auto bg-zinc-900 p-4 text-[13px] leading-6;
-}
-.kb-code[data-mounted='1'] .kb-code-fallback {
-  display: none;
-}
-
 html {
   scroll-behavior: smooth;
-}
-
-.kb-prose h2,
-.kb-prose h3,
-.kb-prose h4 {
-  scroll-margin-top: 5rem;
-}
-.kb-prose img {
-  @apply my-6 max-w-full rounded-lg border border-zinc-800;
-}
-.kb-prose table {
-  @apply block overflow-x-auto;
-}
-.kb-prose pre:not(.kb-code pre) {
-  @apply my-6 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900 p-4 text-[13px] leading-6;
-}
-.kb-prose .kb-anchor {
-  color: inherit;
-  text-decoration: none;
-}
-.kb-prose h2 > .kb-anchor:hover::after,
-.kb-prose h3 > .kb-anchor:hover::after {
-  content: ' #';
-  @apply text-zinc-600;
 }
 
 /* thin scrollbars for the sidebar and the table of contents */
@@ -113,52 +30,242 @@ html {
   scrollbar-color: theme(--color-zinc-800) transparent;
 }
 
-/* ---- component kit ---- */
-.kb-prose-tight > :first-child {
-  margin-top: 0;
-}
-.kb-prose-tight > :last-child {
-  margin-bottom: 0;
-}
-.kb-prose-tight p {
-  @apply my-2;
-}
-.kb-prose-tight ul,
-.kb-prose-tight ol {
-  @apply my-2;
-}
-.kb-cell {
-  @apply leading-snug;
-}
-.kb-cell p {
-  margin: 0;
-}
-.kb-cell ul,
-.kb-cell ol {
-  @apply my-1;
+/* Prose and kit styles live in the components layer so Tailwind utilities on kit elements win. */
+@layer components {
+  .kb-prose {
+    @apply leading-relaxed text-zinc-300;
+  }
+  .kb-prose h2 {
+    @apply mt-12 mb-4 border-b border-zinc-800 pb-2 text-2xl font-semibold text-white;
+  }
+  .kb-prose h3 {
+    @apply mt-8 mb-3 text-lg font-semibold text-zinc-100;
+  }
+  .kb-prose h4 {
+    @apply mt-6 mb-2 font-semibold text-zinc-200;
+  }
+  .kb-prose .kb-anchor {
+    @apply no-underline;
+  }
+  .kb-prose p {
+    @apply my-4;
+  }
+  .kb-prose a {
+    @apply text-sky-400 underline decoration-sky-400/30 underline-offset-2 hover:decoration-sky-400;
+  }
+  .kb-prose ul {
+    @apply my-4 list-disc space-y-1.5 pl-6;
+  }
+  .kb-prose ol {
+    @apply my-4 list-decimal space-y-1.5 pl-6;
+  }
+  .kb-prose blockquote {
+    @apply my-6 border-l-2 border-sky-700 bg-sky-950/20 px-4 py-2 text-zinc-300;
+  }
+  .kb-prose :not(pre) > code {
+    @apply rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] text-zinc-100;
+  }
+  .kb-prose table {
+    @apply my-6 w-full border-collapse text-sm;
+  }
+  .kb-prose th {
+    @apply border-b border-zinc-700 px-3 py-2 text-left font-semibold text-zinc-200;
+  }
+  .kb-prose td {
+    @apply border-b border-zinc-800 px-3 py-2 align-top;
+  }
+  .kb-prose strong {
+    @apply text-zinc-100;
+  }
+  .kb-prose hr {
+    @apply my-10 border-zinc-800;
+  }
+
+  .kb-code {
+    @apply my-6 overflow-hidden rounded-lg border border-zinc-800;
+  }
+  .kb-code pre {
+    @apply overflow-x-auto bg-zinc-900 p-4 text-[13px] leading-6;
+  }
+  .kb-code[data-mounted='1'] .kb-code-fallback {
+    display: none;
+  }
+
+  .kb-prose h2,
+  .kb-prose h3,
+  .kb-prose h4 {
+    scroll-margin-top: 5rem;
+  }
+  .kb-prose img {
+    @apply my-6 max-w-full rounded-lg border border-zinc-800;
+  }
+  .kb-prose table {
+    @apply block overflow-x-auto;
+  }
+  .kb-prose pre:not(.kb-code pre) {
+    @apply my-6 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-900 p-4 text-[13px] leading-6;
+  }
+  .kb-prose .kb-anchor {
+    color: inherit;
+    text-decoration: none;
+  }
+  .kb-prose h2 > .kb-anchor:hover::after,
+  .kb-prose h3 > .kb-anchor:hover::after {
+    content: ' #';
+    @apply text-zinc-600;
+  }
+
+
+  /* ---- component kit ---- */
+  /* Kit components are not prose: undo its element styles, nested prose opts back in below. */
+  .kb-raw p,
+  .kb-raw h2,
+  .kb-raw h3,
+  .kb-raw h4 {
+    margin: 0;
+    border: 0;
+    padding: 0;
+  }
+  .kb-raw ul,
+  .kb-raw ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kb-raw > ol,
+  .kb-raw > ul {
+    margin: 0;
+  }
+  .kb-raw a {
+    text-decoration: none;
+  }
+  .kb-raw table {
+    display: table;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+  .kb-prose-tight ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+  .kb-prose-tight ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+  .kb-prose-tight a {
+    @apply text-sky-400 underline decoration-sky-400/30 underline-offset-2 hover:decoration-sky-400;
+  }
+  .kb-prose-tight table {
+    @apply my-4 block overflow-x-auto;
+  }
+  .kb-prose-tight > :first-child {
+    margin-top: 0;
+  }
+  .kb-prose-tight > :last-child {
+    margin-bottom: 0;
+  }
+  .kb-prose-tight p {
+    @apply my-2;
+  }
+  .kb-prose-tight ul,
+  .kb-prose-tight ol {
+    @apply my-2;
+  }
+  .kb-cell {
+    @apply leading-snug;
+  }
+  .kb-cell p {
+    margin: 0;
+  }
+  .kb-cell ul,
+  .kb-cell ol {
+    @apply my-1;
+  }
+
+  /* Bold lead-in words such as "Asked." or "Done." in the log become small labels. */
+  .kb-prose p.kb-lbl > strong:first-child {
+    @apply mr-1.5 inline-block rounded-md bg-zinc-800 px-1.5 py-px align-baseline text-[11px] font-semibold tracking-wider text-sky-300 uppercase;
+  }
+
+  /* Plain markdown tables: softer rows, a rounded frame. */
+  .kb-prose table {
+    @apply rounded-xl border border-zinc-800;
+  }
+  .kb-prose thead th {
+    @apply bg-zinc-900/80 text-xs tracking-wide text-zinc-400 uppercase;
+  }
+  .kb-prose tbody tr:nth-child(odd) {
+    @apply bg-zinc-900/20;
+  }
+  .kb-prose tbody tr:hover {
+    @apply bg-zinc-800/30;
+  }
+  .kb-prose tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .kb-prose details > summary {
+    @apply cursor-pointer;
+  }
+
+  .kb-ic code {
+    @apply rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] font-normal text-zinc-100;
+  }
+  .kb-ic a {
+    @apply text-sky-400 hover:underline;
+  }
+
+  /* Flow steps count themselves. */
+  .kb-flow {
+    counter-reset: kbstep;
+  }
+  .kb-step-n::before {
+    counter-increment: kbstep;
+    content: counter(kbstep);
+  }
+
+  /* Tabs: every panel is in the page, only the active one shows. */
+  .kb-tabpanels > .kb-tab {
+    display: none;
+  }
+  .kb-tabs[data-active='0'] > .kb-tabpanels > .kb-tab:nth-child(1),
+  .kb-tabs[data-active='1'] > .kb-tabpanels > .kb-tab:nth-child(2),
+  .kb-tabs[data-active='2'] > .kb-tabpanels > .kb-tab:nth-child(3),
+  .kb-tabs[data-active='3'] > .kb-tabpanels > .kb-tab:nth-child(4),
+  .kb-tabs[data-active='4'] > .kb-tabpanels > .kb-tab:nth-child(5),
+  .kb-tabs[data-active='5'] > .kb-tabpanels > .kb-tab:nth-child(6),
+  .kb-tabs[data-active='6'] > .kb-tabpanels > .kb-tab:nth-child(7),
+  .kb-tabs[data-active='7'] > .kb-tabpanels > .kb-tab:nth-child(8) {
+    display: block;
+  }
+
+  /* Sortable tables: headers are buttons. */
+  .kb-sortable th {
+    @apply cursor-pointer select-none hover:text-zinc-100;
+  }
+  .kb-sortable th[data-sort='asc']::after {
+    content: ' ↑';
+    @apply text-sky-400;
+  }
+  .kb-sortable th[data-sort='desc']::after {
+    content: ' ↓';
+    @apply text-sky-400;
+  }
+  .kb-sortable th:not([data-sort]):hover::after {
+    content: ' ↕';
+    @apply text-zinc-600;
+  }
+
 }
 
-/* Bold lead-in words such as "Asked." or "Done." in the log become small labels. */
-.kb-prose p.kb-lbl > strong:first-child {
-  @apply mr-1.5 inline-block rounded-md bg-zinc-800 px-1.5 py-px align-baseline text-[11px] font-semibold tracking-wider text-sky-300 uppercase;
+/* A collapsed sidebar gives its width to the page. */
+html[data-sidebar='collapsed'] .kb-sidebar {
+  display: none;
 }
-
-/* Plain markdown tables: softer rows, a rounded frame. */
-.kb-prose table {
-  @apply rounded-xl border border-zinc-800;
+html[data-sidebar='collapsed'] .kb-page {
+  max-width: 96rem;
 }
-.kb-prose thead th {
-  @apply bg-zinc-900/80 text-xs tracking-wide text-zinc-400 uppercase;
-}
-.kb-prose tbody tr:nth-child(odd) {
-  @apply bg-zinc-900/20;
-}
-.kb-prose tbody tr:hover {
-  @apply bg-zinc-800/30;
-}
-.kb-prose tbody tr:last-child td {
-  @apply border-b-0;
-}
-.kb-prose details > summary {
-  @apply cursor-pointer;
+html[data-sidebar='collapsed'] .kb-col {
+  max-width: 62rem;
 }

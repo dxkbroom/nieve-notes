@@ -30,10 +30,10 @@ export function CommitLink(props: { sha: string }) {
 }
 
 /** A row of PR chips; long lists collapse to the first few and a count. */
-export function PrList(props: { prs: number[]; max?: number }) {
+export function PrList(props: { prs: number[]; max?: number; nowrap?: boolean }) {
   const max = () => props.max ?? 5
   return (
-    <span class="inline-flex flex-wrap items-center gap-1">
+    <span class={'inline-flex items-center gap-1 ' + (props.nowrap ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap')}>
       <For each={props.prs.slice(0, max())}>{(n) => <PrLink n={n} />}</For>
       <Show when={props.prs.length > max()}>
         <span class="text-[11px] text-zinc-500" title={props.prs.slice(max()).map((n) => '#' + n).join(', ')}>

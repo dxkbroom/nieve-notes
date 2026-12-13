@@ -1,11 +1,12 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
-import { LANES, MAIN, NEXT, REPO, STACKS, STATES, UPDATED, type State } from '~/lib/status-data'
+import { LANES, MAIN, NEXT, REPO, STACKS, STATES, UPDATED, stackStats, type State } from '~/lib/status-data'
+import { MergeTimeline } from './kit/data'
 import { StackCard, StateBadge as Badge, stateMeta as meta } from './kit/stack'
 
 export function StatusBoard() {
   const [filter, setFilter] = createSignal<State | 'all'>('all')
   const [query, setQuery] = createSignal('')
-  const [view, setView] = createSignal<'stacks' | 'lanes'>('stacks')
+  const [view, setView] = createSignal<'stacks' | 'lanes' | 'merges'>('stacks')
   const [open, setOpen] = createSignal<Record<string, boolean>>({})
 
   const count = (s: State) => STACKS.filter((x) => x.state === s).length
@@ -26,7 +27,7 @@ export function StatusBoard() {
   }
 
   return (
-    <div class="space-y-8">
+    <div class="kb-raw space-y-8">
       <section class="rounded-2xl border border-zinc-800 bg-gradient-to-br from-zinc-900 to-zinc-950 p-5">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <p class="text-sm text-zinc-400">
@@ -80,14 +81,14 @@ export function StatusBoard() {
 
       <section class="rounded-xl border border-sky-900/60 bg-sky-950/20 px-4 py-3 text-sm text-zinc-300">
         <span class="font-medium text-sky-300">Cursor is working on five tasks.</span> Overnight on Dec 12 and 13 the planner merged
-        all 21 of its earlier draft PRs. At 1:12 AM Cursor acknowledged that and started 008 host operations, 009 VM run (with the
+        all {stackStats().nightPrs} of its earlier draft PRs. At 1:12 AM Cursor acknowledged that and started 008 host operations, 009 VM run (with the
         flaky fusevm test fix first), 014 library methods, 015 formatter and 016 test equality, each from a fresh origin/main.
         No new PRs are open yet. See the <a href="/notes/tldr" class="text-sky-400 hover:underline">TL;DR</a>.
       </section>
 
       <div class="flex flex-wrap items-center gap-2">
         <div class="inline-flex rounded-lg border border-zinc-800 p-0.5 text-sm">
-          <For each={['stacks', 'lanes'] as const}>
+          <For each={['stacks', 'lanes', 'merges'] as const}>
             {(v) => (
               <button
                 type="button"
@@ -128,6 +129,7 @@ export function StatusBoard() {
       <Show
         when={view() === 'stacks'}
         fallback={
+          <Show when={view() === 'lanes'} fallback={<MergeTimeline batch="all" />}>
           <div class="grid gap-3 sm:grid-cols-2">
             <For each={LANES}>
               {(lane) => (
@@ -149,6 +151,7 @@ export function StatusBoard() {
               )}
             </For>
           </div>
+          </Show>
         }
       >
         <div>
