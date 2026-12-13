@@ -3,7 +3,7 @@ import { resolveHref, type Note } from '~/lib/content'
 
 const TAGS = [
   'blockquote', 'br', 'code', 'del', 'div', 'em', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'img', 'input', 'li', 'ol', 'p', 'pre',
-  'section', 'strong', 'sup', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul',
+  'section', 'span', 'strong', 'sup', 'table', 'button', 'figcaption', 'path', 'rect', 'svg', 'circle', 'tbody', 'td', 'th', 'thead', 'tr', 'ul',
 ]
 
 /**

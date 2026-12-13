@@ -4,6 +4,8 @@
  *  - turns fenced code into the figure placeholders that lib/code.ts mounts as diff views,
  *  - links PR numbers (#162) and commit hashes in code spans to GitHub.
  */
+import { figureHtml, figureOf, hastFromHtml } from '../src/lib/code-figure'
+
 const REPO = 'https://github.com/dxkbroom/nieve'
 
 type Node = {
@@ -28,8 +30,6 @@ export function slugify(text: string): string {
 
 const textOf = (n: Node): string => (n.type === 'text' ? (n.value ?? '') : (n.children ?? []).map(textOf).join(''))
 
-const LANG_ALIASES: Record<string, string> = { nieve: 'rust', nv: 'rust', text: 'text', txt: 'text' }
-
 function metaAttrs(meta: string): Record<string, string> {
   const attrs: Record<string, string> = {}
   for (const m of meta.matchAll(/([\w-]+)=("([^"]*)"|\S+)/g)) attrs[m[1]] = m[3] ?? m[2]
@@ -38,39 +38,11 @@ function metaAttrs(meta: string): Record<string, string> {
 
 function codeFigure(code: Node): Node {
   const text = textOf(code).replace(/\n$/, '')
-  const lang = String(((code.properties?.className as string[] | undefined) ?? []).find((c) => c.startsWith('language-'))?.slice(9) ?? 'text')
+  const lang = String(((code.properties?.className as string[] | undefined) ?? []).find((cl) => cl.startsWith('language-'))?.slice(9) ?? 'text')
   const attrs = metaAttrs(code.data?.meta ?? '')
-  const fallbackCode: Node = { type: 'element', tagName: 'code', properties: {}, children: [{ type: 'text', value: text }] }
-  const fallback = (cls: string): Node => ({ type: 'element', tagName: 'pre', properties: { className: [cls] }, children: [fallbackCode] })
-  if (lang === 'compare') {
-    const [before = '', after = ''] = text.split(/^=====\s*$/m)
-    return {
-      type: 'element',
-      tagName: 'figure',
-      properties: {
-        className: ['kb-code'],
-        dataKind: 'diff',
-        dataOldName: attrs.old ?? 'before.txt',
-        dataNewName: attrs.new ?? 'after.txt',
-        dataLang: LANG_ALIASES[attrs.lang ?? ''] ?? attrs.lang ?? '',
-        dataOld: encodeURIComponent(before.replace(/^\n/, '')),
-        dataNew: encodeURIComponent(after.replace(/^\n/, '')),
-      },
-      children: [{ type: 'element', tagName: 'div', properties: { className: ['kb-code-fallback', 'grid', 'gap-2', 'md:grid-cols-2'] }, children: [fallback('kb-compare'), fallback('kb-compare')] }],
-    }
-  }
-  return {
-    type: 'element',
-    tagName: 'figure',
-    properties: {
-      className: ['kb-code'],
-      dataKind: 'file',
-      dataName: attrs.title ?? attrs.file ?? 'snippet.' + (lang === 'nieve' ? 'nv' : lang),
-      dataLang: LANG_ALIASES[lang] ?? lang,
-      dataSrc: encodeURIComponent(text),
-    },
-    children: [fallback('kb-code-fallback')],
-  }
+  // The figure is built as HTML by the shared code-figure module, the same as for markdown pages.
+  // MDX cannot compile raw HTML nodes, so parse the HTML into hast elements.
+  return { type: 'kb-fragment', children: hastFromHtml(figureHtml(figureOf(lang, attrs, text))) } as unknown as Node
 }
 
 const COMMIT = /^(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,10}$/
@@ -105,9 +77,13 @@ export default function rehypeKb() {
       const next: Node[] = []
       for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i]
+        if (child.type === 'kb-fragment') {
+          next.push(...(child.children ?? []))
+          continue
+        }
         const tag = child.type === 'element' ? child.tagName : undefined
         if (tag === 'pre' && child.children?.[0]?.tagName === 'code') {
-          next.push(codeFigure(child.children[0]))
+          next.push(...(codeFigure(child.children[0]).children ?? []))
           continue
         }
         if (tag && /^h[1-6]$/.test(tag)) {

@@ -270,3 +270,232 @@ html[data-sidebar='collapsed'] .kb-page {
 html[data-sidebar='collapsed'] .kb-col {
   max-width: 62rem;
 }
+
+/* ---- code blocks, comparisons and diagrams ---- */
+.kb-code,
+.kb-compare {
+  margin: 1.5rem 0;
+}
+.kb-code {
+  overflow: hidden;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+  background: #0c0c0e;
+}
+.kb-code-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.35rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.9rem;
+  border-bottom: 1px solid #27272a;
+  background: #141417;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.kb-code-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #d4d4d8;
+}
+.kb-code-lang {
+  flex-shrink: 0;
+  padding: 0.12rem 0.45rem;
+  border: 1px solid #3f3f46;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+.kb-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  color: #a1a1aa;
+  cursor: pointer;
+  font-size: 12px;
+}
+.kb-copy:hover {
+  border-color: #3f3f46;
+  background: #1f1f23;
+  color: #f4f4f5;
+}
+.kb-copy.kb-copied {
+  color: #6ee7b7;
+}
+.kb-code pre.kb-code-pre,
+.kb-pane pre.kb-code-pre {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: #0c0c0e;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #e4e4e7;
+  tab-size: 4;
+}
+.kb-code-pre code {
+  display: block;
+  padding: 0;
+  background: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.kb-code-pre code .line {
+  display: block;
+  min-height: 1.65em;
+}
+/* Wrapped continuation lines hang indented, and line numbers sit in a gutter. */
+.kb-code-pre code .line {
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.kb-numbered code .line::before,
+.kb-code-pre code .line {
+  text-indent: 0;
+}
+.kb-code-pre code .line {
+  padding-left: 0;
+}
+.kb-numbered code {
+  counter-reset: kb-line;
+}
+.kb-numbered code .line {
+  padding-left: 3.4em;
+  text-indent: -3.4em;
+}
+.kb-numbered code .line::before {
+  vertical-align: top;
+  counter-increment: kb-line;
+  content: counter(kb-line);
+  display: inline-block;
+  width: 2.2em;
+  margin-right: 1.2em;
+  text-align: right;
+  text-indent: 0;
+  color: #52525b;
+  user-select: none;
+}
+
+/* Side-by-side comparison: labelled panes, stacked on narrow screens. */
+.kb-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+@media (min-width: 1500px) {
+  .kb-compare {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+html[data-sidebar='collapsed'] .kb-compare {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  html[data-sidebar='collapsed'] .kb-compare {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.kb-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+  background: #0c0c0e;
+}
+.kb-pane pre.kb-code-pre {
+  flex: 1;
+}
+
+/* Real before/after diffs keep the pierre view; the plain fallback hides once it mounts. */
+.kb-code[data-mounted='1'] > .kb-code-fallback {
+  display: none !important;
+}
+.kb-diff-fallback {
+  display: grid;
+  gap: 0.5rem;
+}
+@media (min-width: 768px) {
+  .kb-diff-fallback {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Mermaid diagrams */
+.kb-mermaid {
+  background: #0c0c0e;
+}
+.kb-mermaid-svg {
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 1rem;
+  overflow-x: auto;
+}
+.kb-mermaid-svg svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Citation chips such as architecture.md:10-11 stay on one line inside table cells. */
+.kb-prose td code,
+.kb-prose th code {
+  white-space: nowrap;
+}
+/* Narrow screens: a table with citation chips becomes stacked rows, one card per row, */
+/* so the chips keep their full text instead of being squeezed or clipped. */
+@media (max-width: 640px) {
+  .kb-prose table.kb-cite-table,
+  .kb-prose table.kb-cite-table tbody {
+    display: block;
+    overflow: visible;
+  }
+  .kb-prose table.kb-cite-table {
+    border: 0;
+    border-radius: 0;
+  }
+  .kb-prose table.kb-cite-table thead {
+    display: none;
+  }
+  .kb-prose table.kb-cite-table tbody tr {
+    display: block;
+    margin: 0 0 0.75rem;
+    padding: 0.35rem 0.9rem;
+    border: 1px solid #27272a;
+    border-radius: 0.75rem;
+    background: rgb(24 24 27 / 0.35);
+  }
+  .kb-prose table.kb-cite-table tbody td {
+    display: block;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid #27272a;
+  }
+  .kb-prose table.kb-cite-table tbody td:last-child {
+    border-bottom: 0;
+  }
+  .kb-prose table.kb-cite-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #a1a1aa;
+  }
+}

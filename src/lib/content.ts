@@ -2,6 +2,7 @@ import { Marked, type MarkedExtension, type Tokens } from 'marked'
 import type { Component } from 'solid-js'
 import mdxSources from 'virtual:mdx-sources'
 import { slugify } from './slug'
+import { figureHtml, figureOf } from './code-figure'
 import { REPO } from './status-data'
 
 /** Every markdown file under /content, bundled at build time as raw text. */
@@ -96,9 +97,6 @@ function plain(text: string): string {
     .trim()
 }
 
-/** Fence languages mapped to what the highlighter knows. Nieve has no grammar yet. */
-const LANG_ALIASES: Record<string, string> = { nieve: 'rust', nv: 'rust', text: 'text', txt: 'text' }
-
 function parseInfo(info: string): { lang: string; attrs: Record<string, string> } {
   const [lang = 'text', ...rest] = info.trim().split(/\s+/)
   const attrs: Record<string, string> = {}
@@ -111,31 +109,7 @@ function parseInfo(info: string): { lang: string; attrs: Record<string, string> 
 
 function codePlaceholder(token: Tokens.Code): string {
   const { lang, attrs } = parseInfo(token.lang ?? '')
-  if (lang === 'compare') {
-    // Two snippets separated by a line containing only "=====".
-    const [before = '', after = ''] = token.text.split(/^=====\s*$/m)
-    const oldName = attrs.old ?? 'before.txt'
-    const newName = attrs.new ?? 'after.txt'
-    return (
-      '<figure class="kb-code" data-kind="diff"' +
-      ' data-old-name="' + escapeHtml(oldName) + '" data-new-name="' + escapeHtml(newName) + '"' +
-      ' data-lang="' + escapeHtml(LANG_ALIASES[attrs.lang ?? ''] ?? attrs.lang ?? '') + '"' +
-      ' data-old="' + encodeURIComponent(before.replace(/^\n/, '')) + '"' +
-      ' data-new="' + encodeURIComponent(after.replace(/^\n/, '')) + '">' +
-      '<div class="kb-code-fallback grid gap-2 md:grid-cols-2">' +
-      '<pre><code>' + escapeHtml(before) + '</code></pre><pre><code>' + escapeHtml(after) + '</code></pre></div>' +
-      '</figure>'
-    )
-  }
-  const name = attrs.title ?? attrs.file ?? 'snippet.' + (lang === 'nieve' ? 'nv' : lang)
-  return (
-    '<figure class="kb-code" data-kind="file"' +
-    ' data-name="' + escapeHtml(name) + '"' +
-    ' data-lang="' + escapeHtml(LANG_ALIASES[lang] ?? lang) + '"' +
-    ' data-src="' + encodeURIComponent(token.text) + '">' +
-    '<pre class="kb-code-fallback"><code>' + escapeHtml(token.text) + '</code></pre>' +
-    '</figure>'
-  )
+  return figureHtml(figureOf(lang, attrs, token.text))
 }
 
 /** Resolve a relative path against the directory of a note, or undefined when it leaves content/. */
@@ -180,6 +154,36 @@ function commonRenderer(dir: string): RendererSet {
 }
 
 const COMMIT = /^(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,10}$/
+
+/**
+ * Tables whose cells hold citations such as architecture.md:10-11 are marked kb-cite-table.
+ * Citation code spans get kb-cite so they never break mid-token; on narrow screens the table
+ * is laid out as stacked rows (see app.css) instead of squeezing or clipping the chips.
+ * Each cell gets data-label from its column header for that stacked layout.
+ */
+function citationBreaks(html: string): string {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (table: string, inner: string) => {
+    if (!/<td[^>]*>[\s\S]*?<code>[^<]*<\/code>/.test(inner)) return table
+    let cited = false
+    const headers = [...(inner.match(/<th[^>]*>([\s\S]*?)<\/th>/g) ?? [])].map((th) =>
+      th.replace(/<[^>]+>/g, '').trim().replace(/"/g, '&quot;'),
+    )
+    const body = inner.replace(/<tr>([\s\S]*?)<\/tr>/g, (row: string, cells: string) => {
+      if (!/<td/.test(cells)) return row
+      let i = 0
+      return '<tr>' + cells.replace(/<td([^>]*)>([\s\S]*?)<\/td>/g, (_m, attrs: string, cell: string) => {
+        const label = headers[i++]
+        const marked = cell.replace(/<code>([^<]*)<\/code>/g, (code: string, text: string) => {
+          if (!/\.[a-z]+[:\d]|:\d/.test(text)) return code
+          cited = true
+          return '<code class="kb-cite">' + text + '</code>'
+        })
+        return '<td' + attrs + (label ? ' data-label="' + label + '"' : '') + '>' + marked + '</td>'
+      }) + '</tr>'
+    })
+    return cited ? '<table class="kb-cite-table">' + body + '</table>' : table
+  })
+}
 
 /** Link PR numbers (#162) to the pull request and hash-like code spans to the commit, outside links, code blocks and headings. */
 function linkRefs(html: string): string {
@@ -242,7 +246,7 @@ function render(body: string, dir: string): { html: string; headings: Heading[] 
       },
     },
   })
-  return { html: linkRefs(marked.parse(body, { async: false }) as string), headings }
+  return { html: citationBreaks(linkRefs(marked.parse(body, { async: false }) as string)), headings }
 }
 
 /** Body text with fenced code removed, as lines. */
