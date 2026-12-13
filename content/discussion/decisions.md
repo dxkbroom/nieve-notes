@@ -3,14 +3,14 @@ title: Decisions
 summary: What is already decided in the Nieve docs, what was decided in this exploration, and the recommended answers to the open questions, waiting for review.
 status: living
 order: 10
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 ## Decided in this exploration
 
 | Date | Decision |
 | --- | --- |
-| 2026-12-10 | The knowledge base for the runtime exploration lives outside the Nieve repo, in `runtime-kb/` beside the checkout. |
+| 2026-12-10 | The knowledge base for the runtime exploration lives outside the Nieve repo, in `runtime-kb/` beside the checkout (moved into `notes/` on Dec 13). |
 | 2026-12-10 | The site uses TanStack Start (Solid), Solid 2, Tailwind, @subf/ui and @pierre/diffs, built with bun and Vite. Notes are markdown files in `content/`. |
 | 2026-12-10 | Many of the open questions can be settled without the user; the recommendations below are the answers, pending review. |
 | 2026-12-10 | **Q1: keep a fork of FuseVM** instead of upstreaming. The fuel op lives in the fork (D2). |
@@ -30,6 +30,10 @@ updated: 2026-12-10
 | 2026-12-10 | **Q3 and `nieve sh` are deferred**; the shell is not scheduled. |
 | 2026-12-10 | The FuseVM fork is vendored as the workspace crate `crates/fusevm` from 0.26.7. |
 | 2026-12-10 | **Library plan questions**: `joined(with:)`, `checked_*` returns `Option`, `pub`/private fields only, eager collection methods first, no `unwrap`/`expect`, `Equatable` for all collections and `Hashable` for ordered ones. |
+| 2026-12-13 | **Merge the cold-check fix #179 on the worker's quiet measurement** (+0.7 percent against the pre-strings baseline, inside the 3 percent budget). The planner's own runs were too noisy to confirm it, so a quiet re-measure is a follow-up. |
+| 2026-12-13 | **Keep both sides of the grammar overlap** between `req/01` and `lib/01` on the shared `trait_method` rule: `requires` before constraints, then `choice(body, ';')`, as proposed in the handoff questions. |
+| 2026-12-13 | **Regenerate generated files once per stack**: after rebasing, the corpus snapshot and, where needed, the usage spec, the man page and the diagnostics reference go into one commit at the stack's tip. |
+| 2026-12-13 | **All notes live in `notes/`**, its own git repo outside the Nieve repo; `cursor-handoff` and `runtime-kb` are symlinks into it. |
 
 ## Recommendations pending review
 

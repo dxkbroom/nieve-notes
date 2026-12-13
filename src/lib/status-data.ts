@@ -30,7 +30,7 @@ export type Lane = {
   note: string
 }
 
-export const UPDATED = 'Dec 13, 2026, 1:00 AM (Managua time)'
+export const UPDATED = 'Dec 13, 2026, 1:25 AM (Managua time)'
 export const MAIN = 'a5a4711'
 export const REPO = 'https://github.com/dxkbroom/nieve'
 
@@ -90,7 +90,7 @@ export const STACKS: Stack[] = [
     stateLabel: 'Merged',
     prs: [{ n: 152 }, { n: 154 }, { n: 156 }, { n: 157 }, { n: 160 }, { n: 166 }, { n: 167 }, { n: 175 }, { n: 176 }],
     summary:
-      'Multiline, raw, char and byte literals, string views and text types, Display and Debug, interpolation, the evaluator, editor tooling, docs and the review fixes. The cold check got 6 to 8 percent slower, which task 017 follows up.',
+      'Multiline, raw, char and byte literals, string views and text types, Display and Debug, interpolation, the evaluator, editor tooling, docs and the review fixes. The cold check got 6 to 8 percent slower; task 017 fixed that (merged).',
     next: 'Nothing left.',
     progress: 1,
   },
@@ -126,12 +126,12 @@ export const STACKS: Stack[] = [
     name: 'VM chunks and running on the VM',
     branches: 'vm/04, vm/05',
     lane: 'vm',
-    state: 'ready',
-    stateLabel: 'Ready',
+    state: 'working',
+    stateLabel: 'In progress',
     task: '009',
     prs: [],
     summary: 'Bytecode chunks, including the integer overflow checks, and nieve run executing on the VM.',
-    next: 'Cursor can start it now from origin/main.',
+    next: 'Cursor started it at 1:12 AM from origin/main (nieve-vm/, vm/tmp-from-main), with the flaky fusevm test fix first.',
     progress: 0,
   },
   {
@@ -139,12 +139,12 @@ export const STACKS: Stack[] = [
     name: 'Host operations',
     branches: 'host/01 to host/04',
     lane: 'run',
-    state: 'ready',
-    stateLabel: 'Ready',
+    state: 'working',
+    stateLabel: 'In progress',
     task: '008',
     prs: [],
     summary: 'Declared host operations and the synchronous sys packages: env, process, time, fs, terminal, random, signals and permissions.',
-    next: 'Cursor can start it now; the run stack is on main.',
+    next: 'Cursor started it at 1:12 AM from origin/main (nieve-runtime/, host/01-declared-ops).',
     progress: 0,
   },
   {
@@ -178,12 +178,12 @@ export const STACKS: Stack[] = [
     name: 'Test equality',
     branches: 'test/02b',
     lane: 'test',
-    state: 'ready',
-    stateLabel: 'Ready',
+    state: 'working',
+    stateLabel: 'In progress',
     task: '016',
     prs: [],
     summary: 'assert_eq and assert_ne with printed diffs of both operands, using Equatable and Debug from strings.',
-    next: 'Cursor can start it now; the runner is on main.',
+    next: 'Cursor started it at 1:12 AM from origin/main (nieve-test/, test/02b-equality).',
     progress: 0,
   },
   {
@@ -195,8 +195,8 @@ export const STACKS: Stack[] = [
     stateLabel: 'Merged',
     task: '012',
     prs: [{ n: 188 }, { n: 189 }, { n: 190 }, { n: 191 }],
-    summary: 'Requirement syntax, resolution and checking for mandatory requirements.',
-    next: 'req/01 to req/04 merged as a5a4711. req/05 to req/08 come later.',
+    summary: 'Requirement syntax, declarations, inference of requirement sets, and provide and satisfy, for mandatory requirements.',
+    next: 'req/01 to req/04 merged as a5a4711. Tasks for req/05 to req/08 are not written yet.',
     progress: 1,
   },
   {
@@ -217,12 +217,12 @@ export const STACKS: Stack[] = [
     name: 'Library methods',
     branches: 'lib/08 to lib/12',
     lane: 'lib',
-    state: 'ready',
-    stateLabel: 'Ready',
+    state: 'working',
+    stateLabel: 'In progress',
     task: '014',
     prs: [],
     summary: 'Methods for String, Option, Result and the nine bundled collections, written in Nieve, including joined(with:), wrapping_* and checked_*.',
-    next: 'Unblocked: task 014 is ready. Cursor starts lib/08 from origin/main.',
+    next: 'Cursor started it at 1:12 AM from origin/main (nieve-lib/).',
     progress: 0,
   },
   {
@@ -230,12 +230,12 @@ export const STACKS: Stack[] = [
     name: 'Formatter',
     branches: 'fmt/01 to fmt/03',
     lane: 'tools',
-    state: 'ready',
-    stateLabel: 'Ready',
+    state: 'working',
+    stateLabel: 'In progress',
     task: '015',
     prs: [],
     summary: 'The formatter printer, comments and nieve fmt.',
-    next: 'Cursor can start it now; lint/02 is on main.',
+    next: 'Cursor started it at 1:12 AM from origin/main (nieve-tools/).',
     progress: 0,
   },
   {
@@ -248,7 +248,7 @@ export const STACKS: Stack[] = [
     task: '017',
     prs: [{ n: 179 }],
     summary: 'Profile the 8,000-function cold check after strings and bring it back within the 3 percent budget.',
-    next: 'Merged as f21d03d. Follow-up: recalibrate large_file_report and re-measure on a quiet machine.',
+    next: 'Merged as f21d03d on the worker\'s quiet numbers (+0.7 percent). Follow-up: recalibrate large_file_report and re-measure quietly.',
     progress: 1,
   },
   {
@@ -292,18 +292,20 @@ export const STACKS: Stack[] = [
 
 export const LANES: Lane[] = [
   { id: 'strings', name: 'strings', worktree: 'none', prefixes: 'str/', tasks: 'none', state: 'merged', stateLabel: 'Done', note: 'The strings stack is merged.' },
-  { id: 'run', name: 'run', worktree: 'nieve-runtime/', prefixes: 'runtime/, host/', tasks: '008', state: 'ready', stateLabel: 'Ready', note: '004 merged. Host operations (008) are next, from origin/main.' },
-  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: '009', state: 'ready', stateLabel: 'Ready', note: '005 merged. VM run (009) is next; fix the flaky fusevm test too.' },
-  { id: 'tools', name: 'tools', worktree: 'nieve-tools/', prefixes: 'lint/, fmt/', tasks: '015', state: 'ready', stateLabel: 'Ready', note: '010 merged. The formatter (015) is next.' },
-  { id: 'test', name: 'test', worktree: 'nieve-test/', prefixes: 'test/', tasks: '016', state: 'ready', stateLabel: 'Ready', note: '011 merged. Test equality (016) is next.' },
+  { id: 'run', name: 'run', worktree: 'nieve-runtime/', prefixes: 'runtime/, host/', tasks: '008', state: 'working', stateLabel: 'In progress', note: '004 merged. Cursor started host operations (008) at 1:12 AM on host/01-declared-ops.' },
+  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: '009', state: 'working', stateLabel: 'In progress', note: '005 merged. Cursor started VM run (009) at 1:12 AM, with the flaky fusevm test fix first.' },
+  { id: 'tools', name: 'tools', worktree: 'nieve-tools/', prefixes: 'lint/, fmt/', tasks: '015', state: 'working', stateLabel: 'In progress', note: '010 merged. Cursor started the formatter (015) at 1:12 AM.' },
+  { id: 'test', name: 'test', worktree: 'nieve-test/', prefixes: 'test/', tasks: '016', state: 'working', stateLabel: 'In progress', note: '011 merged. Cursor started test equality (016) at 1:12 AM on test/02b-equality.' },
   { id: 'req', name: 'req', worktree: 'nieve-req/', prefixes: 'req/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '012 merged. req/05 and later are not written yet.' },
-  { id: 'lib', name: 'lib', worktree: 'nieve-lib/', prefixes: 'lib/', tasks: '014', state: 'ready', stateLabel: 'Ready', note: '013 merged. Library methods (014) are unblocked.' },
+  { id: 'lib', name: 'lib', worktree: 'nieve-lib/', prefixes: 'lib/', tasks: '014', state: 'working', stateLabel: 'In progress', note: '013 merged. Cursor started library methods (014) at 1:12 AM.' },
   { id: 'perf', name: 'perf', worktree: 'nieve-perf/', prefixes: 'perf/', tasks: 'none', state: 'merged', stateLabel: 'Merged', note: '017 merged. Follow-up on the large_file_report assert.' },
 ]
 
 export const NEXT: string[] = [
   'Every open stack is merged. Main is a5a4711.',
-  'Ready for Cursor: 008 host operations, 009 VM run, 014 library methods, 015 formatter, 016 test equality. Start each from a fresh origin/main; the old lane branches were rebased by the planner.',
+  'Cursor picked up 008 host operations, 009 VM run, 014 library methods, 015 formatter and 016 test equality at 1:12 AM, each from a fresh origin/main.',
   'Small follow-ups: the flaky fusevm request_halt test that poisons a mutex, and the large_file_report latency assert.',
+  'The planner writes the tasks for req/05 and later.',
   'Async and the ported luastd corpus start once vm/06 and req/05 are on main.',
+  'The planner reviews and merges each stack as Cursor reports it.',
 ]

@@ -6,7 +6,8 @@ order: 30
 updated: 2026-12-10
 ---
 
-> **Status.** A proposal, pending review. A separate effort is building a minimal `nieve run`; this
+> **Status.** A proposal, pending review. As of Dec 13, 2026, a minimal `nieve run` (#153),
+> embedding (#158) and the command-line stack (#168 to #172) are merged. A separate effort is building a minimal `nieve run`; this
 > note is the target it can grow into, and the MVP slice at the end is the part worth matching first.
 > Background: [usage-spec](/notes/usage-spec), [Host operations](/notes/host-operations).
 

@@ -3,12 +3,25 @@ title: Open questions
 summary: The questions that still need the user, the ones now answered by recommendations, and the smaller design points left for later.
 status: living
 order: 20
-updated: 2026-12-10
+updated: 2026-12-13
 ---
+
+## Open items (Dec 13)
+
+None of these is a design question waiting on the owner; they are follow-ups from the overnight merges.
+
+- **Flaky fusevm test.** `v0_12_2_apis::request_halt_after_pipeline_begin_before_subshell_end_host`
+  fails in about 2 of 8 runs, and when it fails it poisons a shared mutex so about 1,468 other tests
+  in the same binary fail with it. Cursor is fixing it as part of task 009.
+- **`large_file_report` calibration.** The latency test fails on `main` (about 320 ms against a hard
+  limit of about 286 ms). Recalibrate or make it relative, and re-measure the cold check quietly now
+  that the library and requirements stacks are on `main`.
+- **Tasks for `req/05` and later** are not written yet. Their scope follows the
+  [requirements](/notes/requirements#pr-stack) plan; the planner writes them.
 
 ## Questions for the user
 
-These need a preference or a call outside the design itself.
+These need a preference or a call outside the design itself. All of them are answered or deferred.
 
 ### Q1. Upstreaming to FuseVM
 

@@ -23,6 +23,10 @@ Do not modify the Nieve repo while writing or revising these plans.
 
 ## Current tree
 
+Update (Dec 13, 2026): all eight stacks below have since merged to `main` (their last PRs are
+#84, #83, #88, #94, #85, #104, #98 and #109). The snapshot that
+follows is from when the plans were written.
+
 As of this writing, `main` is `492115b` (merge of
 `stable-bodies/06-measure-cleanup`, after `incremental/11-cleanup`).
 That is later than `a7a93b5`. The per-item AST plan in

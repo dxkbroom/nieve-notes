@@ -3,7 +3,7 @@ title: Discussion log
 summary: The running record of what was asked and what was read, newest first.
 status: living
 order: 30
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 ## 2026-12-10: ship plan and the handoff to Cursor
@@ -164,6 +164,10 @@ Added [Current status](/notes/status), a page with the state of every stack and 
 reported or changed anything since 12:13 PM, and the ready tasks 008 to 013 and 015 to 017 are not
 picked up yet. Marked the strings row in the ship plan as merged.
 
+*Correction, Dec 13:* this describes Dec 10 at 2:55 PM only. Later on Dec 10 Cursor picked the work
+back up, and on Dec 12 it reported tasks 004, 005, 010, 011, 012, 013 and 017 as drafts. See the
+entries below and the handoff [log](/notes/handoff--log).
+
 ## 2026-12-13, 1:00 AM: every open stack merged
 
 Merged everything Cursor had open, in this order: the VM foundation (#162 to #164), the run command
@@ -174,4 +178,26 @@ clippy and the workspace tests. The library and requirements stacks also passed 
 site build and rumdl. The grammar overlap between `lib/01` and `req/01` kept both changes.
 Library methods (014) are unblocked; 008, 009, 015 and 016 are ready too. Two follow-ups: a flaky
 fusevm test that poisons a mutex, and the `large_file_report` latency assert, which fails on main.
+
+The perf fix was merged on the worker's quiet measurement (cold check +0.7 percent against the
+pre-strings baseline); the planner's own runs were too noisy under load to confirm it. The generated
+files (corpus snapshot, usage spec, man page, diagnostics reference) were regenerated in one commit
+at each rebased stack's tip. At 1:12 AM Cursor acknowledged the merges and started 008, 009, 014, 015
+and 016 from a fresh `origin/main`.
+
+Brought [Current status](/notes/status), the [Ship plan](/notes/ship-plan), [Decisions](/notes/decisions)
+and [Open questions](/notes/open-questions) up to date.
+
+## 2026-12-13, 1:00 AM: notes reorganized and the site redesigned
+
+Gathered the notes, plans and the knowledge base site that lived beside `nieve/` into one `notes/`
+folder, its own git repo outside the Nieve repo. `cursor-handoff` and `runtime-kb` at the planning
+root are now symlinks into it, so the paths Cursor uses keep working. Removed eight stale worktrees
+whose branches were merged, plus old gate logs and scratch probes. Kept `nieve-embed-src/` (still a
+dependency of `rune-editor`), `nieve-strings-bench/`, `playground/` and the active lanes. Then split
+the first notes commit into seven logical ones and redesigned the site: section tabs for the runtime
+knowledge base, the language notes and the handoff, a sidebar for the current tab with collapsible
+folders, breadcrumbs, an "On this page" outline, previous and next links, Cmd-K search, and a home
+page and landing pages with cards.
+
 

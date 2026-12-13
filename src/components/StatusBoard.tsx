@@ -145,10 +145,10 @@ export function StatusBoard() {
       </section>
 
       <section class="rounded-xl border border-sky-900/60 bg-sky-950/20 px-4 py-3 text-sm text-zinc-300">
-        <span class="font-medium text-sky-300">Cursor is working again.</span> It resumed around 3:00 PM after being idle since
-        12:13 PM. It is rebasing the run stack, and it marked the VM rebase, the lint command, the test runner, requirements,
-        the library features and the performance fix as in progress. It created worktrees for requirements, the library and
-        performance.
+        <span class="font-medium text-sky-300">Cursor is working on five tasks.</span> Overnight on Dec 12 and 13 the planner merged
+        all 21 of its earlier draft PRs. At 1:12 AM Cursor acknowledged that and started 008 host operations, 009 VM run (with the
+        flaky fusevm test fix first), 014 library methods, 015 formatter and 016 test equality, each from a fresh origin/main.
+        No new PRs are open yet.
       </section>
 
       <div class="flex flex-wrap items-center gap-2">

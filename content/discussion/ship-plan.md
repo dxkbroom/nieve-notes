@@ -3,7 +3,7 @@ title: Ship plan
 summary: What ships, in which stacks and order, how the work is split between the planner and Cursor through cursor-handoff, the merge policy, and the calls on Q6 to Q9.
 status: living
 order: 5
-updated: 2026-12-10
+updated: 2026-12-13
 ---
 
 ## The short version
@@ -22,22 +22,31 @@ updated: 2026-12-10
 
 ## Status
 
-Updated Dec 10, 2026, 2:00 PM (Managua time).
+Updated Dec 13, 2026, 1:25 AM (Managua time). `main` is `a5a4711` and no PRs are open. At 1:12 AM Cursor started the five ready tasks.
 
 | Stack | State |
 | --- | --- |
 | Run: `runtime/01`, `runtime/02` | **Merged** (#153, #158) as `1f3d201`. |
-| Run: `runtime/03` to `07` | Drafts #168 to #172 (task 004 reported, gate green on its base): sent back to rebase onto `main`. |
+| Run: `runtime/03` to `07` | **Merged** (#168 to #172, task 004) as `4221825`. |
 | Config `lint/01` | **Merged** (#161) as `a751f54`. |
 | Tests `test/01` | **Merged** (#174) as `4d6db18`. |
-| Strings `str/01` to `09` | **Merged** (#152 to #176) into `main` as `716afc6`. Gate green; the 8,000-function cold check is 6 to 8 percent slower, follow-up task 017. |
-| VM `vm/01` to `03` | Drafts #162 to #164 (stack #165): gate green on its old base, sent back to rebase onto `main` (three times, not yet done). |
-| VM `vm/04`, `vm/05` | Task 009, ready after the rebase. |
-| Lint `lint/02` | Task 010, ready (no grammar change, so it does not wait for strings). |
-| Tests `test/02` | Task 011 (runner) then 016 (`assert_eq`, operand rendering), both ready. |
-| Host operations `host/01` to `04` | Task 008, ready, queued behind 004 in the run lane. |
-| Library methods | Tasks 013 (`lib/01` to `07`, ready) and 014 (`lib/08` to `12`, after 013), Cursor's `lib` lane. |
-| Requirements, formatter | Tasks 012 (`req/01` to `04`) and 015 (`fmt/01` to `03`, after lint/02), ready. |
+| Strings `str/01` to `09` | **Merged** (#152 to #176) into `main` as `716afc6`. |
+| VM `vm/01` to `03` | **Merged** (#162 to #164, task 005) as `70c4b82`. |
+| Lint `lint/02` | **Merged** (#178, task 010) as `a3df69e`. |
+| Tests `test/02` | **Merged** (#177, task 011, the runner) as `f0acb67`. |
+| Cold-check performance `perf/01` | **Merged** (#179, task 017) as `f21d03d`, on the worker's quiet measurement (+0.7 percent). Follow-up: `large_file_report` fails on `main` and needs recalibrating. |
+| Library language features `lib/01` to `07` | **Merged** (#180 to #186, task 013) as `63d1b53`. |
+| Requirements `req/01` to `04` | **Merged** (#188 to #191, task 012) as `a5a4711`. |
+| Host operations `host/01` to `04` | Task 008, **in progress** since 1:12 AM. |
+| VM `vm/04`, `vm/05` | Task 009, **in progress** since 1:12 AM; includes fixing the flaky fusevm test. |
+| Library methods `lib/08` to `12` | Task 014, **in progress** since 1:12 AM (unblocked by 013). |
+| Formatter `fmt/01` to `03` | Task 015, **in progress** since 1:12 AM. |
+| Test equality `test/02b` | Task 016, **in progress** since 1:12 AM. |
+| Requirements `req/05` to `08` and later work | Tasks not written yet. |
+
+What remains, in rough order: the five tasks Cursor is working on (008, 009, 014, 015, 016), then `vm/06` and
+`req/05`, which open rebase point R2 for async and the ported luastd corpus, and then the later
+host, test, lint and formatter work. The shell stays deferred.
 
 ### Library plan decisions
 
@@ -54,8 +63,8 @@ Each row is one PR stack. Branches are the PR heads; each stack is a `gh stack` 
 
 | Stack | Branches | Design | Owner |
 | --- | --- | --- | --- |
-| Strings | `str/01-lexical-forms` (#152) to `str/08-docs-and-guides` (#175), plus `str/09-review-fixes` (#176). **Merged** | `strings/00-overview.md` to `09-end-to-end.md` (outside the site) | planner |
-| Core library methods | `lib/01..`, planned by handoff task 002 into `library-methods-plan/`. Methods for `String`, `Option`, `Result` and the nine collections; trait default bodies; effect forwarding if needed; operations through `Ordered`-style traits; the `Option::Some` lambda inference fix; `+=` and boolean toggle as methods; `pub` on new inherent methods; Rust-style field visibility; integer overflow traps with `wrapping_*` and `checked_*` (Q7) | `library-methods-scratch/`, `library-methods-plan/` | Cursor, lane `lib` (moved from the planner, Dec 10) |
+| Strings | `str/01-lexical-forms` (#152) to `str/08-docs-and-guides` (#175), plus `str/09-review-fixes` (#176). **Merged** as `716afc6` | `strings/00-overview.md` to `09-end-to-end.md` (outside the site) | planner |
+| Core library methods | `lib/01..`, planned by handoff task 002 into `library-methods-plan/`. Methods for `String`, `Option`, `Result` and the nine collections; trait default bodies; effect forwarding if needed; operations through `Ordered`-style traits; the `Option::Some` lambda inference fix; `+=` and boolean toggle as methods; `pub` on new inherent methods; Rust-style field visibility; integer overflow traps with `wrapping_*` and `checked_*` (Q7) | `language/library-methods/` | Cursor, lane `lib` (moved from the planner, Dec 10). `lib/01` to `07` **merged** (#180 to #186); `lib/08` to `12` in progress (task 014) |
 | Run and entry points | `runtime/01-run-mvp` (#153), `runtime/02-embed-editor` (#158), `runtime/03-signature-spec`, `runtime/04-shebang-complete`, `runtime/05-arg-types`, `runtime/06-subcommands`, `runtime/07-entries-and-exits` | [nieve run](/notes/nieve-run), [usage-spec](/notes/usage-spec), [Embedding API](/notes/embedding-api) | Cursor, lane `run` |
 | VM | `vm/01-fusevm-fork`, `vm/02-hir`, `vm/03-ir`, `vm/04-chunks`, `vm/05-run-on-vm`, `vm/06-progress` (suspending host calls, request ids, `.nvc` chunk cache) | [FuseVM](/notes/fusevm), [Nieve IR](/notes/nieve-ir), [Embedding API](/notes/embedding-api) | Cursor, lane `vm` |
 | Host operations | `host/01-declared-ops`, `host/02-sys-core` (env, process, time), `host/03-sys-fs`, `host/04-sys-term-random-signal-permissions`, `host/05-streams`, `host/06-sys-net`, `host/07-grants` (policy, `--allow-*` flags, prompts, trust on first run by source hash, `Cause::Denied`) | [Host operations](/notes/host-operations), [Host boundary](/notes/host-boundary), [luastd](/notes/luastd) | Cursor, lane `run` |

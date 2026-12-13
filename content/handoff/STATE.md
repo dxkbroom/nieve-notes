@@ -71,9 +71,15 @@ None. Everything that was open on Dec 12 is merged.
 
 ## In progress
 
-Nothing. All lanes wait for a worker session.
+Since Dec 13, 1:12 AM the worker is on 008, 009, 014, 015 and 016, each started from a fresh
+`origin/main`. 009 includes the flaky fusevm test fix first. (The dated sections above are as of
+1:00 AM.)
 
 ## Planned after strings lands on main
+
+Update Dec 13: strings, the library language features (`lib/01` to `07`), `req/01` to `04`,
+`lint/02` and `test/01` and `02` have all merged. Library methods `lib/08` to `12` (014) are in
+progress.
 
 - **Core library methods batch** (planner, `lib/`): methods for `String`, `Option`, `Result` and the
   nine bundled collections, written in Nieve; trait default bodies, effect forwarding if needed,
@@ -86,7 +92,7 @@ Nothing. All lanes wait for a worker session.
 ## Design docs
 
 - Strings: `language/strings/00-overview.md` to `language/strings/09-end-to-end.md`.
-- Everything else: `runtime-kb/content/` (site at http://localhost:4317). Design notes are in
+- Everything else: the other notes in `notes/content/` (site at http://localhost:4317; `runtime-kb` is a symlink to `notes/`). Design notes are in
   `design/`, research in `research/`, decisions and the ship plan in `discussion/`.
 - luastd (host operations and the async corpus source):
   `/home/kbroom/dxkbroom/Projects/tries/2026-11-18-kbstd-lua/luastd`.

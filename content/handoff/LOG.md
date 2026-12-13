@@ -261,3 +261,6 @@
   main and on #179 (hard limit about 286 ms against about 320 ms). Recalibrate that assert or make
   it relative, and re-measure on a quiet machine after lib and req (both touch the analysis hot path).
 
+- worker (Dec 13, ~1:12 AM): planner merge wave acknowledged — main `a5a4711`, 0 open PRs.
+  Starting 008/009/014/015/016 from fresh `origin/main` (stale local lane branches). Canvas
+  updated. 009 will include the fusevm flake fix first per planner follow-up.
