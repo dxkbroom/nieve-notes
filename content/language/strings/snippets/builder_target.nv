@@ -1,0 +1,79 @@
+#![scope::import(nv::op, members: [concat])]
+
+// Stand-ins for the bundled declarations proposed in 02 and 03.
+pub operation interpolate;
+
+pub trait InterpolationBuilder {
+    function append_literal(var self, _ text: String) -> Unit;
+}
+
+pub trait FromInterpolation {
+    type Builder: InterpolationBuilder;
+    effect Build;
+
+    function begin(literal_length: Int, interpolations: Int) -> Builder;
+    function finish(_ builder: Builder) -> Self effects Build;
+}
+
+pub enum SqlValue {
+    Text(String),
+    Number(Int),
+}
+
+pub struct Sql {
+    text: String,
+    binds: Vec<SqlValue>,
+}
+
+pub struct SqlBuilder {
+    var text: String,
+    var binds: Vec<SqlValue>,
+}
+
+pub impl InterpolationBuilder for SqlBuilder {
+    function append_literal(var self, _ text: String) -> Unit {
+        self.text = concat(self.text, text);
+    }
+}
+
+pub impl FromInterpolation for Sql {
+    type Builder = SqlBuilder;
+    effect Build = ;
+
+    function begin(literal_length: Int, interpolations: Int) -> SqlBuilder {
+        SqlBuilder(text: "", binds: [])
+    }
+
+    function finish(_ builder: SqlBuilder) -> Sql {
+        Sql(text: builder.text, binds: builder.binds)
+    }
+}
+
+pub impl interpolate for SqlBuilder {
+    function interpolate(var self, _ value: String) -> Unit {
+        self.text = concat(self.text, "?");
+        self.binds.push(SqlValue::Text(value));
+    }
+
+    function interpolate(var self, _ value: Int) -> Unit {
+        self.text = concat(self.text, "?");
+        self.binds.push(SqlValue::Number(value));
+    }
+
+    function interpolate(var self, _ fragment: Sql) -> Unit {
+        self.text = concat(self.text, fragment.text);
+        for bind in fragment.binds {
+            self.binds.push(bind);
+        }
+    }
+}
+
+// What "SELECT * FROM users WHERE id = \(id) AND name = \(name)" lowers to, written by hand.
+function find_user(_ id: Int, _ name: String) -> Sql {
+    var b = SqlBuilder(text: "", binds: []);
+    b.append_literal("SELECT * FROM users WHERE id = ");
+    interpolate(&b, id);
+    b.append_literal(" AND name = ");
+    interpolate(&b, name);
+    Sql(text: b.text, binds: b.binds)
+}

@@ -1,0 +1,57 @@
+#![scope::import(nv::text, types: [StringBuilder])]
+
+// Stand-in for the proposed bundled declarations. Char is proposed in 04, so fill is a String here.
+pub operation interpolate;
+
+pub trait Display {
+    function display(self, into var out: StringBuilder) -> Unit;
+}
+
+pub struct DebugWriter {
+    var out: StringBuilder,
+    pretty: Bool,
+    var depth: Int,
+}
+
+pub trait Debug {
+    function debug(self, into var out: DebugWriter) -> Unit;
+}
+
+pub struct Debugged<T> {
+    value: T,
+    pretty: Bool,
+}
+
+pub function debug<T>(_ value: T, pretty: Bool = false) -> Debugged<T> when T: Debug {
+    Debugged(value: value, pretty: pretty)
+}
+
+pub impl<T> Display for Debugged<T> when T: Debug {
+    function display(self, into var out: StringBuilder) -> Unit {
+        var writer = DebugWriter(out: out, pretty: self.pretty, depth: 0);
+        self.value.debug(into: &writer);
+    }
+}
+
+pub impl interpolate for StringBuilder {
+    function interpolate<T>(var self, _ value: T) -> Unit when T: Display {
+        value.display(into: &self);
+    }
+
+    function interpolate(var self, _ value: Int, width: Int = 0, fill: String = " ") -> Unit {}
+}
+
+pub struct Point {
+    x: Int,
+    y: Int,
+}
+
+pub impl Debug for Point {
+    function debug(self, into var out: DebugWriter) -> Unit {}
+}
+
+function show(_ p: Point) -> Unit {
+    var b = StringBuilder(parts: []);
+    interpolate(&b, debug(p, pretty: true));
+    interpolate(&b, 7, width: 3);
+}

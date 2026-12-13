@@ -1,0 +1,27 @@
+// Everything here checks on main at 017ce1d.
+const ZONE = "cold";
+const MESSAGE = "She said \"ready\".\n";
+const SNOWFLAKE = "\u{2744}";
+const LABEL = String "ready";
+const NOTES = nv::text::Markdown "**Ready**";
+const DOC = #:md("**Ready**");
+
+struct Label {
+    text: String,
+}
+
+literal label(_ source: nv::lang::literals::TextLiteral) -> Label {
+    Label(text: nv::lang::literals::decode_text(source))
+}
+
+function label_value() -> Label {
+    Label "release"
+}
+
+function builder() -> nv::text::StringBuilder {
+    nv::text::StringBuilder(parts: ["release"])
+}
+
+function joined(_ left: String, _ right: String) -> String {
+    nv::op::concat(left, right)
+}
