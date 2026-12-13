@@ -29,7 +29,13 @@ async function highlight(code: HTMLElement, text: string, lang: string) {
   }
   const doc = new DOMParser().parseFromString(html, 'text/html')
   const fresh = doc.querySelector('code')
-  if (fresh) code.innerHTML = fresh.innerHTML
+  if (!fresh) return
+  // Shiki puts a newline text node between its .line spans. The spans are display:block and the
+  // code is white-space: pre-wrap, so those newlines would each render as an extra blank line.
+  for (const node of Array.from(fresh.childNodes)) {
+    if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim() === '') node.remove()
+  }
+  code.innerHTML = fresh.innerHTML
 }
 
 function wireCopy(root: HTMLElement) {
