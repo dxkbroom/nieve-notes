@@ -1,4 +1,4 @@
-status: in-progress
+status: reported
 lane: run
 next: continue
 

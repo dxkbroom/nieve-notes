@@ -19,8 +19,8 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 ## Repository
 
 - Repo: `github.com/dxkbroom/nieve`. Local root: `/home/kbroom/dxkbroom/Projects/tries/2026-11-28-nieve/`.
-- `origin/main` is at `a5a4711` (Dec 13, 12:58 AM): strings, then the VM, run, lint, test, perf,
-  library and requirements stacks.
+- `origin/main` is at `9e95b29` (Dec 13, ~3:35 AM): previous stacks through requirements `a5a4711`,
+  then test equality #193.
 - The main checkout `nieve/` belongs to the owner. Don't edit it.
 
 ## Status (Dec 13, 1:00 AM)
@@ -46,8 +46,8 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
   don't settle the question. The worker's quiet runs put the 8,000-function cold check at +0.7
   percent over the pre-strings baseline with #179. `latency_tests::large_file_report` fails on
   main too (hard limit about 286 ms, measured about 320 ms). Follow-up in LOG.md.
-- **Ready now:** 008 (host operations), 009 (VM run). 014 / 015 / 016 are **reported** (drafts
-  #198–#202, #194–#196, #193).
+- **Ready now:** none. Post-merge wave fully **reported**: 008 / 009 / 014 / 015; 016 **merged**
+  (#193). Open drafts: #194–#196, #198–#202, #204–#207, #209–#211.
 
 ## Lanes
 
@@ -57,26 +57,26 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 | lib | worker | `nieve-lib/` | `lib/` | 013 merged; 014 reported (#198–#202) |
 | scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
 | plan | worker | `nieve-perf/` | `perf/` | 017 merged |
-| run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 merged; 008 ready |
-| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 merged; 009 ready |
+| run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 merged; 008 reported (#204–#207) |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 merged; 009 reported (#209–#211) |
 | tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; 015 reported (#194–#196) |
 | req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not scheduled yet |
-| test | worker | `nieve-test/` | `test/` | 011 merged; 016 reported (#193) |
+| test | worker | `nieve-test/` | `test/` | 011 merged; 016 merged (#193) |
 
 If only one worker session runs, take the lowest-numbered ready task across lanes.
 
 ## Open PRs
 
-- #193 `test/02b-equality` — 016 assert_eq / assert_ne / check_* (draft).
 - #194–#196 formatter stack (gh stack #197) — 015 `fmt/01`–`fmt/03` (drafts).
 - #198–#202 library methods (gh stack #203) — 014 `lib/08`–`lib/12` (drafts).
+- #204–#207 host ops (gh stack #208) — 008 `host/01`–`host/04` (drafts).
+- #209–#211 VM run (gh stack #212) — 009 `vm/00` poison + `vm/04`–`vm/05` (drafts).
 
 ## In progress
 
-Worker wave from `origin/main` `a5a4711`: 008 (host ops), 009 (fusevm poison + vm run). 014
-reported Dec 13 ~2:43 AM — drafts #198–#202 tip `81f9cd1`; set algebra deferred; `next: stop`.
-015 / 016 reported (`next: stop`). Note: 016 and 014 both touch `Vec` `Equatable` — rebase when
-merging.
+None. Worker wave reported. Planner already merged #193 (016). Remaining drafts await ready +
+merge. Notes: 014 still overlaps #193’s `Vec` `Equatable` (rebase); land `#209` early so other
+gates can trust parallel `fusevm` again.
 
 ## Planned after strings lands on main
 

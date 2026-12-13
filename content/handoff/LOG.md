@@ -1,5 +1,9 @@
 # Log
 
+- worker: task 008 — stacked draft #204–#207 as gh stack #208 (`host/01`–`04`) on
+  `origin/main` `a5a4711` in `nieve-runtime/`; declared ops + exit 69, sys env/process/time/
+  random/fs/term/permissions, signal unimplemented; gate green (fusevm serial); report is
+  reports/008-host-ops.md.
 - worker: task 014 — stacked draft #198–#202 as gh stack #203 (`lib/08`–`lib/12`) on
   `origin/main` `a5a4711` in `nieve-lib/` (fresh from main, not stale lib/07); tip gate
   green excluding flaky fusevm; set algebra deferred; report is reports/014-lib-methods.md.
@@ -296,3 +300,13 @@
 - worker (Dec 13, ~2:38 AM): task 015 reported — drafts #194–#196 (gh stack #197) fmt/01–03 on main `a5a4711` tips `f2317e4`/`2fe4dab`/`1bebd18`. Gate per head: fmt/clippy/`--exclude fusevm`. Report reports/015-formatter.md. Task next: stop.
 
 - worker (Dec 13, ~2:43 AM): task 014 reported — drafts #198–#202 (gh stack #203) lib/08–12 on main `a5a4711` tip `81f9cd1`. Gate tip: fmt/clippy/`--exclude fusevm`/rumdl. Set algebra deferred (Self/when gap). Overlap with 016 on Vec Equatable — planner rebase. Report reports/014-lib-methods.md. Task next: stop.
+
+- worker (Dec 13, ~3:09 AM): task 008 reported — drafts #204–#207 (gh stack #208) host/01–04 on main `a5a4711` tip `b4a568a`. Gate green per head (fusevm serial where needed). Report reports/008-host-ops.md. next: continue but no further ready run-lane task; only 009 remains in-progress.
+
+- worker (Dec 13, ~3:20 AM): task 009 reported — drafts #209–#211 (gh stack #212)
+  `vm/00-fusevm-poison-fix` / `vm/04-chunks` / `vm/05-run-on-vm` on main `a5a4711`
+  in `nieve-vm/` tips `67455e0`/`7d75bd2`/`28734d7`. Gate green per head (fmt/clippy/
+  workspace test). Differential ran 4 / skipped 10; fizzbuzz tree 269.122ms /
+  vm 266.961ms fuel_limit 1e8. Report reports/009-vm-run.md. Task next: stop.
+
+- worker (Dec 13, ~3:45 AM): task 009 follow-up — verified drafts #209–#211 (stack #212); tip `28734d7`. STATE/canvas updated. Planner already merged #193 (016) → main `9e95b29`. No ready tasks; wave idle pending planner merges.

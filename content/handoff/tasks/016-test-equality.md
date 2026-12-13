@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: test
 next: stop
 
