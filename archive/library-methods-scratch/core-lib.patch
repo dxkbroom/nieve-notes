@@ -1,0 +1,267 @@
+diff --git i/crates/nieve_analysis/src/semantic/core.rs w/crates/nieve_analysis/src/semantic/core.rs
+index 7a185f2..4500959 100644
+--- i/crates/nieve_analysis/src/semantic/core.rs
++++ w/crates/nieve_analysis/src/semantic/core.rs
+@@ -251,10 +251,13 @@ const INTRINSIC_NAMES: &[&str] = &[
+     "result.or_throw",
+     "result.or_throw_report",
+     "result.unwrap_or",
++    "string.byte_at",
++    "string.byte_count",
+     "string.concat",
+     "string.equals",
+     "string.hash",
+     "string.less_than",
++    "string.slice_bytes",
+     "type.convert",
+     "type.narrow",
+     "type.widen",
+diff --git i/crates/nieve_core_lib/nv/src/collections.nv w/crates/nieve_core_lib/nv/src/collections.nv
+index de5fb8b..b199f13 100644
+--- i/crates/nieve_core_lib/nv/src/collections.nv
++++ w/crates/nieve_core_lib/nv/src/collections.nv
+@@ -378,4 +378,95 @@ pub impl<K, V> FromEntries for TreeMap<K, V> when K: nv::op::Ordered {
+ impl<T> Vec<T> {
+     #[compiler::intrinsic("collection.push")]
+     pub function push(var self, _ item: T) -> Unit;
++
++    pub function is_empty(self) -> Bool {
++        nv::op::equals(self.size(), 0)
++    }
++
++    pub function first(self) -> Option<T> {
++        self.get(at: 0)
++    }
++
++    pub function last(self) -> Option<T> {
++        self.get(at: subtract(self.size(), 1))
++    }
++
++    pub function map<U, effect E>(self, _ transform: function(_ value: T) -> U effects E) -> Vec<U> effects E {
++        var out: Vec<U> = [];
++        for item in self {
++            out.push(transform(item));
++        }
++        out
++    }
++
++    pub function filter(self, _ keep: function(_ value: T) -> Bool) -> Vec<T> {
++        var out: Vec<T> = [];
++        for item in self {
++            if keep(item) { out.push(item); };
++        }
++        out
++    }
++
++    pub function fold<A>(self, initial: A, _ step: function(_ acc: A, _ value: T) -> A) -> A {
++        var acc = initial;
++        for item in self {
++            acc = step(acc, item);
++        }
++        acc
++    }
++
++    pub function reversed(self) -> Vec<T> {
++        var out: Vec<T> = [];
++        var i = subtract(self.size(), 1);
++        while not(less_than(i, 0)) {
++            match self.get(at: i) {
++                .Some(value) -> out.push(value),
++                .None -> {},
++            };
++            i = subtract(i, 1);
++        }
++        out
++    }
++}
++
++pub impl<K, V> nv::op::Equatable for Entry<K, V> when K: nv::op::Equatable, V: nv::op::Equatable {
++    function equals(self, _ rhs: Entry<K, V>) -> Bool {
++        nv::op::equals(self.key, rhs.key) |> is_true_and(nv::op::equals(self.value, rhs.value))
++    }
++}
++function is_true_and(_ a: Bool, _ b: Bool) -> Bool { if a { b } else { false } }
++
++pub impl<T> nv::op::Equatable for Vec<T> when T: nv::op::Equatable {
++    function equals(self, _ rhs: Vec<T>) -> Bool {
++        if not(nv::op::equals(self.size(), rhs.size())) { return false; };
++        var i = 0;
++        while less_than(i, self.size()) {
++            match self.get(at: i) {
++                .Some(a) -> match rhs.get(at: i) {
++                    .Some(b) -> if not(nv::op::equals(a, b)) { return false; },
++                    .None -> return false,
++                },
++                .None -> return false,
++            };
++            i = add(i, 1);
++        }
++        true
++    }
++}
++
++pub function keys<K, V>(_ source: Map<K, V>) -> Vec<K> {
++    var out: Vec<K> = [];
++    for entry in source {
++        out.push(entry.key);
++    }
++    out
++}
++
++pub function union<T>(_ left: Set<T>, _ right: Set<T>) -> Vec<T> when T: nv::op::Equatable {
++    var out: Vec<T> = [];
++    for item in left { out.push(item); }
++    for item in right {
++        if not(left.contains(item)) { out.push(item); };
++    }
++    out
+ }
+diff --git i/crates/nieve_core_lib/nv/src/outcome.nv w/crates/nieve_core_lib/nv/src/outcome.nv
+index eeee0bb..4fc40c5 100644
+--- i/crates/nieve_core_lib/nv/src/outcome.nv
++++ w/crates/nieve_core_lib/nv/src/outcome.nv
+@@ -35,7 +35,44 @@ pub enum Result<T, E> {
+     Err(E),
+ }
+ 
++impl<T> Option<T> {
++    pub function map_or<U>(self, default: U, _ transform: function(_ value: T) -> U) -> U {
++        match self {
++            .Some(value) -> transform(value),
++            .None -> default,
++        }
++    }
++
++    pub function and_then<U>(self, _ transform: function(_ value: T) -> Option<U>) -> Option<U> {
++        match self {
++            .Some(value) -> transform(value),
++            .None -> .None,
++        }
++    }
++
++    pub function ok_or<E>(self, _ error: E) -> Result<T, E> {
++        match self {
++            .Some(value) -> .Ok(value),
++            .None -> .Err(error),
++        }
++    }
++}
++
+ impl<T, E> Result<T, E> {
++    pub function is_ok(self) -> Bool {
++        match self {
++            .Ok(value) -> true,
++            .Err(error) -> false,
++        }
++    }
++
++    pub function ok(self) -> Option<T> {
++        match self {
++            .Ok(value) -> .Some(value),
++            .Err(error) -> .None,
++        }
++    }
++
+     #[compiler::intrinsic("result.unwrap_or")]
+     pub function unwrap_or(self, _ default: T) -> T;
+ 
+@@ -108,3 +145,27 @@ pub struct DefectInfo {
+ pub struct Cancellation {
+     reason: String,
+ }
++
++pub impl<T> nv::op::Equatable for Option<T> when T: nv::op::Equatable {
++    function equals(self, _ rhs: Option<T>) -> Bool {
++        match self {
++            .Some(a) -> match rhs {
++                .Some(b) -> nv::op::equals(a, b),
++                .None -> false,
++            },
++            .None -> match rhs {
++                .Some(b) -> false,
++                .None -> true,
++            },
++        }
++    }
++}
++
++pub impl<T> nv::op::Hashable for Option<T> when T: nv::op::Hashable {
++    function hash(self) -> UInt {
++        match self {
++            .Some(a) -> nv::op::combine_hash(#:UInt64(1), a.hash()),
++            .None -> #:UInt64(0),
++        }
++    }
++}
+diff --git i/crates/nieve_core_lib/nv/src/text.nv w/crates/nieve_core_lib/nv/src/text.nv
+index 55b84f7..70677d8 100644
+--- i/crates/nieve_core_lib/nv/src/text.nv
++++ w/crates/nieve_core_lib/nv/src/text.nv
+@@ -1,3 +1,5 @@
++#![scope::import(nv::outcome, types: [Option])]
++#![scope::import(nv::op, members: [concat, multiply])]
+ // Text types: `String` for quoted literals and `Text` for text values.
+ 
+ #[meta::doc(#:md("The type of double-quoted string literals. Strings accept Unicode characters and escapes."))]
+@@ -53,3 +55,61 @@ pub impl nv::op::Ordered for String {
+         nv::op::less_than(self, rhs)
+     }
+ }
++
++impl String {
++    #[compiler::intrinsic("string.byte_count")]
++    pub function byte_count(self) -> Int;
++
++    #[compiler::intrinsic("string.byte_at")]
++    pub function byte_at(self, _ index: Int) -> Option<Int>;
++
++    #[compiler::intrinsic("string.slice_bytes")]
++    pub function slice_bytes(self, from start: Int, to end: Int) -> Option<String>;
++
++    pub function is_empty(self) -> Bool {
++        nv::op::equals(self.byte_count(), 0)
++    }
++
++    function matches_at(self, _ needle: String, at start: Int) -> Bool {
++        let n = needle.byte_count();
++        if less_than(subtract(self.byte_count(), start), n) { return false; };
++        var i = 0;
++        while less_than(i, n) {
++            if not(nv::op::equals(self.byte_at(add(start, i)).unwrap_or(0), needle.byte_at(i).unwrap_or(0))) { return false; };
++            i = add(i, 1);
++        }
++        true
++    }
++
++    pub function starts_with(self, _ prefix: String) -> Bool {
++        self.matches_at(prefix, at: 0)
++    }
++
++    pub function ends_with(self, _ suffix: String) -> Bool {
++        self.matches_at(suffix, at: subtract(self.byte_count(), suffix.byte_count()))
++    }
++
++    pub function find(self, _ needle: String) -> Option<Int> {
++        var i = 0;
++        let last = subtract(self.byte_count(), needle.byte_count());
++        while not(less_than(last, i)) {
++            if self.matches_at(needle, at: i) { return .Some(i); };
++            i = add(i, 1);
++        }
++        .None
++    }
++
++    pub function contains(self, _ needle: String) -> Bool {
++        self.find(needle).is_some()
++    }
++
++    pub function repeated(self, times n: Int) -> String {
++        var out = "";
++        var i = 0;
++        while less_than(i, n) {
++            out = concat(out, self);
++            i = add(i, 1);
++        }
++        out
++    }
++}

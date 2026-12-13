@@ -1,0 +1,18 @@
+#![scope::import(cli::api, as: cli)]
+
+#[cli::args]
+pub struct Listing {
+    no_header: Bool = false,
+    format: Option<String> = .None,
+}
+
+#[cli::args]
+pub struct Config {
+    #[cli::short("f")] file: Option<String> = .None,
+    #[cli::flatten] listing: Listing,
+}
+
+#[cli::subcommands]
+pub enum Command { Config(Config), Ls(Listing) }
+
+pub function main(_ command: Command) -> Int { 0 }

@@ -1,0 +1,5 @@
+#[meta::targets([.Function])]
+pub attribute probe(name: String = "", group: String = "", skip: String = "", todo: Bool = false, only: Bool = false, fails: Bool = false, concurrent: Bool = false, retry: Int = 0, timeout: Int = 0);
+
+#[probe]
+function f() -> Unit { }

@@ -1,0 +1,60 @@
+#![scope::import(cli::api, as: cli)]
+#![cli::app(name: "tool", version: "0.3.0")]
+
+pub enum Untracked { Normal, All, No }
+
+#[cli::global]
+pub struct Output {
+    #[cli::short("q")] quiet: Bool = false,
+    json: Bool = false,
+}
+
+#[cli::args]
+pub struct Status { untracked: Untracked = .Normal }
+
+#[cli::args]
+pub struct Switch {
+    #[cli::arg] branch: String,
+    create: Bool = false,
+}
+
+#[cli::args]
+pub struct History {
+    #[cli::short("n")] dry_run: Bool = false,
+    #[cli::subcommand] command: HistoryCommand,
+}
+
+#[cli::subcommands]
+pub enum HistoryCommand {
+    #[cli::destructive] Drop { #[cli::arg] commit: String },
+    Reword { #[cli::arg] commit: String, message: String },
+    Rebase(Rebase),
+}
+
+#[cli::args]
+pub struct Rebase {
+    interactive: Bool = false,
+    #[cli::subcommand] command: Option<RebaseCommand>,
+}
+
+#[cli::subcommands]
+pub enum RebaseCommand {
+    Start { #[cli::arg] onto: String },
+    Continue,
+    Abort,
+}
+
+#[cli::subcommands]
+pub enum Command {
+    #[cli::default] Status(Status),
+    #[cli::alias("sw")] Switch(Switch),
+    History(History),
+}
+
+pub function main(output: Output, _ command: Command) -> Int {
+    match command {
+        .Status(args) -> 0,
+        .Switch(args) -> 1,
+        .History(history) -> 2,
+    }
+}

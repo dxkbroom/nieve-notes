@@ -1,0 +1,5 @@
+
+function idx(_ xs: Vec<Int>) -> Int { xs[0] }
+function plus(_ a: Int, _ b: Int) -> Int { a + b }
+function eq(_ a: Int, _ b: Int) -> Bool { a == b }
+function inop(_ xs: Vec<Int>) -> Bool { 1 in xs }

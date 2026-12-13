@@ -1,0 +1,8 @@
+#![scope::import(cli::api, members: [app, command])]
+#![app(name: "tasks")]
+
+#[command]
+pub function build(release: Bool = false) -> Int { 0 }
+
+#[command(path: ["db", "migrate"])]
+pub function migrate(_ steps: Int = 1) -> Int { 0 }

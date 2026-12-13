@@ -1,0 +1,71 @@
+#![scope::import(cli::api, as: cli)]
+#![cli::app(name: "tool", version: "0.3.0")]
+pub enum GitError { Failed }
+function status(_ o: Output, _ u: Untracked) -> Unit { }
+function switch(_ o: Output, _ branch: String, create: Bool) -> Unit { }
+function drop(_ o: Output, _ c: String, dry_run: Bool) -> Unit { }
+function reword(_ o: Output, _ c: String, _ m: String, dry_run: Bool) -> Unit { }
+function rebase_command(_ o: Output, _ r: Rebase) -> Unit { }
+
+pub enum Untracked { Normal, All, No }
+
+// Shared flags: a struct parameter of main is flattened, and global makes them inherited.
+#[cli::global]
+pub struct Output {
+    #[cli::short("q")] quiet: Bool = false,
+    json: Bool = false,
+}
+
+#[cli::args]
+pub struct Status { untracked: Untracked = .Normal }
+
+#[cli::args]
+pub struct Switch {
+    #[cli::arg] branch: String,
+    create: Bool = false,
+}
+
+#[cli::args]
+pub struct History {
+    #[cli::short("n")] dry_run: Bool = false,
+    #[cli::subcommand] command: HistoryCommand,            // required: tool history <drop|reword|rebase>
+}
+
+#[cli::subcommands]
+pub enum HistoryCommand {
+    #[cli::destructive] Drop { #[cli::arg] commit: String },
+    Reword { #[cli::arg] commit: String, message: String },
+    Rebase(Rebase),
+}
+
+#[cli::args]
+pub struct Rebase {
+    interactive: Bool = false,
+    #[cli::subcommand] command: Option<RebaseCommand>,     // optional: bare "rebase" is allowed
+}
+
+#[cli::subcommands]
+pub enum RebaseCommand {
+    Start { #[cli::arg] onto: String },
+    Continue,
+    Abort,
+}
+
+#[cli::subcommands]
+pub enum Command {
+    #[cli::default] Status(Status),                        // "tool" alone means "tool status"
+    #[cli::alias("sw")] Switch(Switch),
+    History(History),
+}
+
+pub function main(output: Output, _ command: Command) -> Unit throws GitError {
+    match command {
+        .Status(args) -> status(output, args.untracked),
+        .Switch(args) -> switch(output, args.branch, create: args.create),
+        .History(history) -> match history.command {
+            .Drop(commit:) -> drop(output, commit, dry_run: history.dry_run),
+            .Reword(commit:, message:) -> reword(output, commit, message, dry_run: history.dry_run),
+            .Rebase(rebase) -> rebase_command(output, rebase),
+        },
+    }
+}

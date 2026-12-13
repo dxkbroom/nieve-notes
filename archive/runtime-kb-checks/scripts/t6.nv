@@ -1,0 +1,43 @@
+#![scope::import(nvtest::api, members: [test, fixture, each, assert, assert_eq, assert_snapshot, check_eq, expect_throws])]
+#![scope::import(nvtest::api, types: [Scope, TempDir, Capture, Env, Clock])]
+
+pub struct ParseError { offset: Int }
+
+function parse_port(_ text: String) -> Int throws ParseError { 8080 }
+
+#[test]
+function parses_a_port() -> Unit {
+    assert_eq(parse_port("8080"), 8080);
+}
+
+#[test(name: "rejects garbage", timeout: 500)]
+function rejects_garbage() -> Unit {
+    let err: ParseError = expect_throws { parse_port("x") };
+    assert_eq(err.offset, 0);
+}
+
+#[test(skip: "needs a tty")]
+function interactive() -> Unit { }
+
+pub struct PortCase { input: String, expected: Int }
+
+function port_cases() -> Vec<PortCase> {
+    [PortCase(input: "80", expected: 80), PortCase(input: "0", expected: 0)]
+}
+
+#[test]
+#[each(port_cases)]
+function parses_ports(input: String, expected: Int) -> Unit throws ParseError {
+    assert_eq(parse_port(input), expected);
+}
+
+#[test]
+function writes_a_file(tmp: TempDir, out: Capture, env: Env, clock: Clock) -> Unit {
+    tmp.write("a.txt", "hi");
+    env.set("HOME", "/nowhere");
+    clock.advance(1000);
+    assert_eq(tmp.read("a.txt"), "hi");
+}
+
+#[fixture(scope: .File)]
+function config(tmp: TempDir) -> String { "x" }

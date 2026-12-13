@@ -1,0 +1,42 @@
+// Stub of the attributes a "cli" host package would declare. Only used to check knowledge-base snippets.
+#[meta::targets([.Module])]
+pub attribute app(name: String, version: String = "0.0.0");
+
+#[meta::targets([.Struct])]
+pub attribute args();
+
+#[meta::targets([.Enum])]
+pub attribute subcommands();
+
+#[meta::targets([.Struct, .Parameter, .Field])]
+pub attribute global();
+
+#[meta::targets([.Field, .Parameter])]
+pub attribute arg();
+
+#[meta::targets([.Field, .Parameter])]
+pub attribute short(_ letter: String);
+
+#[meta::targets([.Field, .Parameter])]
+pub attribute env(_ name: String);
+
+#[meta::targets([.Field, .Parameter])]
+pub attribute subcommand();
+
+#[meta::targets([.Field, .Parameter])]
+pub attribute flatten();
+
+#[meta::targets([.Variant, .Function])]
+pub attribute alias(_ name: String);
+
+#[meta::targets([.Variant, .Function])]
+pub attribute name(_ name: String);
+
+#[meta::targets([.Variant])]
+pub attribute default();
+
+#[meta::targets([.Variant, .Struct, .Function])]
+pub attribute destructive();
+
+#[meta::targets([.Function])]
+pub attribute command(path: Vec<String> = []);

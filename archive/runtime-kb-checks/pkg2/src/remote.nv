@@ -1,0 +1,7 @@
+#![scope::import(cli::api, as: cli)]
+
+#[cli::args]
+pub struct Add { #[cli::arg] name: String, #[cli::arg] url: String }
+
+#[cli::subcommands]
+pub enum RemoteCommand { Add(Add), List }

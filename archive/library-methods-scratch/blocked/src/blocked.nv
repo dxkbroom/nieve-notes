@@ -1,0 +1,45 @@
+// Each item below is rejected by nieve check at origin/main 37a81e8 (core lib unchanged since 017ce1d).
+
+// 1. Numeric operations exist only for Int64: Float, UInt, Byte have none.
+function f_add(_ a: Float, _ b: Float) -> Float { add(a, b) }
+function b_eq(_ a: Byte, _ b: Byte) -> Bool { nv::op::equals(a, b) }
+
+// 2. Operations are not usable through bounds: Ordered and add do not provide their operations.
+function max_of<T>(_ a: T, _ b: T) -> T when T: nv::op::Ordered {
+    if less_than(a, b) { b } else { a }
+}
+function sum_of<T>(_ a: T, _ b: T) -> T when T: add { add(a, b) }
+
+// 3. Traits cannot have default method bodies.
+trait Describe {
+    function describe(self) -> String { "x" }
+}
+
+// 4. An impl cannot forward an associated effect from a type parameter.
+struct Wrap<T, I> { var inner: I }
+impl<T, I> Iterator<T> for Wrap<T, I> when I: Iterator<T> {
+    effect Next = I::Next;
+    function next(var self) -> Option<T> { self.inner.next() }
+}
+
+// 5. Only the owning package may add inherent methods (String is owned by nv).
+impl String {
+    function shout(self) -> String { self }
+}
+
+// 6. A bodyless function needs a trusted hook or a host implementation.
+function byte_count(_ s: String) -> Int;
+
+// 7. No symbolic operators or index syntax (by design, docs/operations.md section 1).
+function idx(_ xs: Vec<Int>) -> Int { xs[0] }
+function plus(_ a: Int, _ b: Int) -> Int { a + b }
+function same(_ a: Int, _ b: Int) -> Bool { a == b }
+
+// 8. Derived Equatable and Hashable only work on concrete types.
+//    (In the core library: impl<T> Equatable for Option<T> when T: Equatable {} reports trait_impl.)
+
+// 9. A statement-position if followed by more statements needs a trailing semicolon.
+function needs_semicolon(_ n: Int) -> Int {
+    if less_than(n, 0) { return 0; }
+    n
+}

@@ -1,0 +1,34 @@
+#![scope::import(nvtest::api, members: [test, each, assert, assert_eq, expect_throws])]
+
+pub struct ParseError { offset: Int }
+
+function parse_port(_ text: String) -> Int throws ParseError { 8080 }
+
+#[test]
+function parses_a_port() -> Unit {
+    assert_eq(parse_port("8080"), 8080);
+}
+
+#[test(name: "rejects garbage", timeout: 500)]
+function rejects_garbage() -> Unit {
+    let err = expect_throws { parse_port("x") };      // returns the ParseError for further checks
+    assert_eq(err.offset, 0);
+}
+
+#[test(skip: "needs a tty")]
+function interactive() -> Unit { }
+
+#[test(fails: true)]                                  // known bug: must fail, or the test fails
+function known_bug() -> Unit { assert_eq(parse_port(""), 0); }
+
+pub struct PortCase { input: String, expected: Int }
+
+function port_cases() -> Vec<PortCase> {
+    [PortCase(input: "80", expected: 80), PortCase(input: "0", expected: 0)]
+}
+
+#[test]
+#[each(port_cases)]                                   // one test per case; fields bind by name
+function parses_ports(input: String, expected: Int) -> Unit throws ParseError {
+    assert_eq(parse_port(input), expected);
+}

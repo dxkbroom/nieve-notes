@@ -1,0 +1,125 @@
+#![scope::import(nv::op, members: [concat])]
+
+// Stand-ins for the small intrinsic core (bodies are placeholders; the real ones would be hooks).
+function byte_count(_ s: String) -> Int { 0 }
+function byte_at(_ s: String, _ i: Int) -> Int { 0 }
+function slice_bytes(_ s: String, from start: Int, to end: Int) -> String { s }
+function from_ascii(_ code: Int) -> String { "" }
+
+function is_empty(_ s: String) -> Bool { nv::op::equals(byte_count(s), 0) }
+
+function matches_at(_ s: String, _ needle: String, at start: Int) -> Bool {
+    let n = byte_count(needle);
+    if less_than(subtract(byte_count(s), start), n) { return false; };
+    var i = 0;
+    while less_than(i, n) {
+        if not(nv::op::equals(byte_at(s, add(start, i)), byte_at(needle, i))) { return false; };
+        i = add(i, 1);
+    }
+    true
+}
+
+function starts_with(_ s: String, _ prefix: String) -> Bool { matches_at(s, prefix, at: 0) }
+function ends_with(_ s: String, _ suffix: String) -> Bool {
+    matches_at(s, suffix, at: subtract(byte_count(s), byte_count(suffix)))
+}
+
+function find(_ s: String, _ needle: String) -> Option<Int> {
+    var i = 0;
+    let last = subtract(byte_count(s), byte_count(needle));
+    while not(less_than(last, i)) {
+        if matches_at(s, needle, at: i) { return .Some(i); };
+        i = add(i, 1);
+    }
+    .None
+}
+
+function contains(_ s: String, _ needle: String) -> Bool { find(s, needle).is_some() }
+
+function split(_ s: String, by sep: String) -> Vec<String> {
+    var parts: Vec<String> = [];
+    var start = 0;
+    var i = 0;
+    let n = byte_count(sep);
+    let total = byte_count(s);
+    while not(less_than(subtract(total, n), i)) {
+        if matches_at(s, sep, at: i) {
+            parts.push(slice_bytes(s, from: start, to: i));
+            i = add(i, n);
+            start = i;
+        } else {
+            i = add(i, 1);
+        }
+    }
+    parts.push(slice_bytes(s, from: start, to: total));
+    parts
+}
+
+function is_space(_ code: Int) -> Bool {
+    nv::op::equals(code, 32)
+}
+
+function trim(_ s: String) -> String {
+    var start = 0;
+    var end = byte_count(s);
+    while less_than(start, end) {
+        if not(is_space(byte_at(s, start))) { break; };
+        start = add(start, 1);
+    }
+    while less_than(start, end) {
+        if not(is_space(byte_at(s, subtract(end, 1)))) { break; };
+        end = subtract(end, 1);
+    }
+    slice_bytes(s, from: start, to: end)
+}
+
+function join(_ parts: Vec<String>, with sep: String) -> String {
+    var out = "";
+    var first = true;
+    for part in parts {
+        if first { first = false; } else { out = concat(out, sep); };
+        out = concat(out, part);
+    }
+    out
+}
+
+function repeated(_ s: String, times n: Int) -> String {
+    var out = "";
+    var i = 0;
+    while less_than(i, n) { out = concat(out, s); i = add(i, 1); }
+    out
+}
+
+function replace(_ s: String, _ from: String, with to: String) -> String {
+    join(split(s, by: from), with: to)
+}
+
+function int_to_string(_ value: Int) -> String {
+    if nv::op::equals(value, 0) { return "0"; };
+    var out = "";
+    var rest = value;
+    let negative = less_than(value, 0);
+    if negative { rest = subtract(0, value); };
+    while less_than(0, rest) {
+        let q = divide(rest, 10);
+        let digit = subtract(rest, nv::op::multiply(q, 10));
+        out = concat(from_ascii(add(48, digit)), out);
+        rest = q;
+    }
+    if negative { concat("-", out) } else { out }
+}
+
+function parse_int(_ s: String) -> Option<Int> {
+    var acc = 0;
+    var i = 0;
+    let n = byte_count(s);
+    if nv::op::equals(n, 0) { return .None; };
+    while less_than(i, n) {
+        let c = byte_at(s, i);
+        if less_than(c, 48) { return .None; };
+        if less_than(57, c) { return .None; };
+        acc = add(nv::op::multiply(acc, 10), subtract(c, 48));
+        i = add(i, 1);
+    }
+    .Some(acc)
+}

@@ -1,0 +1,17 @@
+#![scope::import(cli::api, as: cli)]
+#![scope::import(remote, types: [RemoteCommand])]
+#![cli::app(name: "tool")]
+
+#[cli::subcommands]
+pub enum Command {
+    Remote(RemoteCommand),        // tool remote add <name> <url> | tool remote list
+    Version,
+}
+
+pub function main(_ command: Option<Command>) -> Int {
+    match command {
+        .None -> 0,
+        .Some(.Remote(sub)) -> 1,
+        .Some(.Version) -> 2,
+    }
+}

@@ -1,0 +1,44 @@
+#![scope::import(cli::api, members: [app, args, subcommands, command, arg, flag, global, subcommand, flatten, default])]
+#![app(name: "tool")]
+
+#[global]
+pub struct Output {
+    #[flag(short: "q")] quiet: Bool = false,
+    json: Bool = false,
+}
+
+#[args]
+pub struct Switch {
+    #[arg] branch: String,
+    create: Bool = false,
+}
+
+#[args]
+pub struct Drop { #[arg] commit: String }
+
+#[args]
+pub struct History {
+    #[flag(short: "n")] dry_run: Bool = false,
+    #[subcommand] command: HistoryCommand,
+}
+
+#[subcommands]
+pub enum HistoryCommand {
+    Drop(Drop),
+    Reword { #[arg] commit: String, message: String },
+}
+
+#[subcommands]
+pub enum Command {
+    #[default] Status,
+    #[command(alias: "sw")] Switch(Switch),
+    History(History),
+}
+
+pub function main(output: Output, _ command: Command) -> Int {
+    match command {
+        .Status -> 0,
+        .Switch(args) -> 1,
+        .History(history) -> 2,
+    }
+}

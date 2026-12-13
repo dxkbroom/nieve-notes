@@ -1,0 +1,3 @@
+#![scope::import(nvtest::api, members: [test, assert])]
+#[test]
+function f(count: Int) -> Unit { assert(less_than(count, 3)); }

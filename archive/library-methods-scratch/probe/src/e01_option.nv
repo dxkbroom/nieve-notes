@@ -1,0 +1,70 @@
+
+function map_or<T, U>(_ value: Option<T>, default: U, _ f: function(_ x: T) -> U) -> U {
+    match value {
+        .Some(x) -> f(x),
+        .None -> default,
+    }
+}
+
+function and_then<T, U>(_ value: Option<T>, _ f: function(_ x: T) -> Option<U>) -> Option<U> {
+    match value {
+        .Some(x) -> f(x),
+        .None -> .None,
+    }
+}
+
+function filter<T>(_ value: Option<T>, _ keep: function(_ x: T) -> Bool) -> Option<T> {
+    match value {
+        .Some(x) -> if keep(x) { .Some(x) } else { .None },
+        .None -> .None,
+    }
+}
+
+function or_else<T>(_ value: Option<T>, _ other: function() -> Option<T>) -> Option<T> {
+    match value {
+        .Some(x) -> .Some(x),
+        .None -> other(),
+    }
+}
+
+function ok_or<T, E>(_ value: Option<T>, _ error: E) -> Result<T, E> {
+    match value {
+        .Some(x) -> .Ok(x),
+        .None -> .Err(error),
+    }
+}
+
+function flatten<T>(_ value: Option<Option<T>>) -> Option<T> {
+    match value {
+        .Some(inner) -> inner,
+        .None -> .None,
+    }
+}
+
+function is_ok<T, E>(_ value: Result<T, E>) -> Bool {
+    match value {
+        .Ok(x) -> true,
+        .Err(e) -> false,
+    }
+}
+
+function and_then_result<T, U, E>(_ value: Result<T, E>, _ f: function(_ x: T) -> Result<U, E>) -> Result<U, E> {
+    match value {
+        .Ok(x) -> f(x),
+        .Err(e) -> .Err(e),
+    }
+}
+
+function ok<T, E>(_ value: Result<T, E>) -> Option<T> {
+    match value {
+        .Ok(x) -> .Some(x),
+        .Err(e) -> .None,
+    }
+}
+
+function unwrap_or_else<T>(_ value: Option<T>, _ f: function() -> T) -> T {
+    match value {
+        .Some(x) -> x,
+        .None -> f(),
+    }
+}

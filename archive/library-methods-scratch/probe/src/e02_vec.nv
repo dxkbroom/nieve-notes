@@ -1,0 +1,95 @@
+
+function is_empty<T>(_ items: Vec<T>) -> Bool {
+    nv::op::equals(items.size(), 0)
+}
+
+function first<T>(_ items: Vec<T>) -> Option<T> {
+    items.get(at: 0)
+}
+
+function last<T>(_ items: Vec<T>) -> Option<T> {
+    items.get(at: subtract(items.size(), 1))
+}
+
+function map_all<T, U, effect E>(_ items: Vec<T>, _ f: function(_ x: T) -> U effects E) -> Vec<U> effects E {
+    var out: Vec<U> = [];
+    for item in items {
+        out.push(f(item));
+    }
+    out
+}
+
+function filter_all<T>(_ items: Vec<T>, _ keep: function(_ x: T) -> Bool) -> Vec<T> {
+    var out: Vec<T> = [];
+    for item in items {
+        if keep(item) { out.push(item); }
+    }
+    out
+}
+
+function fold<T, A>(_ items: Vec<T>, initial: A, _ step: function(_ acc: A, _ x: T) -> A) -> A {
+    var acc = initial;
+    for item in items {
+        acc = step(acc, item);
+    }
+    acc
+}
+
+function any_of<T>(_ items: Vec<T>, _ test: function(_ x: T) -> Bool) -> Bool {
+    for item in items {
+        if test(item) { return true; }
+    }
+    false
+}
+
+function reversed<T>(_ items: Vec<T>) -> Vec<T> {
+    var out: Vec<T> = [];
+    var i = subtract(items.size(), 1);
+    while less_than(subtract(0, 1), i) {
+        match items.get(at: i) {
+            .Some(x) -> out.push(x),
+            .None -> {},
+        };
+        i = subtract(i, 1);
+    }
+    out
+}
+
+function contains_in<T>(_ items: Vec<T>, _ needle: T) -> Bool when T: nv::op::Equatable {
+    for item in items {
+        if nv::op::equals(item, needle) { return true; }
+    }
+    false
+}
+
+function max_of<T>(_ items: Vec<T>) -> Option<T> when T: nv::op::Ordered {
+    var best: Option<T> = .None;
+    for item in items {
+        best = match best {
+            .None -> .Some(item),
+            .Some(b) -> if b.less_than(item) { .Some(item) } else { .Some(b) },
+        };
+    }
+    best
+}
+
+function sum_of<T>(_ items: Vec<T>, zero: T) -> T when T: add {
+    var acc = zero;
+    for item in items {
+        acc = acc.add(item);
+    }
+    acc
+}
+
+function take<T>(_ items: Vec<T>, _ n: Int) -> Vec<T> {
+    var out: Vec<T> = [];
+    var i = 0;
+    while less_than(i, n) {
+        match items.get(at: i) {
+            .Some(x) -> out.push(x),
+            .None -> break,
+        };
+        i = add(i, 1);
+    }
+    out
+}

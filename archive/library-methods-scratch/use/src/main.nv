@@ -1,0 +1,15 @@
+
+function demo(_ s: String, _ xs: Vec<Int>, _ o: Option<Int>) -> Bool {
+    let a = s.is_empty();
+    let b = s.starts_with("ab");
+    let c = s.contains("x");
+    let d = xs.first();
+    let e = xs.map({ $0 });
+    let f = xs.filter({ n -> less_than(n, 3) });
+    let g = xs.fold(initial: 0, { acc, n -> add(acc, n) });
+    let h = o.map_or(default: 0, { $0 });
+    
+    let j = s.repeated(times: 3);
+    let k: Result<Int, String> = o.ok_or("none");
+    xs.is_empty()
+}

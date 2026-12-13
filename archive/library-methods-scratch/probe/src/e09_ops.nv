@@ -1,0 +1,43 @@
+
+#![scope::import(nv::op, members: [equals, concat, get, multiply])]
+
+pub operation contains_op;
+pub operation map_op;
+
+pub impl<T> contains_op for Vec<T> {
+    function contains_op(self, _ needle: T) -> Bool when T: nv::op::Equatable {
+        for item in self {
+            if equals(item, needle) { return true; }
+        }
+        false
+    }
+}
+
+pub impl contains_op for String {
+    function contains_op(self, _ needle: String) -> Bool { equals(self, needle) }
+}
+
+pub impl<T> map_op for Vec<T> {
+    function map_op<U, effect E>(self, _ f: function(_ x: T) -> U effects E) -> Vec<U> effects E {
+        var out: Vec<U> = [];
+        for item in self { out.push(f(item)); }
+        out
+    }
+}
+
+function use_them(_ xs: Vec<Int>, _ s: String) -> Bool {
+    let doubled = xs |> map_op({ $ });
+    contains_op(xs, 3)
+}
+
+// user type: more operations
+struct Money { cents: Int }
+impl nv::op::add for Money {
+    function add(self, _ rhs: Money) -> Money { Money(cents: add(self.cents, rhs.cents)) }
+}
+impl nv::op::concat for Money {
+    function concat(self, _ rhs: Money) -> Money { self }
+}
+impl nv::op::get for Money {
+    function get(self, at i: Int) -> Option<Int> { .Some(self.cents) }
+}

@@ -1,0 +1,18 @@
+
+struct MapIter<T, U, I> {
+    var inner: I,
+    f: function(_ x: T) -> U,
+}
+
+impl<T, U, I> Iterator<U> for MapIter<T, U, I> when I: Iterator<T>, I::Next: NonSuspending, I::Next: Infallible {
+    effect Next = ;
+    function next(var self) -> Option<U> {
+        match self.inner.next() {
+            .Some(x) -> {
+                let g = self.f;
+                .Some(g(x))
+            },
+            .None -> .None,
+        }
+    }
+}

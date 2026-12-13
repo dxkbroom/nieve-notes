@@ -1,0 +1,14 @@
+#![scope::import(cli::api, members: [app])]
+#![app(name: "tool")]
+
+pub enum Command {
+    Status,
+    Switch { branch: String, create: Bool = false },
+}
+
+pub function main(_ command: Command) -> Int {
+    match command {
+        .Status -> 0,
+        .Switch(branch:, create:) -> 1,
+    }
+}

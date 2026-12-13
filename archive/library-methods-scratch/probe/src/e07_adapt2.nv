@@ -1,0 +1,13 @@
+
+function drain<T, I>(_ it: I) -> Int when I: Iterator<T>, I::Next: NonSuspending {
+    var n = 0;
+    var cursor = it;
+    for x in cursor { n = add(n, 1); }
+    n
+}
+function drain_any<T, I>(_ it: I) -> Int effects I::Next when I: Iterator<T> {
+    var n = 0;
+    var cursor = it;
+    for x in cursor { n = add(n, 1); }
+    n
+}

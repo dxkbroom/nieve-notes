@@ -1,0 +1,59 @@
+// Stub of the "test" host package: the attributes, assertion intrinsics and standard fixtures
+// that nieve test would provide. Only used to check knowledge-base snippets.
+
+pub enum Scope { Test, File, Package, Session }
+
+#[meta::targets([.Function])]
+pub attribute test(
+    name: String = "",
+    group: String = "",
+    skip: String = "",
+    todo: Bool = false,
+    only: Bool = false,
+    fails: Bool = false,
+    concurrent: Bool = false,
+    retry: Int = 0,
+    timeout: Int = 0
+);
+
+#[meta::targets([.Function])]
+pub attribute fixture(scope: Scope = .Test, auto: Bool = false, overrides: Bool = false);
+
+#[meta::targets([.Function])]
+pub attribute each(_ cases: CallableRef);
+
+pub struct TempDir { path: Path }
+pub struct Capture { id: Int }
+pub struct Env { id: Int }
+pub struct Clock { id: Int }
+pub struct Stdin { id: Int }
+pub struct TestContext { name: String }
+pub struct FixtureScope { id: Int }
+
+impl TempDir {
+    pub function write(self, _ name: String, _ text: String) -> Unit;
+    pub function read(self, _ name: String) -> String;
+}
+impl Capture {
+    pub function stdout(self) -> String;
+    pub function stderr(self) -> String;
+}
+impl Env {
+    pub function set(self, _ name: String, _ value: String) -> Unit;
+    pub function unset(self, _ name: String) -> Unit;
+}
+impl Clock {
+    pub function advance(self, _ millis: Int) -> Unit;
+}
+impl Stdin {
+    pub function feed(self, _ text: String) -> Unit;
+}
+
+pub function assert(_ condition: Bool) -> Unit;
+pub function assert_eq<T>(_ actual: T, _ expected: T) -> Unit;
+pub function assert_snapshot<T>(_ value: T) -> Unit;
+pub function check_eq<T>(_ actual: T, _ expected: T) -> Unit;
+pub function expect_throws<T, effect E>(_ body: function() -> T effects E) -> errors_of(E);
+
+pub function tmp() -> TempDir;
+pub function capture() -> Capture;

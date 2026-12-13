@@ -1,0 +1,22 @@
+#![scope::import(nvtest::api, members: [test, fixture, assert_eq, check_eq])]
+#![scope::import(nvtest::api, types: [Scope, TempDir, Capture, Env, Clock])]
+
+pub struct Config { port: Int }
+
+// A fixture is a function marked #[fixture]; its own parameters are other fixtures.
+#[fixture(scope: .File)]
+function config(tmp: TempDir) -> Config {
+    tmp.write("app.conf", "port = 9000");
+    Config(port: 9000)
+}
+
+#[fixture(auto: true)]                                // requested by every test in this file
+function quiet_env(env: Env) -> Unit { env.set("NIEVE_LOG", "off"); }
+
+#[test]
+function reads_config(config: Config, tmp: TempDir, out: Capture, clock: Clock) -> Unit {
+    clock.advance(1000);
+    assert_eq(config.port, 9000);
+    check_eq(out.stdout(), "");                       // soft: keeps going if it fails
+    assert_eq(tmp.read("app.conf"), "port = 9000");
+}
