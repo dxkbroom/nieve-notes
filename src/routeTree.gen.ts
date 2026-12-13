@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as NieveRouteImport } from './routes/nieve'
 import { Route as NotesSlugRouteImport } from './routes/notes.$slug'
 import { Route as SectionIdRouteImport } from './routes/section.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NieveRoute = NieveRouteImport.update({
+  id: '/nieve',
+  path: '/nieve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotesSlugRoute = NotesSlugRouteImport.update({
@@ -31,30 +37,34 @@ const SectionIdRoute = SectionIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/nieve': typeof NieveRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/section/$id': typeof SectionIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/nieve': typeof NieveRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/section/$id': typeof SectionIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/nieve': typeof NieveRoute
   '/notes/$slug': typeof NotesSlugRoute
   '/section/$id': typeof SectionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/notes/$slug' | '/section/$id'
+  fullPaths: '/' | '/nieve' | '/notes/$slug' | '/section/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/notes/$slug' | '/section/$id'
-  id: '__root__' | '/' | '/notes/$slug' | '/section/$id'
+  to: '/' | '/nieve' | '/notes/$slug' | '/section/$id'
+  id: '__root__' | '/' | '/nieve' | '/notes/$slug' | '/section/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  NieveRoute: typeof NieveRoute
   NotesSlugRoute: typeof NotesSlugRoute
   SectionIdRoute: typeof SectionIdRoute
 }
@@ -66,6 +76,13 @@ declare module '@tanstack/solid-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nieve': {
+      id: '/nieve'
+      path: '/nieve'
+      fullPath: '/nieve'
+      preLoaderRoute: typeof NieveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notes/$slug': {
@@ -87,6 +104,7 @@ declare module '@tanstack/solid-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  NieveRoute: NieveRoute,
   NotesSlugRoute: NotesSlugRoute,
   SectionIdRoute: SectionIdRoute,
 }

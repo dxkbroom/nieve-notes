@@ -60,7 +60,7 @@ function tldrGlance(): string[] {
   return noteBySlug('tldr')?.glance ?? []
 }
 
-function Home() {
+export function Home() {
   const counts = () => STATES.map((s) => ({ ...s, n: STACKS.filter((x) => x.state === s.id).length })).filter((s) => s.n > 0)
   return (
     <div class="mx-auto max-w-5xl px-5 py-12 lg:px-10">
