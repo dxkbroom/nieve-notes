@@ -116,7 +116,7 @@ const shortTime = (at: string) => {
   return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM')
 }
 
-export function MergeTimeline(props: { batch: 'night' | 'earlier' | 'all' }) {
+export function MergeTimeline(props: { batch: 'dawn' | 'night' | 'earlier' | 'all' }) {
   const items = () =>
     MERGES.filter((m) => props.batch === 'all' || m.batch === props.batch)
       .map((m) => ({ m, stack: stackById(m.stack)! }))

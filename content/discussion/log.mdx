@@ -12,6 +12,23 @@ Newest first. Open an entry for what was asked, read, checked and changed.
 
 <Entries>
 
+<Entry date="2026-12-13, 4:55 AM" title="Cursor's wave merged, formatter held" open>
+
+Reviewed and gated the five stacks Cursor reported. Merged test equality #193 (3:35 AM, `9e95b29`),
+the fusevm lock-poison fix #209 (3:51 AM, `e9de52d`), host operations #204 to #207 (4:11 AM,
+`4cd05de`), library methods #198 to #202 (4:14 AM, `06ecfe9`) and the VM run #210 and #211 (4:49 AM,
+`4f87ee7`). Each stack was rebased onto the fresh `main`, its generated files were regenerated, and it
+passed fmt, clippy and the full workspace tests, with fusevm running in parallel.
+
+Fixed before merging: `fs.write` truncated characters above U+00FF (it now refuses them, and
+`write_text` and `append_text` were added); the VM printed string escapes raw and panicked on `Int.min /
+-1`; `run --vm` skipped the host-op preflight; and `Equatable for Vec` was declared twice.
+
+Held the formatter (#194 to #196). A round-trip smoke run over the valid examples found 18 files that
+no longer check after formatting. The review is on #196 and the fix list is in task 015.
+
+</Entry>
+
 <Entry date="2026-12-13, 1:00 AM" title="notes reorganized and the site redesigned" open>
 
 Gathered the notes, plans and the knowledge base site that lived beside `nieve/` into one `notes/`

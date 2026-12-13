@@ -16,7 +16,7 @@ export const s = stackStats()
 
 <StatTiles cols={4}>
   <Stat label="Stacks merged" value={s.merged + ' of ' + s.total} hint="every stack that ships" tone="good" />
-  <Stat label="In progress" value={s.working} hint="Cursor tasks 008, 009, 014, 015 and 016" tone="info" />
+  <Stat label="In progress" value={s.working} hint="the formatter is held with changes requested" tone="info" />
   <Stat label="Not started" value={s.later} hint="waiting on R2, or tasks not yet written" />
   <Stat label="Deferred" value="nieve sh" hint="the shell is not scheduled" />
 </StatTiles>
@@ -35,7 +35,7 @@ export const s = stackStats()
 
 ## Status
 
-Updated Dec 13, 2026, 1:25 AM (Managua time). `main` is `a5a4711` and no PRs are open. At 1:12 AM Cursor started the five ready tasks. The table reads the same data as [Current status](/notes/status) and the [TL;DR](/notes/tldr).
+Updated Dec 13, 2026, 4:55 AM (Managua time). `main` is `4f87ee7`. This morning the planner merged test equality, the fusevm flake fix, host operations, library methods and the VM run (13 PRs). The formatter (#194 to #196) is held with changes requested. The table reads the same data as [Current status](/notes/status) and the [TL;DR](/notes/tldr).
 
 <StackTable />
 
@@ -46,7 +46,8 @@ Updated Dec 13, 2026, 1:25 AM (Managua time). `main` is `a5a4711` and no PRs are
 What remains, in rough order:
 
 <Flow>
-  <Step title="The five tasks" tone="info">Cursor is working on 008, 009, 014, 015 and 016.</Step>
+  <Step title="Formatter fixes" tone="warn">Cursor fixes 015: `nieve fmt` breaks 18 valid examples.</Step>
+  <Step title="Next tasks" tone="info">The planner writes req/05 and later, vm/06, host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
   <Step title="Rebase point R2" tone="violet">`vm/06` and `req/05` open R2 for async and the ported luastd corpus.</Step>
   <Step title="Later work">The later host, test, lint and formatter work.</Step>
   <Step title="The shell">Stays deferred.</Step>
@@ -79,7 +80,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `lib/01..`, planned by handoff task 002 into `library-methods-plan/`. Methods for `String`, `Option`, `Result` and the nine collections; trait default bodies; effect forwarding if needed; operations through `Ordered`-style traits; the `Option::Some` lambda inference fix; `+=` and boolean toggle as methods; `pub` on new inherent methods; Rust-style field visibility; integer overflow traps with `wrapping_*` and `checked_*` (Q7)
 - **Design:** `language/library-methods/`
-- **Owner:** Cursor, lane `lib` (moved from the planner, Dec 10). `lib/01` to `07` **merged** (#180 to #186); `lib/08` to `12` in progress (task 014)
+- **Owner:** Cursor, lane `lib` (moved from the planner, Dec 10). `lib/01` to `07` **merged** (#180 to #186); `lib/08` to `12` **merged** (#198 to #202, task 014); set algebra deferred
 
 </Card>
 

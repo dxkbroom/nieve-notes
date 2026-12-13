@@ -30,13 +30,13 @@ export type Lane = {
   note: string
 }
 
-export const UPDATED = 'Dec 13, 2026, 1:25 AM (Managua time)'
-export const MAIN = 'a5a4711'
+export const UPDATED = 'Dec 13, 2026, 4:55 AM (Managua time)'
+export const MAIN = '4f87ee7'
 export const REPO = 'https://github.com/dxkbroom/nieve'
-export const OPEN_PRS = 0
+export const OPEN_PRS = 3
 
-/** When a stack landed on main. "night" is the Dec 12 and 13 batch; "earlier" is Dec 10. Times are Managua time. */
-export type Merge = { stack: string; commit: string; at: string; batch: 'night' | 'earlier'; label: string }
+/** When a stack landed on main. "dawn" is the Dec 13 early-morning batch, "night" the Dec 12 and 13 batch, "earlier" Dec 10. Times are Managua time. */
+export type Merge = { stack: string; commit: string; at: string; batch: 'dawn' | 'night' | 'earlier'; label: string }
 
 export const MERGES: Merge[] = [
   { stack: 'strings', commit: '716afc6', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
@@ -50,6 +50,10 @@ export const MERGES: Merge[] = [
   { stack: 'perf', commit: 'f21d03d', at: '2026-12-13 00:29', batch: 'night', label: 'Dec 13, 12:29 AM' },
   { stack: 'lib-features', commit: '63d1b53', at: '2026-12-13 00:45', batch: 'night', label: 'Dec 13, 12:45 AM' },
   { stack: 'req', commit: 'a5a4711', at: '2026-12-13 01:03', batch: 'night', label: 'Dec 13, 1:03 AM' },
+  { stack: 'test-eq', commit: '9e95b29', at: '2026-12-13 03:35', batch: 'dawn', label: 'Dec 13, 3:35 AM' },
+  { stack: 'host', commit: '4cd05de', at: '2026-12-13 04:11', batch: 'dawn', label: 'Dec 13, 4:11 AM' },
+  { stack: 'lib-methods', commit: '06ecfe9', at: '2026-12-13 04:14', batch: 'dawn', label: 'Dec 13, 4:14 AM' },
+  { stack: 'vm-run', commit: '4f87ee7', at: '2026-12-13 04:49', batch: 'dawn', label: 'Dec 13, 4:49 AM (fusevm fix #209 at 3:51 AM as e9de52d)' },
 ]
 
 export const stackById = (id: string) => STACKS.find((s) => s.id === id)
@@ -161,26 +165,26 @@ export const STACKS: Stack[] = [
     name: 'VM chunks and running on the VM',
     branches: 'vm/04, vm/05',
     lane: 'vm',
-    state: 'working',
-    stateLabel: 'In progress',
+    state: 'merged',
+    stateLabel: 'Merged',
     task: '009',
-    prs: [],
+    prs: [{ n: 209 }, { n: 210 }, { n: 211 }],
     summary: 'Bytecode chunks, including the integer overflow checks, and nieve run executing on the VM.',
-    next: 'Cursor started it at 1:12 AM from origin/main (nieve-vm/, vm/tmp-from-main), with the flaky fusevm test fix first.',
-    progress: 0,
+    next: 'Merged as 4f87ee7 (the fusevm flake fix #209 first, as e9de52d). The planner fixed string escapes on the VM, Int.min / -1 and the preflight. 4 of 14 run examples run on the VM; the rest are listed with reasons. Next: vm/06.',
+    progress: 1,
   },
   {
     id: 'host',
     name: 'Host operations',
     branches: 'host/01 to host/04',
     lane: 'run',
-    state: 'working',
-    stateLabel: 'In progress',
+    state: 'merged',
+    stateLabel: 'Merged',
     task: '008',
-    prs: [],
+    prs: [{ n: 204 }, { n: 205 }, { n: 206 }, { n: 207 }],
     summary: 'Declared host operations and the synchronous sys packages: env, process, time, fs, terminal, random, signals and permissions.',
-    next: 'Cursor started it at 1:12 AM from origin/main (nieve-runtime/, host/01-declared-ops).',
-    progress: 0,
+    next: 'Merged as 4cd05de. The planner made fs.write refuse characters above U+00FF (they were silently truncated) and added write_text and append_text. Next: host/05 to host/07.',
+    progress: 1,
   },
   {
     id: 'lint',
@@ -213,13 +217,13 @@ export const STACKS: Stack[] = [
     name: 'Test equality',
     branches: 'test/02b',
     lane: 'test',
-    state: 'working',
-    stateLabel: 'In progress',
+    state: 'merged',
+    stateLabel: 'Merged',
     task: '016',
-    prs: [],
+    prs: [{ n: 193 }],
     summary: 'assert_eq and assert_ne with printed diffs of both operands, using Equatable and Debug from strings.',
-    next: 'Cursor started it at 1:12 AM from origin/main (nieve-test/, test/02b-equality).',
-    progress: 0,
+    next: 'Merged as 9e95b29. Follow-up: failed assert/check on a call evaluates its arguments twice.',
+    progress: 1,
   },
   {
     id: 'req',
@@ -252,25 +256,25 @@ export const STACKS: Stack[] = [
     name: 'Library methods',
     branches: 'lib/08 to lib/12',
     lane: 'lib',
-    state: 'working',
-    stateLabel: 'In progress',
+    state: 'merged',
+    stateLabel: 'Merged',
     task: '014',
-    prs: [],
+    prs: [{ n: 198 }, { n: 199 }, { n: 200 }, { n: 201 }, { n: 202 }],
     summary: 'Methods for String, Option, Result and the nine bundled collections, written in Nieve, including joined(with:), wrapping_* and checked_*.',
-    next: 'Cursor started it at 1:12 AM from origin/main (nieve-lib/).',
-    progress: 0,
+    next: 'Merged as 06ecfe9. Set algebra is deferred until inherent impls can carry when bounds.',
+    progress: 1,
   },
   {
     id: 'fmt',
     name: 'Formatter',
     branches: 'fmt/01 to fmt/03',
     lane: 'tools',
-    state: 'working',
-    stateLabel: 'In progress',
+    state: 'blocked',
+    stateLabel: 'Changes requested',
     task: '015',
-    prs: [],
+    prs: [{ n: 194 }, { n: 195 }, { n: 196 }],
     summary: 'The formatter printer, comments and nieve fmt.',
-    next: 'Cursor started it at 1:12 AM from origin/main (nieve-tools/).',
+    next: 'Held: nieve fmt breaks 18 valid examples (keywords glued to return types, dropped pattern tokens) and refuses shebang files. Review on #196; back with Cursor.',
     progress: 0,
   },
   {
@@ -327,20 +331,19 @@ export const STACKS: Stack[] = [
 
 export const LANES: Lane[] = [
   { id: 'strings', name: 'strings', worktree: 'none', prefixes: 'str/', tasks: 'none', state: 'merged', stateLabel: 'Done', note: 'The strings stack is merged.' },
-  { id: 'run', name: 'run', worktree: 'nieve-runtime/', prefixes: 'runtime/, host/', tasks: '008', state: 'working', stateLabel: 'In progress', note: '004 merged. Cursor started host operations (008) at 1:12 AM on host/01-declared-ops.' },
-  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: '009', state: 'working', stateLabel: 'In progress', note: '005 merged. Cursor started VM run (009) at 1:12 AM, with the flaky fusevm test fix first.' },
-  { id: 'tools', name: 'tools', worktree: 'nieve-tools/', prefixes: 'lint/, fmt/', tasks: '015', state: 'working', stateLabel: 'In progress', note: '010 merged. Cursor started the formatter (015) at 1:12 AM.' },
-  { id: 'test', name: 'test', worktree: 'nieve-test/', prefixes: 'test/', tasks: '016', state: 'working', stateLabel: 'In progress', note: '011 merged. Cursor started test equality (016) at 1:12 AM on test/02b-equality.' },
+  { id: 'run', name: 'run', worktree: 'nieve-runtime/', prefixes: 'runtime/, host/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '004 and 008 merged. host/05 to host/07 are not written yet.' },
+  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '005 and 009 merged, with the fusevm flake fix. vm/06 is not written yet.' },
+  { id: 'tools', name: 'tools', worktree: 'nieve-tools/', prefixes: 'lint/, fmt/', tasks: '015', state: 'blocked', stateLabel: 'Changes requested', note: '010 merged. The formatter (015, #194 to #196) is held: it changes the meaning of valid programs.' },
+  { id: 'test', name: 'test', worktree: 'nieve-test/', prefixes: 'test/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '011 and 016 merged.' },
   { id: 'req', name: 'req', worktree: 'nieve-req/', prefixes: 'req/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '012 merged. req/05 and later are not written yet.' },
-  { id: 'lib', name: 'lib', worktree: 'nieve-lib/', prefixes: 'lib/', tasks: '014', state: 'working', stateLabel: 'In progress', note: '013 merged. Cursor started library methods (014) at 1:12 AM.' },
+  { id: 'lib', name: 'lib', worktree: 'nieve-lib/', prefixes: 'lib/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '013 and 014 merged. Set algebra is next.' },
   { id: 'perf', name: 'perf', worktree: 'nieve-perf/', prefixes: 'perf/', tasks: 'none', state: 'merged', stateLabel: 'Merged', note: '017 merged. Follow-up on the large_file_report assert.' },
 ]
 
 export const NEXT: string[] = [
-  'Every open stack is merged. Main is a5a4711.',
-  'Cursor picked up 008 host operations, 009 VM run, 014 library methods, 015 formatter and 016 test equality at 1:12 AM, each from a fresh origin/main.',
-  'Small follow-ups: the flaky fusevm request_halt test that poisons a mutex, and the large_file_report latency assert.',
-  'The planner writes the tasks for req/05 and later.',
+  'Main is 4f87ee7. 13 PRs merged this morning: test equality, the fusevm flake fix, host operations, library methods and the VM run stack.',
+  'The formatter (#194 to #196) is held with changes requested: it breaks 18 valid examples. Cursor fixes it and adds a corpus round-trip test.',
+  'The planner writes the next tasks: req/05 and later, vm/06 (with host enum values on the VM), host/05 to host/07, set algebra, fmt/04 and fmt/05.',
   'Async and the ported luastd corpus start once vm/06 and req/05 are on main.',
-  'The planner reviews and merges each stack as Cursor reports it.',
+  'Small follow-ups: assert/check evaluates call arguments twice on failure, and the large_file_report latency assert.',
 ]

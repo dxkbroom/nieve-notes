@@ -13,79 +13,79 @@ import { MAIN, OPEN_PRS, REPO, stackStats } from '~/lib/status-data'
 
 export const s = stackStats()
 
-As of Dec 13, 2026, 1:25 AM (Managua time). `main` is `a5a4711` and no PRs are open.
+As of Dec 13, 2026, 4:55 AM (Managua time). `main` is `4f87ee7`. Three PRs are open, all from the formatter, which is held.
 
 ## At a glance
 
 <StatTiles cols={3}>
-  <Stat label="main" value={MAIN} hint="No PRs are open" tone="good" href={REPO + '/commit/' + MAIN} />
+  <Stat label="main" value={MAIN} hint="after 13 merges this morning" tone="good" href={REPO + '/commit/' + MAIN} />
   <Stat label="Stacks merged" value={s.merged + ' of ' + s.total} hint="of the stacks that ship" tone="good" href="/notes/status" />
-  <Stat label="Merged overnight" value={s.nightPrs + ' PRs'} hint={'in ' + s.nightStacks + ' stacks, Dec 12 and 13'} />
-  <Stat label="In progress" value={s.working} hint="Cursor tasks, started at 1:12 AM" tone="info" href="#in-progress" />
-  <Stat label="Open PRs" value={OPEN_PRS} hint="Nothing waiting for review" />
-  <Stat label="Needs attention" value={2} hint="the flaky fusevm test and the large_file_report check" tone="warn" href="#needs-attention" />
+  <Stat label="Merged this morning" value="13 PRs" hint="5 stacks, 3:35 to 4:49 AM" />
+  <Stat label="Held" value="Formatter" hint="#194 to #196, changes requested" tone="warn" href="#held-back" />
+  <Stat label="Open PRs" value={OPEN_PRS} hint="only the formatter" />
+  <Stat label="Planner fixes" value={3} hint="fs.write truncation, VM string escapes, Int.min / -1" tone="info" href="#fixed-by-the-planner" />
 </StatTiles>
 
-- **All 22 of Cursor's draft PRs merged overnight** in seven stacks. `main` went from `716afc6` to `a5a4711`.
-- **Cursor is working again.** At 1:12 AM it started 008, 009, 014, 015 and 016 from a fresh `origin/main`.
-- **Two follow-ups are open:** the flaky fusevm test, and the `large_file_report` latency check that fails on `main`.
-- **Nothing is waiting on a decision from the owner.** The open items are engineering follow-ups.
-- **The notes moved into `notes/`** and the site was redesigned with tabs, search and landing pages.
+- **Cursor's wave landed.** Test equality (#193), the fusevm flake fix (#209), host operations (#204 to #207), library methods (#198 to #202) and the VM run (#210, #211) are on `main`.
+- **The flaky fusevm test is fixed.** Parallel `cargo test --workspace` is clean again, so the gate no longer needs a serial fusevm run.
+- **The formatter is held.** It passes its own tests but breaks 18 valid examples when it formats them. It's back with Cursor.
+- **The planner fixed three real bugs** on top of the stacks before merging them (below).
+- **Nothing is waiting on a decision from the owner.**
 
-## What landed in the last day
+## What landed this morning
 
-Merged by the planner on the night of Dec 12 and 13, bottom-up, each stack gated with fmt, clippy and the workspace tests. Click a dot or a card for the stack; every PR and commit links to GitHub.
+Each stack was rebased onto the fresh `main`, its generated files were regenerated, and it was gated with fmt, clippy and the full workspace tests (fusevm included, in parallel) before merging bottom-up.
+
+<MergeTimeline batch="dawn" />
+
+### Earlier: the night of Dec 12 and 13
 
 <MergeTimeline batch="night" />
 
-### Earlier, on Dec 10
+## Fixed by the planner
 
-The strings stack (#152 to #176), the run MVP and embedding (#153, #158), config (#161) and test attributes (#174) had merged before that.
+<Callout type="note" title="fs.write silently truncated text">
+  `fs.write` and `fs.append` turned each character into a byte with a lossy cast, so `é€` came out as garbage on disk. They now refuse characters above U+00FF, and new `fs.write_text` and `fs.append_text` write UTF-8.
+</Callout>
 
-<MergeTimeline batch="earlier" />
+<Callout type="note" title="The VM printed escapes raw">
+  HIR kept string literals as they were spelled in the source, so `\u{e9}` printed as is on `nieve run --vm`. HIR now holds the decoded string, the same value the tree interpreter uses. The VM also panicked on `Int.min / -1`; it now reports an overflow, and `--vm` runs the missing host-op preflight.
+</Callout>
 
-## In progress
+<Callout type="note" title="Duplicate Vec equality">
+  Test equality and library methods both added `Equatable for Vec`. The library's version stays.
+</Callout>
 
-Five tasks, all started by Cursor at 1:12 AM from a fresh `origin/main`, in five lanes. The planner reviews and merges each stack as Cursor reports it.
+## Held back
 
-<TaskCards state="working" />
+<TaskCards state="blocked" />
+
+<Callout type="warning" title="Formatter: changes requested">
+  Over the 253 valid examples, `nieve fmt` is idempotent, but 18 files that pass `nieve check` fail it after formatting. Keywords get glued to return types (`-> Int requires logger` becomes `-> Intrequires`; the same happens to `when` and `throws`), pattern tokens get dropped, and a file with a shebang line is refused. The review is on #196, and the fix list, plus a round-trip corpus test, is in task 015.
+</Callout>
 
 ## Next after that
 
 <Flow>
-  <Step title="Write the tasks" tone="info">The planner writes the tasks for `req/05` and later; they are not written yet.</Step>
+  <Step title="Formatter fixes" tone="warn">Cursor fixes 015 and adds the round-trip corpus test.</Step>
+  <Step title="Write the tasks" tone="info">The planner writes req/05 and later, vm/06 (including host enum values on the VM), host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
   <Step title="Rebase point R2" tone="violet">`vm/06` and `req/05` are on `main`.</Step>
   <Step title="Async and the corpus" tone="good">Async and the ported luastd corpus start once R2 is reached.</Step>
-  <Step title="Later work">Streams, `sys::net` and grants, the rest of `nieve test` (property-based testing, fake data, coverage), lint rules in Nieve, and the rest of the formatter.</Step>
   <Step title="Deferred">The shell (`nieve sh`) stays deferred.</Step>
 </Flow>
 
 ## Needs attention
 
-<Callout type="warning" title="Flaky fusevm test">
-  `request_halt_after_pipeline_begin_before_subshell_end_host` fails in about 2 of 8 runs and then poisons a shared lock, so about 1,468 other tests fail with it. Cursor is fixing it in 009.
+<Callout type="warning" title="VM coverage is still thin">
+  4 of the 14 programs in `examples/run/` run on the VM. The rest are on a SKIP list with reasons. Host calls that pass or return enum values print as `["File"]` on the VM; that belongs in vm/06.
 </Callout>
 
 <Callout type="warning" title="Cold-check performance">
-  #179 was merged on Cursor's quiet measurement (+0.7 percent against the pre-strings baseline). The planner's runs were too noisy to confirm it. `large_file_report` fails on `main` (about 320 ms against about 286 ms expected), so it needs recalibrating and a quiet re-measure.
+  None of today's stacks change the checker or resolver, so no benchmark ran this round. `large_file_report` still fails on `main` and needs recalibrating and a quiet re-measure.
 </Callout>
 
-<Callout type="note" title="req/05 and later scope">
-  Not urgent; the planner writes those tasks from the [requirements](/notes/requirements#pr-stack) plan.
-</Callout>
-
-<Callout type="tip" title="Handoff questions">
-  Nothing in [QUESTIONS.md](/notes/handoff--questions) is still open; the grammar overlap between requirements and the library features was resolved by keeping both changes.
-</Callout>
-
-## Risks
-
-<Callout type="risk" title="Stale lane branches">
-  Cursor's local lane branches were stale after the planner's rebases. It says it started from a fresh `origin/main`, but rebases of its new stacks may still hit the generated files.
-</Callout>
-
-<Callout type="risk" title="Five lanes touching shared files">
-  Five lanes running at once will touch shared files (`src/cli.rs`, the grammar, the corpus snapshot), so expect rebase conflicts when they merge.
+<Callout type="note" title="Small follow-ups">
+  When `assert` or `check` fails on a call, it evaluates the arguments a second time to print them, which repeats side effects. In host operations, `glob` lets `*` match across `/`.
 </Callout>
 
 ## Quick links
@@ -95,11 +95,11 @@ Five tasks, all started by Cursor at 1:12 AM from a fresh `origin/main`, in five
   <LinkCard kicker="Plan" title="Ship plan" href="/notes/ship-plan">What ships, in which stacks and order, and how the work is split.</LinkCard>
   <LinkCard kicker="Handoff" title="Handoff state" href="/notes/handoff--state">The current picture from the planner.</LinkCard>
   <LinkCard kicker="Handoff" title="Handoff log" href="/notes/handoff--log">The running log of what the planner and the worker did.</LinkCard>
-  <LinkCard kicker="Report" title="012 requirements" href="/notes/handoff--reports--012-requirements-1" />
-  <LinkCard kicker="Report" title="013 library features" href="/notes/handoff--reports--013-lib-features" />
-  <LinkCard kicker="Report" title="017 cold-check performance" href="/notes/handoff--reports--017-perf-cold-check" />
+  <LinkCard kicker="Report" title="008 host operations" href="/notes/handoff--reports--008-host-ops" />
+  <LinkCard kicker="Report" title="009 VM run" href="/notes/handoff--reports--009-vm-run" />
+  <LinkCard kicker="Report" title="014 library methods" href="/notes/handoff--reports--014-lib-methods" />
+  <LinkCard kicker="Report" title="015 formatter" href="/notes/handoff--reports--015-formatter" />
+  <LinkCard kicker="Report" title="016 test equality" href="/notes/handoff--reports--016-test-equality" />
   <LinkCard kicker="Discussion" title="Discussion log" href="/notes/log" />
-  <LinkCard kicker="Discussion" title="Decisions" href="/notes/decisions" />
-  <LinkCard kicker="Discussion" title="Open questions" href="/notes/open-questions" />
-  <LinkCard kicker="GitHub" title="Pull requests" href="https://github.com/dxkbroom/nieve/pulls" />
+  <LinkCard kicker="GitHub" title="Formatter review (#196)" href="https://github.com/dxkbroom/nieve/pull/196" />
 </LinkGrid>
