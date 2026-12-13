@@ -46,34 +46,37 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
   don't settle the question. The worker's quiet runs put the 8,000-function cold check at +0.7
   percent over the pre-strings baseline with #179. `latency_tests::large_file_report` fails on
   main too (hard limit about 286 ms, measured about 320 ms). Follow-up in LOG.md.
-- **Ready now:** 008 (host operations), 009 (VM run), 014 (library methods, unblocked), 015
-  (formatter), 016 (test equality).
+- **Ready now:** 008 (host operations), 009 (VM run). 014 / 015 / 016 are **reported** (drafts
+  #198–#202, #194–#196, #193).
 
 ## Lanes
 
 | Lane | Who | Worktree | Branch prefixes | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | strings | planner | none | `str/` | **done**, merged |
-| lib | worker | `nieve-lib/` | `lib/` | 013 merged; 014 ready |
+| lib | worker | `nieve-lib/` | `lib/` | 013 merged; 014 reported (#198–#202) |
 | scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
 | plan | worker | `nieve-perf/` | `perf/` | 017 merged |
 | run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 merged; 008 ready |
 | vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 merged; 009 ready |
-| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; 015 ready |
+| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; 015 reported (#194–#196) |
 | req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not scheduled yet |
-| test | worker | `nieve-test/` | `test/` | 011 merged; 016 ready |
+| test | worker | `nieve-test/` | `test/` | 011 merged; 016 reported (#193) |
 
 If only one worker session runs, take the lowest-numbered ready task across lanes.
 
 ## Open PRs
 
-None. Everything that was open on Dec 12 is merged.
+- #193 `test/02b-equality` — 016 assert_eq / assert_ne / check_* (draft).
+- #194–#196 formatter stack (gh stack #197) — 015 `fmt/01`–`fmt/03` (drafts).
+- #198–#202 library methods (gh stack #203) — 014 `lib/08`–`lib/12` (drafts).
 
 ## In progress
 
-Since Dec 13, 1:12 AM the worker is on 008, 009, 014, 015 and 016, each started from a fresh
-`origin/main`. 009 includes the flaky fusevm test fix first. (The dated sections above are as of
-1:00 AM.)
+Worker wave from `origin/main` `a5a4711`: 008 (host ops), 009 (fusevm poison + vm run). 014
+reported Dec 13 ~2:43 AM — drafts #198–#202 tip `81f9cd1`; set algebra deferred; `next: stop`.
+015 / 016 reported (`next: stop`). Note: 016 and 014 both touch `Vec` `Equatable` — rebase when
+merging.
 
 ## Planned after strings lands on main
 

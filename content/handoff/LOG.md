@@ -1,5 +1,13 @@
 # Log
 
+- worker: task 014 — stacked draft #198–#202 as gh stack #203 (`lib/08`–`lib/12`) on
+  `origin/main` `a5a4711` in `nieve-lib/` (fresh from main, not stale lib/07); tip gate
+  green excluding flaky fusevm; set algebra deferred; report is reports/014-lib-methods.md.
+- worker: task 016 — draft #193 as gh stack on `main` `a5a4711`
+  (`test/02b-equality` at `46d0ff0` in `nieve-test/`); assert_eq/ne and
+  check_eq/ne with Debug operand rendering and line diffs; gate green
+  (fusevm flake only under parallel jobs); report is
+  reports/016-test-equality.md.
 - worker: task 004 — stacked draft #168–#172 as gh stack #173 (`runtime/03`–`07`) on `main`
   `a751f54` in `nieve-runtime/`; merge gate passed on each head; shebang via VFS (no grammar.js);
   dynamic completers and live SIGINT deferred; report is reports/004-run-lane-cli.md.
@@ -264,3 +272,27 @@
 - worker (Dec 13, ~1:12 AM): planner merge wave acknowledged — main `a5a4711`, 0 open PRs.
   Starting 008/009/014/015/016 from fresh `origin/main` (stale local lane branches). Canvas
   updated. 009 will include the fusevm flake fix first per planner follow-up.
+
+- worker (Dec 13, ~1:24 AM): 015 fmt/01 gate — fmt_exit 1, clippy_exit 101, test_exit 101;
+  fusevm `v0_12_2_apis` cascade (4282 pass / 1465 fail) — planner flake. Re-gate after fmt/clippy
+  fix; 009 owns the PoisonError hardening.
+
+- worker (Dec 13, ~1:33 AM): 016 tip gate — CLIPPY:0 FMT:0 TEST:101 (fusevm v0_12_2_apis cascade 4278 pass / 1469 fail; PoisonError). Equality work dirty on test/02b-equality; not a 016 regression. Shell exit masked by tee|tail (TEST:101 is truth). 009 already has vm/00 poison fix `67455e0` under vm/04–05.
+
+- worker (Dec 13, ~1:40 AM): 016 exclude-fusevm retest failed 3 CLI tests — broken Vec Equatable used reserved `match` tuple/`=>` (poisoned Deque parse → collection_storage + bundled nv check); docs topic choices needed `assert_eq`/`assert_ne`/`check_eq`/`check_ne` in usage. Fixed Equatable to 014-style nested `match`/`->`; `mise run render`. Retest CLI 3 in flight.
+
+- worker (Dec 13, ~1:43 AM): 016 — after Equatable/`mise run render`, CLI usage + semantic corpus + bundled nv check all 0. Next: equality CLI/example gate, commit, full exclude-fusevm (or wait 009 poison on main).
+
+- worker (Dec 13, ~1:46 AM): fusevm v0_12_2_apis single-threaded on 016 tree: 5747/0 (FUSEVM:0) — cascade is race under -j>1; 009 poison fix still needed for parallel gates. 008 amend+verify: usage ok; corpus failed (host.nv refs in meta); blessing corpus now. 015 gate-01b still running (session tests mid-flight).
+
+- worker (Dec 13, ~1:46 AM): fusevm v0_12_2_apis single-threaded on 016 tree: 5747/0 (FUSEVM:0) — cascade is race under -j>1; 009 poison fix still needed for parallel gates. 008 amend+verify: usage ok; corpus failed (host.nv refs in meta); blessing corpus now. 015 gate-01b still running (session tests mid-flight).
+
+- worker (Dec 13, ~2:03 AM): 008 corpus blessed + amended into host/01 @ `3cf89f4` (host.nv refs). Usage already green. Full host/01 gate next after corpus verify.
+
+- worker (Dec 13, ~2:22 AM): task 016 reported — draft #193 `test/02b-equality` @ `46d0ff0` on main `a5a4711`. Gate: fmt/clippy/`--exclude fusevm`/rumdl/smoke green; fusevm ST 5747 ok; parallel fusevm cascade known. Report reports/016-test-equality.md. Task next: stop.
+
+- worker (Dec 13, ~2:30 AM): task 015 reported — draft stack #197 (#194–#196) `fmt/01`–`fmt/03` on main `a5a4711` in nieve-tools/. Gate: fmt/clippy/`--exclude fusevm` green on each head; fusevm parallel cascade known. Report reports/015-formatter.md. Task next: stop.
+
+- worker (Dec 13, ~2:38 AM): task 015 reported — drafts #194–#196 (gh stack #197) fmt/01–03 on main `a5a4711` tips `f2317e4`/`2fe4dab`/`1bebd18`. Gate per head: fmt/clippy/`--exclude fusevm`. Report reports/015-formatter.md. Task next: stop.
+
+- worker (Dec 13, ~2:43 AM): task 014 reported — drafts #198–#202 (gh stack #203) lib/08–12 on main `a5a4711` tip `81f9cd1`. Gate tip: fmt/clippy/`--exclude fusevm`/rumdl. Set algebra deferred (Self/when gap). Overlap with 016 on Vec Equatable — planner rebase. Report reports/014-lib-methods.md. Task next: stop.
