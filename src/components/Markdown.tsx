@@ -37,17 +37,11 @@ export function Markdown(props: { note: Note }) {
     () => props.note.slug,
     () => {
       if (!el) return
-      let cancelled = false
-      let dispose: (() => void) | undefined
-      void mountCode(el).then((d) => {
-        if (cancelled) d()
-        else dispose = d
-      })
+      const dispose = mountCode(el)
       revealHash()
       window.addEventListener('hashchange', revealHash)
       return () => {
-        cancelled = true
-        dispose?.()
+        dispose()
         window.removeEventListener('hashchange', revealHash)
       }
     },
