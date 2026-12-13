@@ -163,3 +163,15 @@ Added [Current status](/notes/status), a page with the state of every stack and 
 (#168 to #172) and the VM stack (#162 to #164) wait for Cursor to rebase them. Cursor has not
 reported or changed anything since 12:13 PM, and the ready tasks 008 to 013 and 015 to 017 are not
 picked up yet. Marked the strings row in the ship plan as merged.
+
+## 2026-12-13, 1:00 AM: every open stack merged
+
+Merged everything Cursor had open, in this order: the VM foundation (#162 to #164), the run command
+line (#168 to #172), `nieve lint` (#178), the test runner (#177), the cold-check fix (#179), the
+library language features (#180 to #186) and requirements (#188 to #191). `main` is `a5a4711`. Each
+stack was rebased onto the previous one and its generated files regenerated, then gated with fmt,
+clippy and the workspace tests. The library and requirements stacks also passed the Neovim tests, the
+site build and rumdl. The grammar overlap between `lib/01` and `req/01` kept both changes.
+Library methods (014) are unblocked; 008, 009, 015 and 016 are ready too. Two follow-ups: a flaky
+fusevm test that poisons a mutex, and the `large_file_report` latency assert, which fails on main.
+

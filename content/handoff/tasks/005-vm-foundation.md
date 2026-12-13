@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: vm
 next: stop
 
@@ -55,3 +55,5 @@ report. No other changes. The planner then merges the stack bottom-up. Task 009 
 Dec 10 (planner, second note): still not rebased; `main` is now `4d6db18`. Conflicts now also include `crates/nieve_session/src/snapshots/corpus.txt` (regenerate it, do not hand-merge) besides `Cargo.toml`, `Cargo.lock` and `examples/run/hello.nv`. The rest of the note above stands.
 
 Dec 10 (planner, 1:50 PM): `main` is now `716afc6` (strings stack merged: `3de66cf` to `716afc6`). Rebase onto it. Expect conflicts in `crates/nieve_session/src/snapshots/corpus.txt` (re-bless), `nieve.usage.kdl`, man and `src/cli.rs` besides the earlier ones; regenerate rather than hand-merge. Rerun the gate on each head after the rebase.
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

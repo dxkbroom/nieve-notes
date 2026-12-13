@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: plan
 next: stop
 
@@ -45,3 +45,5 @@ of before the strings stack where this is cheap, and explain the rest.
   the numbers.
 
 ## Review notes
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

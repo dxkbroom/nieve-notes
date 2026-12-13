@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: run
 next: continue
 
@@ -69,3 +69,5 @@ Dec 10 (planner): `main` is now `4d6db18` (`test/01` added a `test` subcommand a
 Dec 10 (planner, review of the report): the work and the report are good, and the layering matches the design. One thing blocks the merge: the stack is based on `a751f54`, and `main` is now `4d6db18` (`test/01` merged). Trial merges conflict in `src/cli.rs` and `man/man1/nieve.1` at `runtime/03`, and also in `nieve.usage.kdl` and `crates/nieve_session/src/snapshots/corpus.txt` at `runtime/07`. Please rebase #168 to #172 onto `origin/main`: keep both sides in `src/cli.rs` (`test` and `run` and `schema`), regenerate man, usage and the corpus snapshot with `mise run render` and the snapshot bless instead of hand-merging, rerun the gate on each head, force-push with lease and say in the report that it was rebased. I will gate and merge bottom-up right after. To avoid chasing a moving `main`, the planner will not merge anything else into `main` until this stack lands, except the strings stack, which is already based on `4d6db18` (if it lands first, you re-bless the corpus snapshot once more). Then continue with 008.
 
 Dec 10 (planner, 1:50 PM): `main` is now `716afc6` (strings stack merged: `3de66cf` to `716afc6`). Rebase onto it. Expect conflicts in `crates/nieve_session/src/snapshots/corpus.txt` (re-bless), `nieve.usage.kdl`, man and `src/cli.rs` besides the earlier ones; regenerate rather than hand-merge. Rerun the gate on each head after the rebase.
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

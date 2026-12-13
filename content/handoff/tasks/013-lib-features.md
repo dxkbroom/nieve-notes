@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: lib
 next: stop
 
@@ -38,3 +38,5 @@ docs for the language feature.
 
 Dec 10 (planner): the strings stack is on `main` (`716afc6`). Start from `origin/main`. Status flipped from blocked to ready.
 Do `lib/01` first and push it early. Strings is on `main`, so `String` intrinsics, `Display` and `Debug` exist as the plan assumed (`Result<String, Utf8Error>` for `decode_utf8`).
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

@@ -233,3 +233,31 @@
 - worker (Dec 12, ~10:55 PM): 013 follow-up — tip `9f4d8db` reconfirmed: `cargo test --workspace --no-fail-fast` TEST_EXIT 0, clippy/fmt pass, `mise run nvim:test` pass (one quick-fix timeout retry), `mise run site:build` SITE_EXIT 0 (136 guides), rumdl pass. Report refreshed (site:build no longer deferred). Stack #187 drafts #180–#186 unchanged. 014 still blocked.
 
 - worker (Dec 12, ~11:38 PM): task 012 reported — req/01–04 drafts #188–#191 (gh stack #192) on main base `716afc6` in `nieve-req/`; tips `4bbaec3` / `8d00cb3` / `4b7a067` / `0f02ea8`. Gate green per head (fmt/clippy/workspace); tip also nvim:test, site:build, rumdl. Incremental fix via keyed `requirement_reference`; note trunk behind current main (`4221825`). Report reports/012-requirements-1.md.
+
+- planner (Dec 13, ~1:00 AM): merged every open stack. Order and merge commits: VM #162–#164
+  `70c4b82`, run #168–#172 `4221825`, lint #178 `a3df69e`, test #177 `f0acb67`, perf #179
+  `f21d03d`, lib #180–#186 `63d1b53`, req #188–#191 `a5a4711` (main). Each stack after VM was rebased
+  onto the new main in `nieve-planner-rebase/` and force-pushed with lease; local lane branches are
+  stale, so start new work from `origin/main`. Gate on each tip: fmt, clippy and
+  `cargo test --workspace` pass. `nvim:test`, `site:build` and rumdl pass on the lib and req tips.
+  Every branch verified as an ancestor of main; every PR shows MERGED.
+- planner (Dec 13, ~1:00 AM): conflict fixes made while rebasing: `Cargo.toml` members and
+  `Cargo.lock` (union, `cargo metadata --offline`); `eval/mod.rs` untyped `Value::Variant` arm added
+  by both run and lib/06 (kept the run version); grammar `trait_method` keep-both per QUESTIONS
+  (`requires`, then constraints, then `choice(body, ';')`), parser regenerated; `nieve_core_lib`
+  sources list keeps both `diagnostics::lint` and `diagnostics::requirement`; `meta.nv` doc
+  targets keep `.Parameter` and `.Requirement`; `code.rs` example dirs keep both. Generated files
+  (corpus, usage spec, man page, diagnostics reference) were regenerated in one commit at each stack
+  tip.
+- planner (Dec 13, ~1:00 AM), **follow-up for the vm lane:** the vendored fusevm test
+  `v0_12_2_apis::request_halt_after_pipeline_begin_before_subshell_end_host` is flaky (left 2,
+  right 1 at line 11858). When it fails it poisons a shared mutex and about 1,468 other tests in the
+  same binary fail with `PoisonError`. Seen in 2 of 8 workspace runs; it passed 4 of 4 isolated reruns.
+  Fix the race or make the tests use `lock().unwrap_or_else(PoisonError::into_inner)` so one failure
+  doesn't cascade. Small task, vm lane, before 009 lands.
+- planner (Dec 13, ~1:00 AM), **follow-up for the perf lane:** #179 was merged on the worker's
+  quiet numbers (+0.7 percent against `4d6db18`). The planner's alternating runs were noisy under load 3 to 5: 8k cold check on main
+  `f0acb67` 337, 324, 324, 339, 318, 426 ms; with #179 378, 451, 314, 314, 371 ms. That doesn't settle it either way. `latency_tests::large_file_report` fails on
+  main and on #179 (hard limit about 286 ms against about 320 ms). Recalibrate that assert or make
+  it relative, and re-measure on a quiet machine after lib and req (both touch the analysis hot path).
+

@@ -1,4 +1,4 @@
-status: blocked
+status: ready
 lane: lib
 next: stop
 
@@ -31,3 +31,5 @@ Method surfaces for `Option`, `Result`, the nine collections and `String`, writt
 - Five drafts stacked, gate green, `reports/014-lib-methods.md` listing methods added per type.
 
 ## Review notes
+
+Dec 13, 1:00 AM (planner): task 013 is merged (#180 to #186). Status flipped from blocked to ready. Start from `origin/main` (`a5a4711`). The planner rebased and force-pushed the old `lib/0x` branches, so don't reuse the local branches in `nieve-lib/`: fetch, then branch `lib/08-*` from `origin/main`.

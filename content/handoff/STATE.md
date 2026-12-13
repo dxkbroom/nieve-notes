@@ -1,4 +1,4 @@
-# State (as of Dec 10, 2026, 2:00 PM Managua time)
+# State (as of Dec 13, 2026, 1:00 AM Managua time)
 
 ## The plan
 
@@ -19,51 +19,59 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 ## Repository
 
 - Repo: `github.com/dxkbroom/nieve`. Local root: `/home/kbroom/dxkbroom/Projects/tries/2026-11-28-nieve/`.
-- `origin/main` is at `716afc6` (strings stack merged on top of #153, #158, #161, #174).
+- `origin/main` is at `a5a4711` (Dec 13, 12:58 AM): strings, then the VM, run, lint, test, perf,
+  library and requirements stacks.
 - The main checkout `nieve/` belongs to the owner. Don't edit it.
 
-## Status (Dec 10, 2:00 PM)
+## Status (Dec 13, 1:00 AM)
 
-- **Merged by the planner:** #153 and #158 as `1f3d201`, #161 as `a751f54`, #174 as `4d6db18`, then the whole strings stack: #152 as `b269301`, #154 #156 #157 #160 #166 as `4bd3ff1`, #167 as `de0e539`, #175 as `4457b02`, #176 (`str/09-review-fixes`) as `716afc6`. Main is `716afc6`.
-- **Gate on the top of the strings stack (bca1fa4, same tree as merged):** fmt, clippy, `cargo test --workspace` (469 passed, 0 failed, 4 ignored), `mise run nvim:test`, `rumdl`, `mise run render` (clean), `mise run site:build` all pass. The 8,000-function benchmark is slower than before strings: cold check +6.5 to +8.6 percent, edits +3 to +8 percent; accepted, follow-up task 017.
-- **Strings worktree:** the strings branches were rebased by GitHub's stack merge and by the planner (for #167, #175, #176, force-pushed with lease, tree unchanged). `nieve-strings-impl/` is stale and may be removed. The strings lane is finished.
-- **Run stack #168 to #172 (004):** still on `a751f54`, not rebased. Conflicts with the new main. 004 stays changes-requested.
-- **VM stack #162 to #164 (005):** still on `142b3eb`, not rebased. 005 stays changes-requested.
-- **Unblocked by strings:** 012 (req/01-04), 013 (lib/01-07), 015 (fmt/01-03, after 010), 016 (test/02b), and 017 (perf). 014 (lib/08-12) waits for 013.
-- No Cursor reports since 007; all open Cursor lanes need a session to pick up tasks.
+- **Merged by the planner on Dec 12 and 13** (each stack rebased onto the previous main, gated,
+  and merged with `gh stack merge --merge`; every branch checked as an ancestor of main):
+  - VM foundation #162 to #164 (005) as `70c4b82`.
+  - Run command line #168 to #172 (004) as `4221825`.
+  - Lint command #178 (010) as `a3df69e`.
+  - Test runner #177 (011) as `f0acb67`.
+  - Cold-check perf #179 (017) as `f21d03d`.
+  - Library language features #180 to #186 (013) as `63d1b53`.
+  - Requirements #188 to #191 (012) as `a5a4711`.
+- **Rebases.** The planner rebased every stack after the VM stack and force-pushed the lane branches
+  with lease. The local branches in `nieve-runtime/`, `nieve-tools/`, `nieve-test/`,
+  `nieve-perf/`, `nieve-lib/` and `nieve-req/` are now stale. Start new work from a fresh
+  `origin/main`. Each rebased stack ends with a planner commit that regenerates the corpus snapshot
+  and, where needed, `nieve.usage.kdl`, the man page and `docs/reference/diagnostics.md`.
+- **Gates.** fmt, clippy and `cargo test --workspace` passed on every stack tip. `nvim:test`,
+  `site:build` and rumdl passed on the library and requirements tips. A flaky fusevm test
+  fails some runs (see LOG.md, Dec 13).
+- **Benchmark.** The planner's runs during merging were noisy (load 3 to 5 with other cargo jobs) and
+  don't settle the question. The worker's quiet runs put the 8,000-function cold check at +0.7
+  percent over the pre-strings baseline with #179. `latency_tests::large_file_report` fails on
+  main too (hard limit about 286 ms, measured about 320 ms). Follow-up in LOG.md.
+- **Ready now:** 008 (host operations), 009 (VM run), 014 (library methods, unblocked), 015
+  (formatter), 016 (test equality).
 
 ## Lanes
 
 | Lane | Who | Worktree | Branch prefixes | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | strings | planner | none | `str/` | **done**, merged |
-| lib | worker | `nieve-lib/` | `lib/` | 013 ready, 014 blocked on 013 |
-| scratch | planner | `nieve-merge-check/` (merge gate reruns) | none | n/a |
-| plan | worker | `nieve-perf/` | `perf/` | 017 ready |
-| run | worker | `nieve-runtime/` (`nieve-run-mvp/` and `nieve-embed-src/` are merged, free to remove) | `runtime/`, `host/` | 003 merged; 004 changes-requested (rebase); 008 queued |
-| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 rebase requested (twice); 009 ready |
-| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 006 merged; 010 ready; 015 (fmt) ready after 010 |
-| req | worker | `nieve-req/` | `req/` | 012 ready |
-| test | worker | `nieve-test/` | `test/` | 011, then 016 ready |
+| lib | worker | `nieve-lib/` | `lib/` | 013 merged; 014 ready |
+| scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
+| plan | worker | `nieve-perf/` | `perf/` | 017 merged |
+| run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 merged; 008 ready |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 merged; 009 ready |
+| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; 015 ready |
+| req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not scheduled yet |
+| test | worker | `nieve-test/` | `test/` | 011 merged; 016 ready |
 
 If only one worker session runs, take the lowest-numbered ready task across lanes.
 
 ## Open PRs
 
-| PR | Branch | Base | What |
-| :--- | :--- | :--- | :--- |
-| #168 to #172 | `runtime/03` to `runtime/07` | `main` stack | run lane CLI work (task 004, rebase requested) |
-| #162 | `vm/01-fusevm-fork` | `main` | FuseVM 0.26.7 vendored with a fuel op (rebase requested) |
-| #163 | `vm/02-hir` | #162 | HIR per checked body |
-| #164 | `vm/03-ir` | #163 | Nieve IR with a textual dump |
-
-All are drafts. Merged so far: see Status. The run and VM stacks rebase onto `716afc6`.
+None. Everything that was open on Dec 12 is merged.
 
 ## In progress
 
-- **Strings stack**, worktree `nieve-strings-impl/`, branch `str/05-typed-interpolation`, on top of
-  #157. Still to do: finish `str/05`, then `str/06-evaluator`, `str/07-tooling`,
-  `str/08-docs-and-guides`. **This worktree is busy. Don't touch it.**
+Nothing. All lanes wait for a worker session.
 
 ## Planned after strings lands on main
 

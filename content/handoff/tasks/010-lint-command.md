@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: tools
 next: stop
 
@@ -44,3 +44,5 @@ is on `main` (`a751f54`).
   skipped.
 
 ## Review notes
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

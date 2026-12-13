@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: test
 next: stop
 
@@ -43,3 +43,5 @@ stack lands.
 ## Review notes
 
 Dec 10 (planner): `main` is now `716afc6` with the strings stack, so `Eq` and `Debug` exist. Keep this task as written; `assert_eq` and operand rendering are task 016, which follows in the same lane.
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.

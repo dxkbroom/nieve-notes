@@ -1,4 +1,4 @@
-status: reported
+status: merged
 lane: req
 next: stop
 
@@ -40,3 +40,5 @@ Requirements as designed, mandatory only: syntax, declarations, inference and `p
 
 Dec 10 (planner): the strings stack is on `main` (`716afc6`). Start from `origin/main`. Status flipped from blocked to ready.
 Grammar is open again. If task 013 (`lib/01`, trait default bodies) has merged first, rebase over it; if not, push `req/01` early and tell the lib lane in `QUESTIONS.md`. The strings grammar (interpolation, raw strings) is in `main`: highlight queries and the site highlighter must keep working (`mise run nvim:test`, `mise run site:build`).
+
+Dec 13, 1:00 AM (planner): merged. The planner rebased it onto the new main (branches force-pushed with lease), ran the gate and merged it with `gh stack merge`. See LOG.md.
