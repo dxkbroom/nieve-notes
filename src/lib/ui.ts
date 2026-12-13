@@ -4,6 +4,30 @@ import { createSignal } from 'solid-js'
 export const [searchOpen, setSearchOpen] = createSignal(false)
 export const [drawerOpen, setDrawerOpen] = createSignal(false)
 
+const SIDEBAR_KEY = 'nieve-notes:sidebar'
+
+/** Whether the desktop sidebar is collapsed. The page also carries it as html[data-sidebar] (set early by an inline script, so there is no flash). */
+export const [sidebarCollapsed, setSidebarCollapsed] = createSignal(false)
+
+export function readSidebar() {
+  setSidebarCollapsed(document.documentElement.dataset.sidebar === 'collapsed')
+}
+
+export function toggleSidebar() {
+  const next = !sidebarCollapsed()
+  setSidebarCollapsed(next)
+  if (next) document.documentElement.dataset.sidebar = 'collapsed'
+  else delete document.documentElement.dataset.sidebar
+  try {
+    localStorage.setItem(SIDEBAR_KEY, next ? 'collapsed' : 'open')
+  } catch {
+    // Private mode: the toggle still works for this visit.
+  }
+}
+
+/** Runs before first paint so a collapsed sidebar never flashes open. */
+export const SIDEBAR_INIT = `try{if(localStorage.getItem('${SIDEBAR_KEY}')==='collapsed')document.documentElement.dataset.sidebar='collapsed'}catch(e){}`
+
 /** Chip classes for a note status such as merged, ready, proposal or living. */
 export function statusChip(status: string): string {
   const s = status.toLowerCase()

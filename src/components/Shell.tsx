@@ -4,7 +4,19 @@ import type { JSX } from '@solidjs/web'
 import { SearchDialog } from '~/components/SearchDialog'
 import { SidebarTree } from '~/components/SidebarTree'
 import { TABS, countIn, slugOfPath, tabById, tabOfPath, type Tab, type TabId } from '~/lib/nav'
-import { drawerOpen, setDrawerOpen, setSearchOpen } from '~/lib/ui'
+import { drawerOpen, readSidebar, setDrawerOpen, setSearchOpen, sidebarCollapsed, toggleSidebar } from '~/lib/ui'
+
+function SidebarIcon(props: { collapsed: boolean }) {
+  return (
+    <svg viewBox="0 0 20 20" class="h-[18px] w-[18px]" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+      <path d="M7.5 3.5v13" />
+      <Show when={!props.collapsed}>
+        <path d="M4.6 7.5h1.2M4.6 10h1.2M4.6 12.5h1.2" stroke-width="1.3" />
+      </Show>
+    </svg>
+  )
+}
 
 function MenuIcon() {
   return (
@@ -25,12 +37,16 @@ export function Shell(props: { children: JSX.Element }) {
 
   onSettled(() => {
     setMac(/Mac|iPhone|iPad/.test(navigator.platform))
+    readSidebar()
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       const typing = !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setSearchOpen(true)
+      } else if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        toggleSidebar()
       } else if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey) {
         e.preventDefault()
         setSearchOpen(true)
@@ -65,6 +81,18 @@ export function Shell(props: { children: JSX.Element }) {
           >
             <MenuIcon />
           </button>
+          <Show when={tab()}>
+            <button
+              type="button"
+              aria-label={sidebarCollapsed() ? 'Show sidebar' : 'Hide sidebar'}
+              aria-pressed={sidebarCollapsed() ? 'true' : 'false'}
+              title={(sidebarCollapsed() ? 'Show' : 'Hide') + ' sidebar (' + (mac() ? '⌘' : 'Ctrl') + '+B)'}
+              onClick={toggleSidebar}
+              class="hidden rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-100 lg:block"
+            >
+              <SidebarIcon collapsed={sidebarCollapsed()} />
+            </button>
+          </Show>
           <Link to="/" class="flex items-center gap-2.5">
             <span class="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-sm font-bold text-zinc-950">N</span>
             <span class="font-semibold tracking-tight text-zinc-100">Nieve notes</span>
@@ -104,7 +132,7 @@ export function Shell(props: { children: JSX.Element }) {
 
       <div class="mx-auto flex max-w-[96rem]">
         <Show when={tab()}>
-          <aside class="kb-scroll sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 overflow-y-auto border-r border-zinc-800/70 lg:block">
+          <aside class="kb-sidebar kb-scroll sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 overflow-y-auto border-r border-zinc-800/70 lg:block">
             <SidebarTree tab={tab() as Tab} active={active} />
           </aside>
         </Show>
