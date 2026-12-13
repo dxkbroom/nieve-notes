@@ -1,0 +1,545 @@
+---
+title: Decisions
+summary: What is already decided in the Nieve docs, what was decided in this exploration, and the recommended answers to the open questions, waiting for review.
+status: living
+order: 10
+updated: 2026-12-13
+---
+
+import { Decision, Decisions, Why } from '~/components/kit'
+
+## Decided in this exploration
+
+<Decisions>
+
+<Decision date="2026-12-10">
+
+The knowledge base for the runtime exploration lives outside the Nieve repo, in `runtime-kb/` beside the checkout (moved into `notes/` on Dec 13).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+The site uses TanStack Start (Solid), Solid 2, Tailwind, @subf/ui and @pierre/diffs, built with bun and Vite. Notes are markdown files in `content/`.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+Many of the open questions can be settled without the user; the recommendations below are the answers, pending review.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q1: keep a fork of FuseVM** instead of upstreaming. The fuel op lives in the fork (D2).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q4: trust local scripts on first run by source hash**; a change that widens grants asks again.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q5: `nieve sh` is meant to become the login shell**, with highlighting, completion and language-server features built in.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+CLI groups must not need a new `module` keyword, and must not need several files either: a command tree is an enum in one file, splittable but never required (D19, revised).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q2: concurrency names are option B**: `tasks { }`, `supervised { }`, `spawn { }` returning `Task<T, E>`, requirement `task_scope` (D25).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+Tool configuration lives in `nieve.jsonc` (JSONC, `nieve.json` also accepted) with a schema rendered by a `render:schema` mise task into `schema/` (D20).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+`nieve lint` is separate from `nieve check`, with Biome-style rule configuration and rules written in Nieve; a formatter, `nieve fmt`, is configured in `nieve.jsonc` too (D21-D23).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+Requirements are to be introduced now, starting with the scope requirements for concurrency and resources (D24). Optional requirements are not part of the first slice (D26).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+`nieve test` is added: attribute tests, Vitest-style output, pytest-style fixtures, a standard fixture set built on requirements and grants (D27, D28).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Ship plan**: everything designed ships except the shell, in the stacks and order of [Ship plan](/notes/ship-plan); the planner merges, Cursor works through `cursor-handoff/`.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q6: `Cause::Denied` accepted** (D9).
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q7: integer overflow traps by default**, with explicit `wrapping_*` and `checked_*` operations.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q8: `public_requires_explicit` is a lint, off by default.**
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q9: plugin lint rules from dependencies are opt-in** through `lint.plugins`.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Q3 and `nieve sh` are deferred**; the shell is not scheduled.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+The FuseVM fork is vendored as the workspace crate `crates/fusevm` from 0.26.7.
+
+</Decision>
+
+<Decision date="2026-12-10">
+
+**Library plan questions**: `joined(with:)`, `checked_*` returns `Option`, `pub`/private fields only, eager collection methods first, no `unwrap`/`expect`, `Equatable` for all collections and `Hashable` for ordered ones.
+
+</Decision>
+
+<Decision date="2026-12-13">
+
+**Merge the cold-check fix #179 on the worker's quiet measurement** (+0.7 percent against the pre-strings baseline, inside the 3 percent budget). The planner's own runs were too noisy to confirm it, so a quiet re-measure is a follow-up.
+
+</Decision>
+
+<Decision date="2026-12-13">
+
+**Keep both sides of the grammar overlap** between `req/01` and `lib/01` on the shared `trait_method` rule: `requires` before constraints, then `choice(body, ';')`, as proposed in the handoff questions.
+
+</Decision>
+
+<Decision date="2026-12-13">
+
+**Regenerate generated files once per stack**: after rebasing, the corpus snapshot and, where needed, the usage spec, the man page and the diagnostics reference go into one commit at the stack's tip.
+
+</Decision>
+
+<Decision date="2026-12-13">
+
+**All notes live in `notes/`**, its own git repo outside the Nieve repo; `cursor-handoff` and `runtime-kb` are symlinks into it.
+
+</Decision>
+
+</Decisions>
+
+## Recommendations pending review
+
+These answer the [open questions](/notes/open-questions). Each is a recommendation, **not yet
+accepted**. Numbers are stable so other notes can cite them.
+
+<Decisions>
+
+<Decision id="D1" question="FuseVM: decision or candidate?" tag="Proposed">
+
+**Decided as the runtime target**, pinned to 0.26.7, behind a Nieve-owned seam: Nieve IR is ours, and only the last lowering stage and a thin `nieve_vm` crate know FuseVM.
+
+<Why>
+
+It already has parking, a scheduler, serializable chunks and JIT tiers, and two shipping frontends (zshrs, strykelang); the IR keeps a way out.
+
+</Why>
+
+</Decision>
+
+<Decision id="D2" question="Upstream to FuseVM or work around?" tag="Answered">
+
+**Keep a Nieve fork of FuseVM** (answered, Q1), starting at 0.26.7. The fuel op goes into the fork; structured errors and closures stay Nieve-side.
+
+<Why>
+
+Errors are IR edges and never need VM unwinding; closures are `Obj` records called through a trampoline; a fuel check in every loop must be visible to the JIT, and the fork lets it land without waiting on anyone.
+
+</Why>
+
+</Decision>
+
+<Decision id="D3" question="Should every host call suspend?" tag="Proposed">
+
+**Yes.** Every host-package operation infers `suspend` and is authorized per request. Pure native helpers go in as trusted bundled intrinsics, never as "synchronous host functions". A host may answer immediately inside the same driver turn.
+
+<Why>
+
+One model for authorization, snapshots and cancellation; immediate answers keep cheap operations cheap (a park and a resume, no event loop round trip).
+
+</Why>
+
+</Decision>
+
+<Decision id="D4" question="One live suspension or many?" tag="Proposed">
+
+**Many outstanding requests from day one** in the protocol (request ids, `Pending` sets), with a single-threaded guest scheduler. A simple host may still answer one at a time.
+
+<Why>
+
+Channels, `spawn` and streams need it; Monty had to add futures beside its single suspension, and retrofitting ids would break every host.
+
+</Why>
+
+</Decision>
+
+<Decision id="D5" question="Numeric widths onto i64/f64" tag="Proposed">
+
+`Int`/`Int64` and `Float`/`Float64` map directly. `Int8`-`Int32` and `UInt8`-`UInt32` live in `Int(i64)` with a range check emitted after arithmetic. `UInt64` uses `i64` bits with unsigned extension ops. `Int128`/`UInt128` are boxed `Obj` values (slow path). `Float32` is stored as `f64` and rounded through `f32` after each operation. Lowering picks ops from static types.
+
+<Why>
+
+The common types stay on FuseVM's fast and JIT-able path; the rare ones pay their own cost; results match each type's semantics exactly. Overflow traps by default, with explicit wrapping and checked operations (Q7, decided).
+
+</Why>
+
+</Decision>
+
+<Decision id="D6" question="Monomorphization or dictionaries" tag="Proposed">
+
+**Dictionary passing first**, then monomorphize generic functions over numeric types where profiling shows a win.
+
+<Why>
+
+Dictionaries fit tagged values and keep code size down; JIT tiers benefit most from specialized numeric loops.
+
+</Why>
+
+</Decision>
+
+<Decision id="D7" question="Where do collections live?" tag="Proposed">
+
+`Vec` is FuseVM's `Array` (copy-on-write `Arc`). `HashMap`, sets, `TreeMap`, `IndexMap` and `Deque` are runtime-owned Rust objects behind `Obj` handles. v1 keys are types with structural (derived) `Eq` and `Hash`, hashed by the intrinsic over the value; user-defined `Hash` impls come later.
+
+<Why>
+
+Native speed without calling back into the guest from an intrinsic (which D10 forbids).
+
+</Why>
+
+</Decision>
+
+<Decision id="D8" question="What does a snapshot promise?" tag="Proposed">
+
+Same program hash and same host descriptor hash. Grants are not stored; the host re-supplies them on restore. Outstanding requests and resource handles are listed; on restore the host re-answers or fails each one.
+
+<Why>
+
+A snapshot must not carry authority, and only the host knows whether an in-flight request can be replayed.
+
+</Why>
+
+</Decision>
+
+<Decision id="D9" question="How is denial classified?" tag="Answered">
+
+**A policy failure, `Cause::Denied`**, not a typed error and not a defect. `try` does not catch it. Guests that want to adapt call `sys::permissions.query(..)` first.
+
+<Why>
+
+Putting `Denied` in every operation's `throws` would pollute every signature, and catching it invites silent fallbacks the docs reject. Needs a new `Cause` variant (Q6, accepted).
+
+</Why>
+
+</Decision>
+
+<Decision id="D10" question="Callback re-entrancy" tag="Proposed">
+
+**No re-entry into a suspended execution.** A host that needs guest logic starts a separate execution of an exported function.
+
+<Why>
+
+One stack per task, sane snapshots, no Lua-style `lua_callk` continuations.
+
+</Why>
+
+</Decision>
+
+<Decision id="D11" question="Parser footprint for embedders" tag="Proposed">
+
+Accept tree-sitter for embedders that compile at run time; add **precompiled `.nvc` artifacts** (chunk, host descriptors, CLI spec) for embedders that ship fixed scripts. No pure-Rust parser for now.
+
+<Why>
+
+The editor and analyzer need tree-sitter anyway; `.nvc` removes the parser from hosts that do not compile.
+
+</Why>
+
+</Decision>
+
+<Decision id="D12" question="Crash isolation" tag="Proposed">
+
+**Not early.** In-process with fuel, memory and time limits first; a Monty-style subprocess pool later for untrusted code.
+
+<Why>
+
+The request/response protocol is already serializable, so the pool can come without API changes.
+
+</Why>
+
+</Decision>
+
+<Decision id="D13" question="Host-driven calls into guest code" tag="Proposed">
+
+`program.call_sync(entry, args)` for entry points whose inferred effects lack `suspend`; everything else uses the `Progress` loop.
+
+<Why>
+
+The checker knows statically which entries cannot suspend.
+
+</Why>
+
+</Decision>
+
+<Decision id="D14" question="Task model" tag="Proposed">
+
+Tasks are saved FuseVM stacks swapped into one `VM` (O(1)); the scheduler lives in the runtime; a per-task fuel slice gives preemption; cancellation zeroes the task's fuel.
+
+<Why>
+
+No threads, no copying, cancellable CPU loops at no extra cost. [Async](/notes/async-concurrency#how-it-runs)
+
+</Why>
+
+</Decision>
+
+<Decision id="D15" question="Where channels, select and flows live" tag="Proposed">
+
+In the guest runtime. Only IO and time reach the host; the clock is a host capability so tests can virtualize time.
+
+<Why>
+
+Guest-only waits never cross the boundary. [Async](/notes/async-concurrency)
+
+</Why>
+
+</Decision>
+
+<Decision id="D16" question="Host operation kinds" tag="Proposed">
+
+Call, resource and stream. Streams use credit-based pull and write-behind sinks; callback sources declare their overflow policy. Missing implementations fail at start.
+
+<Why>
+
+Real backpressure, batched crossings, and day-one declarations that hosts implement as they can. [Host operations](/notes/host-operations)
+
+</Why>
+
+</Decision>
+
+<Decision id="D17" question="Entry points and CLIs" tag="Proposed">
+
+The entry point's signature is the CLI; `nieve` projects a usage spec, parses with usage's parser and completes with usage's `complete-word` semantics.
+
+<Why>
+
+One source for parsing, help and completion. [nieve run](/notes/nieve-run)
+
+</Why>
+
+</Decision>
+
+<Decision id="D18" question="Shell commands" tag="Proposed">
+
+`Cmd "…"` is a typed interpolated literal that builds argv at compile time (one element per hole); the prompt has a Nieve mode and a small command-line mode; session state needs the `sys::shell` requirement.
+
+<Why>
+
+No word splitting or injection, and the same values in scripts and at the prompt. [Shell language](/notes/shell-language)
+
+</Why>
+
+</Decision>
+
+<Decision id="D19" question="CLI groups, revised" tag="Proposed">
+
+**A command tree is ordinary types in one file, usage-rs style**: a `#[cli::subcommands]` enum whose variants carry a `#[cli::args]` struct, inline fields or nothing; nesting is a `#[cli::subcommand]` field (`Option<E>` optional, bare `E` required); `#[cli::default]` on a variant; `#[cli::flatten]` and `#[cli::global]` for shared flags; dispatch is an exhaustive `match`. Splitting into files is optional (types are imported like any other); `#[cli::command]` functions stay as flat sugar. The earlier struct-group and module-file-plus-`mount` forms are dropped.
+
+<Why>
+
+No new keyword, no required layout, and the checker already gives exhaustive dispatch and typo diagnostics; the whole tree checks today against a stub `cli` package. [nieve run](/notes/nieve-run#subcommands)
+
+</Why>
+
+</Decision>
+
+<Decision id="D20" question="Project tool configuration" tag="Proposed">
+
+**`nieve.jsonc`** (JSON with comments and trailing commas; `nieve.json` also accepted and parsed the same, `.jsonc` wins if both exist) for lint, format, test, check levels, hosts, run ceilings, shell and LSP; `package.nv` keeps identity and dependencies. Schema generated by `render:schema` into `schema/` and referenced by `$schema`.
+
+<Why>
+
+One file every tool and the JSON language server understand, without running the checker. [nieve.json](/notes/nieve-json)
+
+</Why>
+
+</Decision>
+
+<Decision id="D21" question="check, lint, analyze" tag="Proposed">
+
+**Two commands**: `nieve check` (the compiler) and `nieve lint` (a superset: check plus rules). Analysis is the `project` tier of lint rules, not a third command.
+
+<Why>
+
+Mago splits because its linter has no types; Nieve's checker already is the analyzer. [Lint and analyzers](/notes/lint-analyzers#verdict-check-lint-and-no-separate-analyze)
+
+</Why>
+
+</Decision>
+
+<Decision id="D22" question="Lint rules written in Nieve" tag="Proposed">
+
+Rules are functions with a `diagnostic`, an options struct and `#[lint::rule]` naming what they visit; they run pure (no grants, no suspension, fuel-limited), report with safe or unsafe fixes, and their options project to JSON Schema.
+
+<Why>
+
+Safe to load from dependencies; the schema and the CLI share one projection. [Lint and analyzers](/notes/lint-analyzers#rules-written-in-nieve)
+
+</Why>
+
+</Decision>
+
+<Decision id="D23" question="Formatter" tag="Proposed">
+
+**`nieve fmt`**, CST plus a Wadler-style printer, few options (width, indent, line endings, trailing commas, import order) in `nieve.jsonc`, `#[fmt::skip]` for suppression.
+
+<Why>
+
+One house style; layout never becomes a lint. [Formatter](/notes/formatter)
+
+</Why>
+
+</Decision>
+
+<Decision id="D24" question="Introducing requirements" tag="Proposed">
+
+`requirement` declarations, inferred `requires` with explicit clauses as upper bounds, `provide(requirement, value) { }` first and `Context<R>` later, scope helpers providing `task_scope` and `resource_scope`, pending effects carried as `task_scope(E)`, host requirements carrying grants. **Mandatory requirements only** (D26).
+
+<Why>
+
+Smallest slice that makes `spawn`, `using` and host grants checkable. [Requirements](/notes/requirements)
+
+</Why>
+
+</Decision>
+
+<Decision id="D25" question="Concurrency names (Q2, decided: option B)" tag="Answered">
+
+`tasks { }`, `supervised { }`, `spawn { }` returning `Task<T, E>`, requirement `task_scope`. `Task<Unit, E>` covers what `launch` did; `async`, `launch`, `Deferred` and `Job` are not names in Nieve.
+
+<Why>
+
+Half the vocabulary; "task" is already the word for the scheduler's unit. [Open questions](/notes/open-questions#q2-names-for-the-concurrency-api)
+
+</Why>
+
+</Decision>
+
+<Decision id="D26" question="Optional requirements" tag="Proposed">
+
+**Not in the first slice.** `requires logger, optional trace_span` and `optional(trace_span)` come from `docs/requirements.md` "Optional consumption" but nothing in the first slice needs them, and they cost grammar, inference and function-type rules. Parked in a "Later" section; adding them later breaks nothing.
+
+<Why>
+
+The one motivating example is tracing, which the docs call provisional. [Requirements](/notes/requirements#later-optional-consumption-not-proposed-now)
+
+</Why>
+
+</Decision>
+
+<Decision id="D27" question="nieve test" tag="Proposed">
+
+Tests are `#[test]` functions (inline or `*_test.nv`), no new keyword; files run in parallel, tests in declared order; timeouts are cancellation; Vitest-style reporters; `assert*` as compiler intrinsics with operand rendering, `check*` as soft assertions, snapshots with inline rewriting.
+
+<Why>
+
+One attribute, one runner, and output people already read. [nieve test](/notes/nieve-test)
+
+</Why>
+
+</Decision>
+
+<Decision id="D28" question="Fixtures" tag="Proposed">
+
+**pytest-style fixtures by parameter name**, checked statically, with test/file/package/session scopes, teardown through `resource_scope`, parametrization by `#[each]`; the standard fixtures (`capture`, `tmp`, `sandbox`, `env`, `cwd`, `stdin`, `clock`, `rng`, `procs`, `logs`, `cli`) **substitute requirements** per test, within test grants, by attenuation only.
+
+<Why>
+
+Per-task requirement environments make parallel tests unable to interfere; grants cannot widen. [nieve test](/notes/nieve-test#fixtures)
+
+</Why>
+
+</Decision>
+
+</Decisions>
+
+
+## Already decided in the Nieve docs
+
+These are stated as the design baseline or preferred direction, with the doc's own hedges noted.
+
+- **FuseVM is the execution foundation.** "Nieve should reuse its instruction and execution
+  infrastructure rather than implement an independent VM" (`architecture.md:10-11`). D1 confirms it
+  for the runtime.
+- **Monty-style request/response boundary** is the preferred runtime boundary
+  (`embedding.md:99-108`, `capabilities.md:3`).
+- **Native resources stay host-owned.** No Rust objects, pointers, native closures or handles in
+  the VM (`capabilities.md:28-36`).
+- **Compile-time and runtime authority are separate** (`architecture.md:41-44`, `:132`).
+- **Cooperative single-threaded guest first**, independently suspendable tasks, multiple
+  outstanding host requests, no mandatory Tokio (`embedding.md:147-156`).
+- **Semantic registration is independent of native dispatch** (`embedding.md:29-32`, `:268-269`).
+
+## Earlier proposals, still waiting for a call
+
+Each links to the note that argues it.
+
+1. **Three lowering stages:** checked bodies → HIR → Nieve IR (CFG) → FuseVM chunk.
+   ([Nieve IR](/notes/nieve-ir#proposal-three-lowering-stages))
+2. **Typed errors as IR error edges**, not VM unwinding. FuseVM has no catch mechanism.
+   ([Nieve IR](/notes/nieve-ir#stage-2-hir-to-nieve-ir))
+3. **`var` parameters as copy-in/copy-out** at run time, the same rule as compile-time write-back.
+4. **Dictionary passing for generics first**, monomorphize hot numeric code later (now D6).
+5. **Compile-time evaluation runs Nieve IR on FuseVM** with no host-call handler, replacing the
+   tree evaluator once stage 2 exists.
+6. **Host calls park the VM** through an extension op and `request_halt()`; parking needs no change in the FuseVM fork (Q1).
+   ([FuseVM](/notes/fusevm#parking-how-fusevm-suspends-today))
+7. **Compiler-inserted fuel checks** at loop back-edges and function entry, which park with a
+   resumable `Budget` event (now also the cancellation and preemption point, D14).
+   ([Embedding API](/notes/embedding-api#limits))
+8. **Every host-backed call is a suspension point**; bundled intrinsics are synchronous builtins
+   (now D3). ([Host boundary](/notes/host-boundary#proposal-the-crossing-points))
+9. **Host API in three layers:** `Engine`/`compile` (static), `start` with `Grants` and `Limits`
+   (per execution), a `Progress` loop (per request). ([Embedding API](/notes/embedding-api#proposal-a-nieve-host-api))
+10. **Snapshots only at suspension points**, with program identity, VM state, Nieve heap, pending
+    request ids and spent budgets (D8 adds what restore promises).
