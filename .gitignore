@@ -1,0 +1,9 @@
+node_modules
+dist
+.output
+.tanstack
+.vinxi
+*.log
+.rumdl_cache
+# scratch logs and scripts written by the planner and worker
+content/handoff/tmp/

@@ -1,0 +1,80 @@
+@import 'tailwindcss' source('../');
+
+/* @subf/ui quick start: portals need an isolated stacking context, and
+   iOS 26+ backdrops need a positioned body. */
+.root {
+  isolation: isolate;
+}
+
+body {
+  position: relative;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  html,
+  body {
+    @apply bg-zinc-950 text-zinc-200 antialiased;
+  }
+}
+
+.kb-prose {
+  @apply leading-relaxed text-zinc-300;
+}
+.kb-prose h2 {
+  @apply mt-12 mb-4 border-b border-zinc-800 pb-2 text-2xl font-semibold text-white;
+}
+.kb-prose h3 {
+  @apply mt-8 mb-3 text-lg font-semibold text-zinc-100;
+}
+.kb-prose h4 {
+  @apply mt-6 mb-2 font-semibold text-zinc-200;
+}
+.kb-prose .kb-anchor {
+  @apply no-underline;
+}
+.kb-prose p {
+  @apply my-4;
+}
+.kb-prose a {
+  @apply text-sky-400 underline decoration-sky-400/30 underline-offset-2 hover:decoration-sky-400;
+}
+.kb-prose ul {
+  @apply my-4 list-disc space-y-1.5 pl-6;
+}
+.kb-prose ol {
+  @apply my-4 list-decimal space-y-1.5 pl-6;
+}
+.kb-prose blockquote {
+  @apply my-6 border-l-2 border-sky-700 bg-sky-950/20 px-4 py-2 text-zinc-300;
+}
+.kb-prose :not(pre) > code {
+  @apply rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] text-zinc-100;
+}
+.kb-prose table {
+  @apply my-6 w-full border-collapse text-sm;
+}
+.kb-prose th {
+  @apply border-b border-zinc-700 px-3 py-2 text-left font-semibold text-zinc-200;
+}
+.kb-prose td {
+  @apply border-b border-zinc-800 px-3 py-2 align-top;
+}
+.kb-prose strong {
+  @apply text-zinc-100;
+}
+.kb-prose hr {
+  @apply my-10 border-zinc-800;
+}
+
+.kb-code {
+  @apply my-6 overflow-hidden rounded-lg border border-zinc-800;
+}
+.kb-code pre {
+  @apply overflow-x-auto bg-zinc-900 p-4 text-[13px] leading-6;
+}
+.kb-code[data-mounted='1'] .kb-code-fallback {
+  display: none;
+}
