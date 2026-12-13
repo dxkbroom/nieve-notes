@@ -33,6 +33,41 @@ export type Lane = {
 export const UPDATED = 'Dec 13, 2026, 1:25 AM (Managua time)'
 export const MAIN = 'a5a4711'
 export const REPO = 'https://github.com/dxkbroom/nieve'
+export const OPEN_PRS = 0
+
+/** When a stack landed on main. "night" is the Dec 12 and 13 batch; "earlier" is Dec 10. Times are Managua time. */
+export type Merge = { stack: string; commit: string; at: string; batch: 'night' | 'earlier'; label: string }
+
+export const MERGES: Merge[] = [
+  { stack: 'strings', commit: '716afc6', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
+  { stack: 'run-mvp', commit: '1f3d201', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
+  { stack: 'config', commit: 'a751f54', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
+  { stack: 'test-attrs', commit: '4d6db18', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
+  { stack: 'vm', commit: '70c4b82', at: '2026-12-12 23:10', batch: 'night', label: 'Dec 12, 11:10 PM' },
+  { stack: 'run-cli', commit: '4221825', at: '2026-12-12 23:23', batch: 'night', label: 'Dec 12, 11:23 PM' },
+  { stack: 'lint', commit: 'a3df69e', at: '2026-12-12 23:38', batch: 'night', label: 'Dec 12, 11:38 PM' },
+  { stack: 'test-runner', commit: 'f0acb67', at: '2026-12-12 23:53', batch: 'night', label: 'Dec 12, 11:53 PM' },
+  { stack: 'perf', commit: 'f21d03d', at: '2026-12-13 00:29', batch: 'night', label: 'Dec 13, 12:29 AM' },
+  { stack: 'lib-features', commit: '63d1b53', at: '2026-12-13 00:45', batch: 'night', label: 'Dec 13, 12:45 AM' },
+  { stack: 'req', commit: 'a5a4711', at: '2026-12-13 01:03', batch: 'night', label: 'Dec 13, 1:03 AM' },
+]
+
+export const stackById = (id: string) => STACKS.find((s) => s.id === id)
+
+/** Numbers the dashboards and stat tiles read, so the status and TL;DR pages never disagree. */
+export function stackStats() {
+  const shipped = STACKS.filter((s) => s.state !== 'deferred')
+  const night = MERGES.filter((m) => m.batch === 'night')
+  const nightPrs = night.reduce((n, m) => n + (stackById(m.stack)?.prs.length ?? 0), 0)
+  return {
+    total: shipped.length,
+    merged: shipped.filter((s) => s.state === 'merged').length,
+    working: STACKS.filter((s) => s.state === 'working').length,
+    later: STACKS.filter((s) => s.state === 'later').length,
+    nightStacks: night.length,
+    nightPrs,
+  }
+}
 
 export const STATES: { id: State; label: string; dot: string; chip: string; bar: string }[] = [
   { id: 'merged', label: 'Merged', dot: 'bg-emerald-400', chip: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300', bar: 'bg-emerald-400' },
