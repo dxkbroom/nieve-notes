@@ -148,7 +148,7 @@ export function StatusBoard() {
         <span class="font-medium text-sky-300">Cursor is working on five tasks.</span> Overnight on Dec 12 and 13 the planner merged
         all 21 of its earlier draft PRs. At 1:12 AM Cursor acknowledged that and started 008 host operations, 009 VM run (with the
         flaky fusevm test fix first), 014 library methods, 015 formatter and 016 test equality, each from a fresh origin/main.
-        No new PRs are open yet.
+        No new PRs are open yet. See the <a href="/notes/tldr" class="text-sky-400 hover:underline">TL;DR</a>.
       </section>
 
       <div class="flex flex-wrap items-center gap-2">

@@ -22,6 +22,8 @@ export function SearchDialog() {
     const q = query().trim()
     if (!q) {
       const out: Item[] = []
+      const tldr = noteBySlug('tldr')
+      if (tldr) out.push({ key: 'tldr', title: tldr.title, where: 'Latest', line: tldr.summary, go: () => go('/notes/tldr') })
       const status = noteBySlug('status')
       if (status) out.push({ key: 'status', title: status.title, where: 'Start here', line: status.summary, go: () => go('/notes/status') })
       for (const t of TABS) {

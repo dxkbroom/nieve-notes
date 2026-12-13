@@ -186,7 +186,7 @@ at each rebased stack's tip. At 1:12 AM Cursor acknowledged the merges and start
 and 016 from a fresh `origin/main`.
 
 Brought [Current status](/notes/status), the [Ship plan](/notes/ship-plan), [Decisions](/notes/decisions)
-and [Open questions](/notes/open-questions) up to date.
+and [Open questions](/notes/open-questions) up to date, and added a [TL;DR](/notes/tldr) page.
 
 ## 2026-12-13, 1:00 AM: notes reorganized and the site redesigned
 

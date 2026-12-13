@@ -9,4 +9,4 @@ updated: 2026-12-13
 The interactive dashboard on this page is rendered from `src/lib/status-data.ts`. Update that file
 when the state changes.
 
-Updated Dec 13, 2026, 1:25 AM (Managua time). `main` is at `a5a4711`.
+Updated Dec 13, 2026, 1:25 AM (Managua time). `main` is at `a5a4711`. See also the [TL;DR](/notes/tldr).

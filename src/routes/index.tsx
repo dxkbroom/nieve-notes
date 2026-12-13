@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/solid-router'
 import { For, Show } from 'solid-js'
-import { notes } from '~/lib/content'
+import { noteBySlug, notes } from '~/lib/content'
 import { TABS, countIn, treeOf, type FolderNode, type Tab } from '~/lib/nav'
 import { STACKS, STATES, UPDATED } from '~/lib/status-data'
 import { setSearchOpen } from '~/lib/ui'
@@ -55,6 +55,16 @@ function SectionCard(props: { tab: Tab }) {
   )
 }
 
+/** The bullet list under "## At a glance" of the TL;DR page, as inline HTML, for the home card. */
+function tldrGlance(): string[] {
+  const html = noteBySlug('tldr')?.html ?? ''
+  const h = html.search(/<h2 id="at-a-glance"/)
+  if (h < 0) return []
+  const ul = /<ul>([\s\S]*?)<\/ul>/.exec(html.slice(h))
+  if (!ul) return []
+  return [...ul[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1].replace(/<\/?p>/g, '').trim())
+}
+
 function Home() {
   const counts = () => STATES.map((s) => ({ ...s, n: STACKS.filter((x) => x.state === s.id).length })).filter((s) => s.n > 0)
   return (
@@ -70,10 +80,26 @@ function Home() {
         to search.
       </p>
 
+      <div class="mt-10 grid gap-4 lg:grid-cols-2">
+      <Link
+        to="/notes/$slug"
+        params={{ slug: 'tldr' }}
+        class="group flex flex-col rounded-2xl border border-amber-900/60 bg-gradient-to-br from-amber-950/30 to-zinc-900/40 p-6 transition-colors hover:border-amber-600"
+      >
+        <p class="text-xs font-semibold tracking-wider text-amber-400 uppercase">Latest</p>
+        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-white group-hover:text-amber-200">
+          TL;DR
+          <span class="text-base font-normal text-amber-400">Read →</span>
+        </h2>
+        <ul class="mt-3 space-y-2 text-sm leading-relaxed text-zinc-300 [&_a]:text-sky-400 [&_code]:text-zinc-200">
+          <For each={tldrGlance()}>{(b) => <li class="flex gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" /><span innerHTML={b} /></li>}</For>
+        </ul>
+      </Link>
+
       <Link
         to="/notes/$slug"
         params={{ slug: 'status' }}
-        class="group mt-10 block rounded-2xl border border-sky-900/60 bg-gradient-to-br from-sky-950/40 to-zinc-900/40 p-6 transition-colors hover:border-sky-600"
+        class="group block rounded-2xl border border-sky-900/60 bg-gradient-to-br from-sky-950/40 to-zinc-900/40 p-6 transition-colors hover:border-sky-600"
       >
         <p class="text-xs font-semibold tracking-wider text-sky-400 uppercase">Start here</p>
         <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-white group-hover:text-sky-200">
@@ -95,6 +121,7 @@ function Home() {
           </For>
         </ul>
       </Link>
+      </div>
 
       <h2 class="mt-12 mb-4 text-sm font-semibold tracking-wider text-zinc-500 uppercase">Sections</h2>
       <div class="grid gap-4 md:grid-cols-3">

@@ -20,7 +20,7 @@ export const TABS: Tab[] = [
     id: 'kb',
     label: 'Runtime KB',
     blurb: 'How Nieve gets a runtime: research on the sources, design proposals, decisions and the ship plan.',
-    pinned: ['status', 'ship-plan'],
+    pinned: ['tldr', 'status', 'ship-plan'],
     order: ['research', 'design', 'discussion'],
     foldersFirst: true,
     start: 'status',
