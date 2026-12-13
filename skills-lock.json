@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "diffs": {
+      "commit": "d18a5aa9561ce076f7c72cd36ea92156d98c9263",
+      "computedHash": "eaf5030cfbdc7134f648cd1acae7efc368f31cc500ecec9a0ec10eda232da917",
+      "skillPath": "skills/diffs/SKILL.md",
+      "source": "pierrecomputer/pierre",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
