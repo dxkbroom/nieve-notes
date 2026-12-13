@@ -61,7 +61,7 @@ function Filterable(props: { class: string; placeholder: string; expandable?: bo
 export function Decisions(props: { filter?: boolean; children: JSX.Element }) {
   return (
     <Show when={props.filter !== false} fallback={<div class="kb-raw my-6 grid gap-3">{props.children}</div>}>
-      <Filterable class="grid gap-3" placeholder="Filter decisions…" noun="decisions">
+      <Filterable class="grid grid-cols-[minmax(0,1fr)] gap-3" placeholder="Filter decisions…" noun="decisions">
         {props.children}
       </Filterable>
     </Show>
@@ -141,7 +141,7 @@ export function Fact(props: { label: string; children: JSX.Element }) {
 
 export function Questions(props: { children: JSX.Element }) {
   return (
-    <Filterable class="grid gap-2" placeholder="Filter questions…" noun="questions" expandable>
+    <Filterable class="grid grid-cols-[minmax(0,1fr)] gap-2" placeholder="Filter questions…" noun="questions" expandable>
       {props.children}
     </Filterable>
   )
@@ -169,8 +169,8 @@ export function Question(props: { title: string; tag?: string; answer?: string; 
 
 export function Cards(props: { filter?: boolean; children: JSX.Element }) {
   return (
-    <Show when={props.filter} fallback={<div class="kb-raw my-6 grid gap-3 md:grid-cols-2">{props.children}</div>}>
-      <Filterable class="grid gap-3 md:grid-cols-2" placeholder="Filter…" noun="cards">
+    <Show when={props.filter} fallback={<div class="kb-raw my-6 grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2">{props.children}</div>}>
+      <Filterable class="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2" placeholder="Filter…" noun="cards">
         {props.children}
       </Filterable>
     </Show>

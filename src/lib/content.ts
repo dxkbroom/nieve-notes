@@ -365,7 +365,8 @@ function glanceOf(body: string, dir: string): string[] {
   }
   const marked = new Marked({ gfm: true })
   marked.use({ renderer: commonRenderer(dir) })
-  return bullets.map((b) => linkRefs(marked.parseInline(b, { async: false }) as string))
+  // The card on the home page is itself a link, so no nested anchors.
+  return bullets.map((b) => (linkRefs(marked.parseInline(b, { async: false }) as string)).replace(/<a\b[^>]*>([\s\S]*?)<\/a>/g, '$1'))
 }
 
 function load(): Note[] {
