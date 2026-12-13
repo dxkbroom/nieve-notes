@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/solid-router'
 import { For, Show, createEffect, createMemo, createSignal, onSettled } from 'solid-js'
 import type { JSX } from '@solidjs/web'
+import { Appearance } from '~/components/Appearance'
 import { SearchDialog } from '~/components/SearchDialog'
 import { SidebarTree } from '~/components/SidebarTree'
 import { TABS, countIn, slugOfPath, tabById, tabOfPath, type Tab, type TabId } from '~/lib/nav'
@@ -72,7 +73,7 @@ export function Shell(props: { children: JSX.Element }) {
   return (
     <div class="root min-h-screen">
       <header class="sticky top-0 z-30 border-b border-zinc-800/80 bg-zinc-950/85 backdrop-blur">
-        <div class="mx-auto flex h-14 max-w-[96rem] items-center gap-3 px-4 lg:px-6">
+        <div class="mx-auto flex h-14 max-w-[96rem] items-center gap-2 px-3 sm:gap-3 sm:px-4 lg:px-6">
           <button
             type="button"
             aria-label="Open navigation"
@@ -94,7 +95,7 @@ export function Shell(props: { children: JSX.Element }) {
             </button>
           </Show>
           <Link to="/" class="flex items-center gap-2.5">
-            <span class="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-indigo-500 text-sm font-bold text-zinc-950">N</span>
+            <span class="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-sky-400 to-violet-400 text-sm font-bold text-zinc-950">N</span>
             <span class="font-semibold tracking-tight text-zinc-100">Nieve notes</span>
           </Link>
           <nav class="ml-4 hidden h-full items-stretch gap-1 md:flex" aria-label="Sections">
@@ -106,7 +107,7 @@ export function Shell(props: { children: JSX.Element }) {
                   class={
                     'flex items-center border-b-2 px-3 text-sm transition-colors ' +
                     (tab()?.id === t.id
-                      ? 'border-sky-400 text-white'
+                      ? 'border-sky-400 text-zinc-100'
                       : 'border-transparent text-zinc-400 hover:text-zinc-100')
                   }
                 >
@@ -127,6 +128,7 @@ export function Shell(props: { children: JSX.Element }) {
             <span class="hidden flex-1 text-left md:block">Search</span>
             <kbd class="hidden rounded border border-zinc-700 px-1.5 py-0.5 text-[10px] md:block">{mac() ? '⌘ K' : 'Ctrl K'}</kbd>
           </button>
+          <Appearance />
         </div>
       </header>
 

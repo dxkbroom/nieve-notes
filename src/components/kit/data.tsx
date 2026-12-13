@@ -77,7 +77,7 @@ export function DataTable<T>(props: {
                     aria-sort={sort()?.col === i() ? (sort()!.desc ? 'descending' : 'ascending') : 'none'}
                   >
                     <Show when={c.sort} fallback={c.label}>
-                      <button type="button" onClick={() => toggle(i())} class="inline-flex items-center gap-1 uppercase hover:text-white">
+                      <button type="button" onClick={() => toggle(i())} class="inline-flex items-center gap-1 uppercase hover:text-zinc-100">
                         {c.label}
                         <span class={sort()?.col === i() ? 'text-sky-400' : 'text-zinc-700'}>
                           {sort()?.col === i() ? (sort()!.desc ? '↓' : '↑') : '↕'}
@@ -203,7 +203,7 @@ export function TaskCards(props: { state: State }) {
         {(s) => (
           <article class="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 transition-colors hover:border-zinc-700">
             <header class="flex items-center justify-between gap-2">
-              <span class="font-mono text-2xl font-semibold text-white">{s.task ?? '—'}</span>
+              <span class="font-mono text-2xl font-semibold text-zinc-100">{s.task ?? '—'}</span>
               <span class="flex items-center gap-2">
                 <span class="rounded-full border border-zinc-700 px-2 py-0.5 text-[11px] text-zinc-400">lane {s.lane}</span>
                 <span class="relative flex h-2.5 w-2.5" title={stateMeta(s.state).label}>

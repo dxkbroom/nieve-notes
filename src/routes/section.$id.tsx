@@ -54,7 +54,7 @@ function SectionPage() {
         <span class="text-zinc-300">{tab().label}</span>
       </nav>
       <p class="mt-6 text-xs tracking-[0.25em] text-sky-400 uppercase">Section</p>
-      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-white">{tab().label}</h1>
+      <h1 class="mt-2 text-3xl font-semibold tracking-tight text-zinc-100">{tab().label}</h1>
       <p class="mt-3 max-w-2xl leading-relaxed text-zinc-400">{tab().blurb}</p>
 
       <div class="mt-6">
@@ -108,7 +108,7 @@ function SectionPage() {
         {({ f, notes }) => (
           <section id={folderAnchor(f.id)} class="mt-12 scroll-mt-20">
             <div class="mb-3 flex items-baseline justify-between gap-4 border-b border-zinc-800 pb-2">
-              <h2 class="text-xl font-semibold text-white">{f.label}</h2>
+              <h2 class="text-xl font-semibold text-zinc-100">{f.label}</h2>
               <span class="text-xs text-zinc-500">{notes.length} pages</span>
             </div>
             <Show when={f.blurb}>

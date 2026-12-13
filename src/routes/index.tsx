@@ -27,7 +27,7 @@ function SectionCard(props: { tab: Tab }) {
   return (
     <div class="flex flex-col rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 transition-colors hover:border-zinc-700">
       <Link to="/section/$id" params={{ id: props.tab.id }} class="group">
-        <h3 class="flex items-center justify-between text-lg font-semibold text-white group-hover:text-sky-300">
+        <h3 class="flex items-center justify-between text-lg font-semibold text-zinc-100 group-hover:text-sky-300">
           {props.tab.label}
           <span class="text-sm font-normal text-zinc-500">{countIn(props.tab)} pages →</span>
         </h3>
@@ -65,7 +65,7 @@ export function Home() {
   return (
     <div class="mx-auto max-w-5xl px-5 py-12 lg:px-10">
       <p class="text-xs tracking-[0.25em] text-sky-400 uppercase">Nieve</p>
-      <h1 class="mt-2 text-4xl font-semibold tracking-tight text-white">Nieve notes</h1>
+      <h1 class="mt-2 text-4xl font-semibold tracking-tight text-zinc-100">Nieve notes</h1>
       <p class="mt-4 max-w-2xl leading-relaxed text-zinc-400">
         Everything written down around the Nieve language, in one place and outside the repo: the runtime knowledge base,
         the language design notes, and the Cursor handoff that keeps the shipping work moving. Pick a section, or press{' '}
@@ -82,7 +82,7 @@ export function Home() {
         class="group flex flex-col rounded-2xl border border-amber-900/60 bg-gradient-to-br from-amber-950/30 to-zinc-900/40 p-6 transition-colors hover:border-amber-600"
       >
         <p class="text-xs font-semibold tracking-wider text-amber-400 uppercase">Latest</p>
-        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-white group-hover:text-amber-200">
+        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-zinc-100 group-hover:text-amber-200">
           TL;DR
           <span class="text-base font-normal text-amber-400">Read →</span>
         </h2>
@@ -97,7 +97,7 @@ export function Home() {
         class="group block rounded-2xl border border-sky-900/60 bg-gradient-to-br from-sky-950/40 to-zinc-900/40 p-6 transition-colors hover:border-sky-600"
       >
         <p class="text-xs font-semibold tracking-wider text-sky-400 uppercase">Start here</p>
-        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-white group-hover:text-sky-200">
+        <h2 class="mt-1 flex items-center justify-between text-2xl font-semibold text-zinc-100 group-hover:text-sky-200">
           Current status
           <span class="text-base font-normal text-sky-400">Open the dashboard →</span>
         </h2>

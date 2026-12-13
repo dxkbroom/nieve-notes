@@ -40,7 +40,7 @@ export function Stat(props: { label: string; value: string | number; hint?: stri
         <span class={'h-1.5 w-1.5 rounded-full ' + tone().dot} />
         {props.label}
       </span>
-      <span class={'mt-2 block text-2xl leading-tight font-semibold tracking-tight ' + (props.tone ? tone().text : 'text-white')}>{props.value}</span>
+      <span class={'mt-2 block text-2xl leading-tight font-semibold tracking-tight ' + (props.tone ? tone().text : 'text-zinc-100')}>{props.value}</span>
       <Show when={props.hint}>
         <span class="mt-2 block text-xs leading-snug text-zinc-500">{props.hint}</span>
       </Show>
@@ -90,7 +90,7 @@ export function Callout(props: { type?: 'note' | 'tip' | 'warning' | 'risk'; tit
 export function Details(props: { summary: string; open?: boolean; tag?: string; tone?: string; children: JSX.Element }) {
   return (
     <details open={props.open} class="kb-raw group my-6 rounded-xl border border-zinc-800 bg-zinc-900/40 open:bg-zinc-900/60">
-      <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-medium text-zinc-100 marker:content-none hover:text-white">
+      <summary class="flex cursor-pointer list-none items-center gap-3 px-4 py-3 text-sm font-medium text-zinc-100 marker:content-none hover:text-zinc-100">
         <span class="text-zinc-500 transition-transform group-open:rotate-90">›</span>
         <span class="min-w-0 flex-1">{props.summary}</span>
         <Show when={props.tag}>
@@ -131,7 +131,7 @@ export function Tabs(props: { titles: string[]; active?: number; children: JSX.E
               onClick={() => setActive(i())}
               class={
                 'shrink-0 rounded-t-lg border-x border-t px-3.5 py-2 text-sm transition-colors ' +
-                (active() === i() ? 'border-zinc-700 bg-zinc-950 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-200')
+                (active() === i() ? 'border-zinc-700 bg-zinc-950 text-zinc-100' : 'border-transparent text-zinc-400 hover:text-zinc-200')
               }
             >
               {title}

@@ -1,4 +1,5 @@
 import type { FileContents } from '@pierre/diffs'
+import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, PALETTES, isPalette, readAppearance, type Palette } from './appearance'
 import { highlightLang } from './code-figure'
 
 type Lang = FileContents['lang']
@@ -7,7 +8,7 @@ type Lang = FileContents['lang']
  * Finishes the code figures that content.ts and the MDX plugin render:
  *  - highlights code blocks and comparison panes with the selected Shiki theme,
  *  - renders real before/after diffs with @pierre/diffs,
- *  - renders mermaid diagrams in the site's dark theme,
+ *  - renders mermaid diagrams in the site's color mode,
  *  - wires the copy buttons.
  * Runs in the browser only; the server-rendered <pre> stays until then.
  */
@@ -17,57 +18,40 @@ const nl = (s: string) => (s === '' || s.endsWith('\n') ? s : s + '\n')
 
 let highlighter: Promise<typeof import('shiki')> | undefined
 
-const SNIPPET_THEMES = {
-  'catppuccin-mocha': { name: 'Catppuccin Mocha', colors: ['#1e1e2e', '#cba6f7', '#a6e3a1', '#89b4fa'] },
-  'tokyo-night': { name: 'Tokyo Night', colors: ['#1a1b26', '#bb9af7', '#9ece6a', '#7aa2f7'] },
-  'kanagawa-wave': { name: 'Kanagawa Wave', colors: ['#1f1f28', '#957fb8', '#98bb6c', '#7e9cd8'] },
-  'gruvbox-dark-medium': { name: 'Gruvbox Dark', colors: ['#282828', '#d3869b', '#b8bb26', '#fabd2f'] },
-  'everforest-dark': { name: 'Everforest Dark', colors: ['#2d353b', '#d699b6', '#a7c080', '#7fbbb3'] },
-} as const
-
-type SnippetTheme = keyof typeof SNIPPET_THEMES
+type SnippetTheme = Palette | (typeof PALETTES)[Palette]['light']
 const THEME_KEY = 'nieve-notes-snippet-theme'
-const DEFAULT_THEME: SnippetTheme = 'catppuccin-mocha'
-
-function isSnippetTheme(value: string | null): value is SnippetTheme {
-  return value !== null && Object.hasOwn(SNIPPET_THEMES, value)
-}
-
-let selectedTheme: SnippetTheme = DEFAULT_THEME
 
 let pickerId = 0
 
-function createThemePicker(onSelect: (theme: SnippetTheme) => void) {
+function createThemePicker(selected: Palette, onSelect: (theme: Palette) => void) {
   const menu = document.createElement('div')
   menu.id = 'kb-code-theme-' + ++pickerId
-  menu.className = 'kb-code-theme-menu'
+  menu.className = 'kb-theme-menu'
   menu.popover = 'auto'
   menu.setAttribute('role', 'group')
   menu.setAttribute('aria-label', 'Code theme')
 
   const title = document.createElement('div')
-  title.className = 'kb-code-theme-title'
+  title.className = 'kb-theme-title'
   title.textContent = 'Code theme'
   menu.appendChild(title)
 
   const triggers: HTMLButtonElement[] = []
-  const options = new Map<SnippetTheme, HTMLButtonElement>()
+  const options = new Map<Palette, HTMLButtonElement>()
 
-  const updateTrigger = (trigger: HTMLButtonElement, theme: SnippetTheme) => {
-    const { name, colors } = SNIPPET_THEMES[theme]
-    trigger.title = 'Code theme: ' + name
+  const updateTrigger = (trigger: HTMLButtonElement) => {
+    trigger.title = 'Code theme: ' + PALETTES[selected].name
     trigger.setAttribute('aria-label', trigger.title)
-    trigger.style.setProperty('--kb-theme-accent', colors[1])
   }
 
-  for (const theme of Object.keys(SNIPPET_THEMES).filter(isSnippetTheme)) {
-    const { name, colors } = SNIPPET_THEMES[theme]
+  for (const theme of Object.keys(PALETTES).filter(isPalette)) {
+    const { name, colors, darkName, lightName } = PALETTES[theme]
     const option = document.createElement('button')
     option.type = 'button'
-    option.className = 'kb-code-theme-option'
-    option.setAttribute('aria-pressed', String(theme === selectedTheme))
+    option.className = 'kb-theme-option'
+    option.setAttribute('aria-pressed', String(theme === selected))
     const swatch = document.createElement('span')
-    swatch.className = 'kb-code-theme-swatch'
+    swatch.className = 'kb-theme-swatch'
     swatch.setAttribute('aria-hidden', 'true')
     swatch.style.backgroundColor = colors[0]
     for (const color of colors.slice(1)) {
@@ -76,11 +60,13 @@ function createThemePicker(onSelect: (theme: SnippetTheme) => void) {
       swatch.appendChild(dot)
     }
     option.append(swatch, name)
+    option.title = name + (darkName ? " " + darkName : "") + " / " + (darkName ? name + " " : "") + lightName
     option.addEventListener('click', () => {
       menu.hidePopover()
-      if (theme === selectedTheme) return
+      if (theme === selected) return
+      selected = theme
       for (const [value, button] of options) button.setAttribute('aria-pressed', String(value === theme))
-      for (const trigger of triggers) updateTrigger(trigger, theme)
+      for (const trigger of triggers) updateTrigger(trigger)
       onSelect(theme)
     })
     menu.appendChild(option)
@@ -95,7 +81,7 @@ function createThemePicker(onSelect: (theme: SnippetTheme) => void) {
       button.className = 'kb-code-theme-trigger'
       button.popoverTargetElement = menu
       button.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12h1a1.4 1.4 0 0 0 1-2.4 1.1 1.1 0 0 1 .8-1.9H12A2 2 0 0 0 14 7.5 6 6 0 0 0 8 2Z"/><path stroke-linecap="round" d="M5 6h.01M8 4.6h.01M11 6h.01M4.5 9h.01"/></svg><span>Theme</span>'
-      updateTrigger(button, selectedTheme)
+      updateTrigger(button)
       triggers.push(button)
       return button
     },
@@ -162,41 +148,34 @@ function wireCopy(root: HTMLElement) {
 }
 
 let mermaidReady: Promise<typeof import('mermaid').default> | undefined
+let diagramQueue = Promise.resolve()
+let diagramId = 0
 
-async function renderMermaid(fig: HTMLElement, index: number) {
-  const mermaid = await (mermaidReady ??= import('mermaid').then((m) => {
-    m.default.initialize({
+function renderMermaid(fig: HTMLElement, dark: boolean, isCurrent: () => boolean) {
+  // Mermaid's configuration is shared across renders.
+  diagramQueue = diagramQueue.then(async () => {
+    if (!isCurrent()) return
+    const mermaid = await (mermaidReady ??= import('mermaid').then((m) => m.default))
+    if (!isCurrent()) return
+    mermaid.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
-      theme: 'base',
+      theme: dark ? 'dark' : 'default',
       fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-      themeVariables: {
-        darkMode: true,
-        background: '#09090b',
-        primaryColor: '#18181b',
-        primaryTextColor: '#e4e4e7',
-        primaryBorderColor: '#3f3f46',
-        secondaryColor: '#1e293b',
-        tertiaryColor: '#111113',
-        lineColor: '#71717a',
-        textColor: '#e4e4e7',
-        mainBkg: '#18181b',
-        nodeBorder: '#3f3f46',
-        clusterBkg: '#111113',
-        edgeLabelBackground: '#09090b',
-        fontSize: '14px',
-      },
       flowchart: { curve: 'basis', padding: 12, nodeSpacing: 36, rankSpacing: 44, htmlLabels: true, useMaxWidth: true },
     })
-    return m.default
-  }))
-  const source = decodeURIComponent(fig.dataset.src ?? '')
-  const { svg } = await mermaid.render('kb-mermaid-' + index + '-' + Math.random().toString(36).slice(2, 7), source)
-  const box = document.createElement('div')
-  box.className = 'kb-mermaid-svg'
-  box.innerHTML = svg
-  fig.querySelector('pre')?.remove()
-  fig.appendChild(box)
+    const source = decodeURIComponent(fig.dataset.src ?? '')
+    const { svg } = await mermaid.render('kb-mermaid-' + ++diagramId, source)
+    if (!isCurrent()) return
+    const box = document.createElement('div')
+    box.className = 'kb-mermaid-svg'
+    box.innerHTML = svg
+    const previous = fig.querySelector('.kb-mermaid-svg, pre')
+    if (previous) previous.replaceWith(box)
+    else fig.appendChild(box)
+  }).catch((error) => {
+    console.warn('diagram failed to render', error)
+  })
 }
 
 export function mountCode(root: HTMLElement): () => void {
@@ -208,40 +187,38 @@ export function mountCode(root: HTMLElement): () => void {
   }))
   let disposed = false
   let revision = 0
+  let diagramRevision = 0
+  let previousDark: boolean | undefined
+  let selected: Palette = DEFAULT_PALETTE
+  const darkMedia = matchMedia(DARK_QUERY)
+  const effectiveTheme = (dark: boolean) => dark ? selected : PALETTES[selected].light
 
   wireCopy(root)
   try {
     const saved = localStorage.getItem(THEME_KEY)
-    if (isSnippetTheme(saved)) selectedTheme = saved
+    if (isPalette(saved)) selected = saved
   } catch {
     // Keep the in-memory choice when browser storage is unavailable.
   }
 
-  const picker = createThemePicker((theme) => {
-    selectedTheme = theme
+  const picker = createThemePicker(selected, (theme) => {
+    selected = theme
     try {
       localStorage.setItem(THEME_KEY, theme)
     } catch {
       // The selection still applies for the current session.
     }
-    void applyTheme(theme)
+    refreshAppearance()
   })
   if (figures.some((fig) => fig.dataset.kind !== 'mermaid')) {
     root.appendChild(picker.menu)
     cleanups.push(() => picker.menu.remove())
   }
 
-  for (const [index, fig] of figures.entries()) {
+  for (const fig of figures) {
     const kind = fig.dataset.kind
-    if (kind === 'mermaid') {
-      if (fig.dataset.mounted !== '1') {
-        fig.dataset.mounted = '1'
-        void renderMermaid(fig, index).catch((error) => {
-          delete fig.dataset.mounted
-          console.warn('diagram failed, keeping the source', error)
-        })
-      }
-    } else if (kind === 'diff') {
+    if (kind === 'mermaid') continue
+    if (kind === 'diff') {
       void import('@pierre/diffs').then(({ FileDiff, parseDiffFromFile }) => {
         if (disposed) return
         const host = document.createElement('diffs-container')
@@ -249,7 +226,7 @@ export function mountCode(root: HTMLElement): () => void {
         const lang = (fig.dataset.lang || undefined) as Lang
         const trigger = picker.trigger()
         const options = {
-          theme: selectedTheme, diffStyle: 'split', overflow: 'wrap',
+          theme: effectiveTheme(previousDark ?? darkMedia.matches), diffStyle: 'split', overflow: 'wrap',
           renderHeaderMetadata: () => trigger,
         } as const
         const view = new FileDiff(options)
@@ -291,7 +268,6 @@ export function mountCode(root: HTMLElement): () => void {
   }
 
   async function applyTheme(theme: SnippetTheme) {
-    root.style.setProperty('--kb-inline-accent', SNIPPET_THEMES[theme].colors[1])
     const currentRevision = ++revision
     const isCurrent = () => !disposed && currentRevision === revision
     try {
@@ -300,8 +276,9 @@ export function mountCode(root: HTMLElement): () => void {
       if (!isCurrent()) return
       await Promise.all(codeBlocks.map(async ({ code, text, lang }) => {
         await highlight(shiki, code, text, lang, theme, isCurrent)
-        if (!isCurrent() || code.hasAttribute('data-code-lang')) return
-        const pre = code.parentElement!
+        if (!isCurrent()) return
+        const pre = code.closest('pre')
+        if (!pre) return
         const background = palette.bg ?? palette.colors?.['editor.background']
         const foreground = palette.fg ?? palette.colors?.['editor.foreground']
         if (background) pre.style.setProperty('--kb-snippet-bg', background)
@@ -316,11 +293,31 @@ export function mountCode(root: HTMLElement): () => void {
     }
   }
 
-  root.style.setProperty('--kb-inline-accent', SNIPPET_THEMES[selectedTheme].colors[1])
-  if (codeBlocks.length || picker.menu.isConnected) void applyTheme(selectedTheme)
+  function refreshAppearance() {
+    const { mode } = readAppearance()
+    const dark = mode === 'dark' || (mode === 'system' && darkMedia.matches)
+    if (dark !== previousDark) {
+      previousDark = dark
+      const current = ++diagramRevision
+      for (const fig of figures) {
+        if (fig.dataset.kind === 'mermaid') renderMermaid(fig, dark, () => !disposed && current === diagramRevision)
+      }
+    }
+    const theme = effectiveTheme(dark)
+    if (theme === appliedTheme) return
+    appliedTheme = theme
+    if (codeBlocks.length || picker.menu.isConnected) void applyTheme(theme)
+  }
+
+  let appliedTheme: SnippetTheme | undefined
+  refreshAppearance()
+  window.addEventListener(APPEARANCE_CHANGE, refreshAppearance)
+  darkMedia.addEventListener('change', refreshAppearance)
 
   return () => {
     disposed = true
+    window.removeEventListener(APPEARANCE_CHANGE, refreshAppearance)
+    darkMedia.removeEventListener('change', refreshAppearance)
     for (const cleanup of cleanups) cleanup()
   }
 }

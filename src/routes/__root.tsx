@@ -3,6 +3,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/solid-r
 import type { JSX } from '@solidjs/web'
 import { NotFound } from '~/components/NotFound'
 import { Shell } from '~/components/Shell'
+import { APPEARANCE_INIT } from '~/lib/appearance'
 import { SIDEBAR_INIT } from '~/lib/ui'
 import appCss from '~/styles/app.css?url'
 
@@ -41,8 +42,9 @@ function RootLayout() {
 
 function RootDocument(props: { children: JSX.Element }) {
   return (
-    <html lang="en" class="dark">
+    <html lang="en">
       <head>
+        <script innerHTML={APPEARANCE_INIT} />
         <HeadContent />
       </head>
       <body>

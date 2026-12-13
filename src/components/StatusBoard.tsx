@@ -38,7 +38,7 @@ export function StatusBoard() {
             .
           </p>
           <p class="text-sm text-zinc-300">
-            <span class="text-lg font-semibold text-white">{mergedCount()}</span> of {shipped.length} stacks merged
+            <span class="text-lg font-semibold text-zinc-100">{mergedCount()}</span> of {shipped.length} stacks merged
           </p>
         </div>
         <div class="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-zinc-800">
@@ -72,7 +72,7 @@ export function StatusBoard() {
                   <span class={'h-2 w-2 rounded-full ' + st.dot} />
                   {st.label}
                 </span>
-                <span class="mt-1 block text-2xl font-semibold text-white">{count(st.id)}</span>
+                <span class="mt-1 block text-2xl font-semibold text-zinc-100">{count(st.id)}</span>
               </button>
             )}
           </For>
@@ -93,7 +93,7 @@ export function StatusBoard() {
               <button
                 type="button"
                 onClick={() => setView(v)}
-                class={'rounded-md px-3 py-1 capitalize ' + (view() === v ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-zinc-200')}
+                class={'rounded-md px-3 py-1 capitalize ' + (view() === v ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-400 hover:text-zinc-200')}
               >
                 {v}
               </button>
@@ -118,7 +118,7 @@ export function StatusBoard() {
                 setFilter('all')
                 setQuery('')
               }}
-              class="rounded-lg px-2 py-1.5 text-sm text-zinc-400 hover:text-white"
+              class="rounded-lg px-2 py-1.5 text-sm text-zinc-400 hover:text-zinc-100"
             >
               Clear
             </button>
@@ -167,7 +167,7 @@ export function StatusBoard() {
       </Show>
 
       <section>
-        <h2 class="border-b border-zinc-800 pb-2 text-xl font-semibold text-white">Next</h2>
+        <h2 class="border-b border-zinc-800 pb-2 text-xl font-semibold text-zinc-100">Next</h2>
         <ol class="mt-4 space-y-3">
           <For each={NEXT}>
             {(step, i) => (

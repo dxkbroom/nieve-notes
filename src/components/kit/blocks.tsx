@@ -118,7 +118,7 @@ export function Entry(props: { date: string; title: string; open?: boolean; chil
       <span class="absolute top-2 -left-[5px] h-2.5 w-2.5 rounded-full bg-sky-400 ring-4 ring-zinc-950" />
       <summary class="flex cursor-pointer list-none items-baseline gap-3 marker:content-none">
         <span class="shrink-0 font-mono text-xs text-zinc-500">{props.date}</span>
-        <span class="min-w-0 flex-1 font-medium text-zinc-100 group-hover:text-white">{props.title}</span>
+        <span class="min-w-0 flex-1 font-medium text-zinc-100 group-hover:text-zinc-100">{props.title}</span>
         <span class="text-zinc-600 transition-transform group-open:rotate-90">›</span>
       </summary>
       <div class="kb-prose kb-prose-tight mt-2 space-y-2 rounded-xl border border-zinc-800 bg-zinc-900/40 px-4 py-3 text-sm">{props.children}</div>

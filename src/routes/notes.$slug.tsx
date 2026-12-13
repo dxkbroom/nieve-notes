@@ -30,7 +30,7 @@ function NotePage() {
       <div class={'min-w-0 flex-1 ' + (wide() ? '' : 'kb-col max-w-3xl')}>
         <Breadcrumbs note={note()} />
         <header class="mt-5 border-b border-zinc-800 pb-6">
-          <h1 class="text-3xl leading-tight font-semibold tracking-tight text-white">{note().title}</h1>
+          <h1 class="text-3xl leading-tight font-semibold tracking-tight text-zinc-100">{note().title}</h1>
           <Show when={note().summary}>
             <p class="mt-3 text-lg leading-relaxed text-zinc-400">{note().summary}</p>
           </Show>

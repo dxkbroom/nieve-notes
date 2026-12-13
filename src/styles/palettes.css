@@ -1,0 +1,124 @@
+/* Each palette supplies its day and night surfaces, inks, and accents. */
+:root,
+[data-palette='catppuccin-mocha'] {
+  --kb-base: light-dark(#eff1f5, #1e1e2e);
+  --kb-panel: light-dark(#e6e9ef, #181825);
+  --kb-heading: light-dark(#303446, #e5e9ff);
+  --kb-text: light-dark(#4c4f69, #cdd6f4);
+  --kb-muted: light-dark(#60647d, #a6adc8);
+  --kb-accent: light-dark(#175ab6, #89b4fa);
+  --kb-violet: light-dark(#7524bb, #cba6f7);
+  --kb-green: light-dark(#317127, #a6e3a1);
+  --kb-amber: light-dark(#885000, #f9e2af);
+  --kb-red: light-dark(#aa204e, #f38ba8);
+}
+
+[data-palette='tokyo-night'] {
+  --kb-base: light-dark(#e6e7ed, #1a1b26);
+  --kb-panel: light-dark(#dce0e9, #16161e);
+  --kb-heading: light-dark(#24283b, #e0e6ff);
+  --kb-text: light-dark(#343b58, #c0caf5);
+  --kb-muted: light-dark(#505879, #a9b1d6);
+  --kb-accent: light-dark(#2959aa, #7aa2f7);
+  --kb-violet: light-dark(#65359d, #bb9af7);
+  --kb-green: light-dark(#426222, #9ece6a);
+  --kb-amber: light-dark(#825016, #e0af68);
+  --kb-red: light-dark(#a32945, #f7768e);
+}
+
+[data-palette='kanagawa-wave'] {
+  --kb-base: light-dark(#f2ecdc, #1f1f28);
+  --kb-panel: light-dark(#e7dba0, #16161d);
+  --kb-heading: light-dark(#322f28, #f0e7cb);
+  --kb-text: light-dark(#434038, #dcd7ba);
+  --kb-muted: light-dark(#635c4b, #b5ae93);
+  --kb-accent: light-dark(#31578b, #7e9cd8);
+  --kb-violet: light-dark(#654485, #b8a1d4);
+  --kb-green: light-dark(#426220, #98bb6c);
+  --kb-amber: light-dark(#845218, #e6c384);
+  --kb-red: light-dark(#9b3148, #e092a0);
+}
+
+[data-palette='gruvbox-dark-medium'] {
+  --kb-base: light-dark(#fbf1c7, #282828);
+  --kb-panel: light-dark(#f2e5bc, #1d2021);
+  --kb-heading: light-dark(#282828, #fbf1c7);
+  --kb-text: light-dark(#3c3836, #ebdbb2);
+  --kb-muted: light-dark(#665346, #bdae93);
+  --kb-accent: light-dark(#076678, #83a598);
+  --kb-violet: light-dark(#8f3f71, #d3869b);
+  --kb-green: light-dark(#526000, #b8bb26);
+  --kb-amber: light-dark(#805100, #fabd2f);
+  --kb-red: light-dark(#9d0006, #fb827b);
+}
+
+[data-palette='everforest-dark'] {
+  --kb-base: light-dark(#fdf6e3, #2d353b);
+  --kb-panel: light-dark(#efebd4, #232a2e);
+  --kb-heading: light-dark(#303c42, #f3e9ce);
+  --kb-text: light-dark(#414c52, #d3c6aa);
+  --kb-muted: light-dark(#576259, #b1b7a4);
+  --kb-accent: light-dark(#276460, #7fbbb3);
+  --kb-violet: light-dark(#8c486e, #d699b6);
+  --kb-green: light-dark(#4b681e, #a7c080);
+  --kb-amber: light-dark(#805215, #dbbc7f);
+  --kb-red: light-dark(#a13146, #e67e80);
+}
+
+/* Keep the existing utility scales responsive to the selected palette. */
+@theme {
+  --color-zinc-950: var(--kb-base);
+  --color-zinc-900: var(--kb-panel);
+  --color-zinc-800: color-mix(in srgb, var(--kb-base) 87%, var(--kb-text));
+  --color-zinc-700: color-mix(in srgb, var(--kb-base) 76%, var(--kb-text));
+  --color-zinc-600: var(--kb-muted);
+  --color-zinc-500: var(--kb-muted);
+  --color-zinc-400: var(--kb-muted);
+  --color-zinc-300: var(--kb-text);
+  --color-zinc-200: var(--kb-text);
+  --color-zinc-100: var(--kb-heading);
+
+  --color-sky-200: var(--kb-accent);
+  --color-sky-300: var(--kb-accent);
+  --color-sky-400: var(--kb-accent);
+  --color-sky-500: var(--kb-accent);
+  --color-sky-600: var(--kb-accent);
+  --color-sky-700: var(--kb-accent);
+  --color-sky-900: color-mix(in srgb, var(--kb-base) 57%, var(--kb-accent));
+  --color-sky-950: color-mix(in srgb, var(--kb-base) 77%, var(--kb-accent));
+  --color-violet-100: var(--kb-violet);
+  --color-violet-300: var(--kb-violet);
+  --color-violet-400: var(--kb-violet);
+  --color-violet-500: var(--kb-violet);
+  --color-violet-900: color-mix(in srgb, var(--kb-base) 55%, var(--kb-violet));
+  --color-violet-950: color-mix(in srgb, var(--kb-base) 77%, var(--kb-violet));
+  --color-emerald-300: var(--kb-green);
+  --color-emerald-400: var(--kb-green);
+  --color-emerald-500: var(--kb-green);
+  --color-emerald-900: color-mix(in srgb, var(--kb-base) 55%, var(--kb-green));
+  --color-emerald-950: color-mix(in srgb, var(--kb-base) 77%, var(--kb-green));
+  --color-amber-200: var(--kb-amber);
+  --color-amber-300: var(--kb-amber);
+  --color-amber-400: var(--kb-amber);
+  --color-amber-500: var(--kb-amber);
+  --color-amber-600: var(--kb-amber);
+  --color-amber-900: color-mix(in srgb, var(--kb-base) 55%, var(--kb-amber));
+  --color-amber-950: color-mix(in srgb, var(--kb-base) 77%, var(--kb-amber));
+  --color-rose-300: var(--kb-red);
+  --color-rose-400: var(--kb-red);
+  --color-rose-500: var(--kb-red);
+  --color-rose-900: color-mix(in srgb, var(--kb-base) 55%, var(--kb-red));
+  --color-rose-950: color-mix(in srgb, var(--kb-base) 77%, var(--kb-red));
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+
+:root[data-mode='dark'] {
+  color-scheme: dark;
+}
