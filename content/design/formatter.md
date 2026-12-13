@@ -76,7 +76,7 @@ are style, and style is fixed.
 
 **Calls and signatures break one item per line, with a trailing comma, when they don't fit:**
 
-```compare old=before.nv new=after.nv lang=nieve
+```diff old=before.nv new=after.nv lang=nieve
 pub function main(_ service: Service, environment: Environment = .Dev, dry_run: Bool = false, verbose: Int = 0) throws DeployError {
     Cmd "kubectl rollout restart deploy/\(service)".check();
 }
