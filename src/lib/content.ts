@@ -1,8 +1,8 @@
-import { Marked, type MarkedExtension, type Tokens } from 'marked'
+import { Marked, Renderer, type MarkedExtension, type Tokens } from 'marked'
 import type { Component } from 'solid-js'
 import mdxSources from 'virtual:mdx-sources'
 import { slugify } from './slug'
-import { figureHtml, figureOf } from './code-figure'
+import { figureHtml, figureOf, inlineSnippet } from './code-figure'
 import { REPO } from './status-data'
 import { sourceCitationHtml, sourcePreview } from './source-citation'
 
@@ -146,6 +146,14 @@ function commonRenderer(dir: string): RendererSet {
     code(token) {
       return codePlaceholder(token)
     },
+    table(token) {
+      return '<div class="kb-table-scroll">' + Renderer.prototype.table.call(this, token) + '</div>'
+    },
+    codespan({ text }) {
+      const snippet = inlineSnippet(text)
+      if (!snippet) return false
+      return '<code data-code-lang="' + snippet.lang + '">' + escapeHtml(snippet.text) + '</code>'
+    },
     link(token) {
       const inner = this.parser.parseInline(token.tokens)
       const { href, external } = resolveHref(token.href, dir)
@@ -194,6 +202,7 @@ function linkRefs(html: string, revision?: string): string {
   let a = 0
   let pre = 0
   let head = 0
+  let typedCode = false
   for (let i = 0; i < toks.length; i++) {
     const t = toks[i]
     if (t[0] === '<') {
@@ -201,6 +210,7 @@ function linkRefs(html: string, revision?: string): string {
       if (m) {
         const d = m[1] ? -1 : 1
         const name = m[2].toLowerCase()
+        if (name === 'code' && (d === -1 || t.startsWith('<code data-code-lang='))) typedCode = d === 1
         if (name === 'a') a += d
         else if (name === 'pre' || name === 'figure') pre += d
         else if (/^h[1-6]$/.test(name)) head += d
@@ -220,7 +230,7 @@ function linkRefs(html: string, revision?: string): string {
         }
       }
       out.push(t)
-    } else if (a || pre || head) out.push(t)
+    } else if (a || pre || head || typedCode) out.push(t)
     else
       out.push(
         t.replace(

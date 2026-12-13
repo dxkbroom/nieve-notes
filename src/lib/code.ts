@@ -119,8 +119,12 @@ async function highlight(
   }
   if (!isCurrent()) return
   const doc = new DOMParser().parseFromString(html, 'text/html')
-  const fresh = doc.querySelector('code')
+  const fresh = doc.querySelector(code.hasAttribute('data-code-lang') ? 'code > .line' : 'code')
   if (!fresh) return
+  if (code.hasAttribute('data-code-lang')) {
+    code.innerHTML = fresh.innerHTML
+    return
+  }
   // Shiki puts a newline text node between its .line spans. The spans are display:block and the
   // code is white-space: pre-wrap, so those newlines would each render as an extra blank line.
   for (const node of Array.from(fresh.childNodes)) {
@@ -199,7 +203,9 @@ export function mountCode(root: HTMLElement): () => void {
   const figures = Array.from(root.querySelectorAll<HTMLElement>('figure.kb-code, figure.kb-compare'))
   const cleanups: (() => void)[] = []
   const diffUpdates: ((theme: SnippetTheme) => void)[] = []
-  const codeBlocks: { code: HTMLElement; text: string; lang: string }[] = []
+  const codeBlocks = Array.from(root.querySelectorAll<HTMLElement>('code[data-code-lang]'), (code) => ({
+    code, text: code.textContent ?? '', lang: code.dataset.codeLang ?? 'text',
+  }))
   let disposed = false
   let revision = 0
 
@@ -285,6 +291,7 @@ export function mountCode(root: HTMLElement): () => void {
   }
 
   async function applyTheme(theme: SnippetTheme) {
+    root.style.setProperty('--kb-inline-accent', SNIPPET_THEMES[theme].colors[1])
     const currentRevision = ++revision
     const isCurrent = () => !disposed && currentRevision === revision
     try {
@@ -293,7 +300,7 @@ export function mountCode(root: HTMLElement): () => void {
       if (!isCurrent()) return
       await Promise.all(codeBlocks.map(async ({ code, text, lang }) => {
         await highlight(shiki, code, text, lang, theme, isCurrent)
-        if (!isCurrent()) return
+        if (!isCurrent() || code.hasAttribute('data-code-lang')) return
         const pre = code.parentElement!
         const background = palette.bg ?? palette.colors?.['editor.background']
         const foreground = palette.fg ?? palette.colors?.['editor.foreground']
@@ -309,7 +316,8 @@ export function mountCode(root: HTMLElement): () => void {
     }
   }
 
-  if (picker.menu.isConnected) void applyTheme(selectedTheme)
+  root.style.setProperty('--kb-inline-accent', SNIPPET_THEMES[selectedTheme].colors[1])
+  if (codeBlocks.length || picker.menu.isConnected) void applyTheme(selectedTheme)
 
   return () => {
     disposed = true

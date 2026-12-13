@@ -67,14 +67,14 @@ function fetch_all(_ urls: Vec<Url>) -> Vec<Response> throws HttpError {
 
 | Operation | Signature sketch | Notes |
 | --- | --- | --- |
-| `tasks { }` | `<T, effect E>(body: function() -> T effects E) -> T effects E` | waits for every child; a child failure cancels the siblings and the body, then rethrows |
-| `supervised { }` | same | children fail independently; unhandled failures go to the scope's failure handler |
-| `spawn { }` | `<T, effect E>(body: function() -> T effects E) -> Task<T, E>`, `requires task_scope` | one verb: `Task<Unit, E>` is fire-and-own, any other `T` is a value to `await`; `t.await() -> T effects suspend throws E` |
-| `task.join()`, `task.cancel()` | | `join` never throws the child's error; the scope does |
-| `with_timeout(d) { }` | `-> T throws Timeout \| E` | cancels the body at the deadline; one canonical form (use `try` for an `Option`) |
-| `yield_now()` | | gives other ready tasks a turn |
-| `completable<T, E>()` | `-> Task<T, E>` plus `complete`/`fail` | bridges callbacks; first writer wins (luastd roadmap) |
-| `mutex()`, `semaphore(n)` | | `m.with_lock { }`, `s.with_permit { }` |
+| `{nieve} tasks { }` | `{nieve} <T, effect E>(body: function() -> T effects E) -> T effects E` | waits for every child; a child failure cancels the siblings and the body, then rethrows |
+| `{nieve} supervised { }` | same | children fail independently; unhandled failures go to the scope's failure handler |
+| `{nieve} spawn { }` | `{nieve} <T, effect E>(body: function() -> T effects E) -> Task<T, E>`, `{nieve} requires task_scope` | one verb: `{nieve} Task<Unit, E>` is fire-and-own, any other `{nieve} T` is a value to `{nieve} await`; `{nieve} t.await() -> T effects suspend throws E` |
+| `{nieve} task.join()`, `{nieve} task.cancel()` | | `{nieve} join` never throws the child's error; the scope does |
+| `{nieve} with_timeout(d) { }` | `{nieve} -> T throws Timeout \| E` | cancels the body at the deadline; one canonical form (use `{nieve} try` for an `{nieve} Option`) |
+| `{nieve} yield_now()` | | gives other ready tasks a turn |
+| `{nieve} completable<T, E>()` | `{nieve} -> Task<T, E>` plus `{nieve} complete`/`{nieve} fail` | bridges callbacks; first writer wins (luastd roadmap) |
+| `{nieve} mutex()`, `{nieve} semaphore(n)` | | `{nieve} m.with_lock { }`, `{nieve} s.with_permit { }` |
 
 **Child effects belong to the scope.** Because `spawn` requires `task_scope`, a
 child's typed errors are pending effects of the nearest scope, not of the call that spawned it.
@@ -249,17 +249,17 @@ loop:
 
 | luastd (Lua) | Nieve |
 | --- | --- |
-| `async.scope(fn)` | `tasks { }` |
-| `async.supervisor_scope(fn)` | `supervised { }` |
-| `async.launch(fn)`, `async.async(fn)` | `spawn { }` (a `Task<Unit, E>` or a `Task<T, E>`) |
-| `async.await(d)`, `async.try_await(d)` | `t.await()`, `try { t.await() }` |
-| `async.finally(body, cleanup)` | `defer { }` |
-| cancellation-aware `pcall` | `try` never sees cancellation |
-| `async.channel(cap, overflow)` | `channel<T>(capacity:, overflow:)` |
-| `ch:each(fn)` vs `ch:iter()` | `for v in ch` (always cancels on early exit) |
-| `async.select(...)` | `select([...])` |
-| `flow.new(body)`, `flow.from_callback` | `flow { emit -> }`, host streams |
-| `with_timeout_or_null` | `try { with_timeout(d) { } }` |
+| `{lua} async.scope(fn)` | `{nieve} tasks { }` |
+| `{lua} async.supervisor_scope(fn)` | `{nieve} supervised { }` |
+| `{lua} async.launch(fn)`, `{lua} async.async(fn)` | `{nieve} spawn { }` (a `{nieve} Task<Unit, E>` or a `{nieve} Task<T, E>`) |
+| `{lua} async.await(d)`, `{lua} async.try_await(d)` | `{nieve} t.await()`, `{nieve} try { t.await() }` |
+| `{lua} async.finally(body, cleanup)` | `{nieve} defer { }` |
+| cancellation-aware `{lua} pcall` | `{nieve} try` never sees cancellation |
+| `{lua} async.channel(cap, overflow)` | `{nieve} channel<T>(capacity:, overflow:)` |
+| `{lua} ch:each(fn)` vs `{lua} ch:iter()` | `{nieve} for v in ch` (always cancels on early exit) |
+| `{lua} async.select(...)` | `{nieve} select([...])` |
+| `{lua} flow.new(body)`, `{lua} flow.from_callback` | `{nieve} flow { emit -> }`, host streams |
+| `{lua} with_timeout_or_null` | `{nieve} try { with_timeout(d) { } }` |
 
 The Lua port of the kotlinx test inventory is the natural conformance suite: translate the luastd
 specs to Nieve once the runtime runs.

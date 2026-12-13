@@ -56,6 +56,10 @@ second snippet
 Use `title=name.ext` on a normal fence to set the file name shown in the header.
 Nieve fences (`nieve`) are highlighted as Rust until Nieve has a grammar the highlighter knows.
 
+For inline syntax highlighting in Markdown or MDX, put a language hint inside the backticks, as in
+`` `{lua} async.scope(fn)` `` or `` `{nieve} tasks { }` ``. The hint is hidden in the rendered note.
+These spans follow the code theme and use the same language aliases as fenced snippets.
+
 ### Source citations
 
 Markdown and MDX both support Nieve citations. Set `nieve_revision` in frontmatter to the full

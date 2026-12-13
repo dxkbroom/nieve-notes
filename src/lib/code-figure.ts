@@ -22,6 +22,12 @@ const LANG_LABEL: Record<string, string> = {
 
 export const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** An optional language hint at the beginning of a Markdown code span. */
+export function inlineSnippet(text: string) {
+  const match = /^\{([a-z][\w+-]*)\} (\S.*)$/i.exec(text)
+  if (match) return { lang: match[1].toLowerCase(), text: match[2] }
+}
+
 const extOf = (name: string) => (/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? '').toLowerCase()
 
 /** The language a pane is written in: the fence's lang, or the file extension when the fence names none. */

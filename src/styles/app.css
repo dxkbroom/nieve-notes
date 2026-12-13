@@ -64,7 +64,13 @@ html {
   }
   .kb-prose :not(pre) > code {
     overflow-wrap: anywhere;
-    @apply rounded bg-zinc-800/80 px-1.5 py-0.5 text-[0.85em] text-zinc-100;
+    box-decoration-break: clone;
+    padding: 0.06em 0.32em;
+    border: 1px solid color-mix(in srgb, var(--kb-inline-accent, #cba6f7) 19%, transparent);
+    border-radius: 0.3em;
+    background: color-mix(in srgb, var(--kb-inline-accent, #cba6f7) 8%, transparent);
+    color: var(--kb-inline-accent, #cba6f7);
+    font-size: 0.9em;
   }
   .kb-prose table {
     @apply my-6 w-full border-collapse text-sm;
@@ -193,6 +199,16 @@ html {
   /* Plain markdown tables: softer rows, a rounded frame. */
   .kb-prose table {
     @apply rounded-xl border border-zinc-800;
+  }
+  .kb-prose .kb-table-scroll {
+    @apply my-6 overflow-x-auto rounded-xl border border-zinc-800;
+  }
+  .kb-prose .kb-table-scroll > table {
+    display: table;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
   }
   .kb-prose thead th {
     @apply bg-zinc-900/80 text-xs tracking-wide text-zinc-400 uppercase;
@@ -547,13 +563,18 @@ html[data-sidebar='collapsed'] .kb-compare {
 }
 
 /* Citation chips such as architecture.md:10-11 stay on one line inside table cells. */
-.kb-prose td code,
-.kb-prose th code {
+.kb-prose code.kb-cite {
   white-space: nowrap;
 }
 /* Narrow screens: a table with citation chips becomes stacked rows, one card per row, */
 /* so the chips keep their full text instead of being squeezed or clipped. */
 @media (max-width: 640px) {
+  .kb-prose .kb-table-scroll:has(> .kb-cite-table) {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .kb-prose .kb-table-scroll > table.kb-cite-table,
   .kb-prose table.kb-cite-table,
   .kb-prose table.kb-cite-table tbody {
     display: block;

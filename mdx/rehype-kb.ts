@@ -4,7 +4,7 @@
  *  - turns fenced code into the figure placeholders that lib/code.ts mounts as diff views,
  *  - links PR numbers (#162) and commit hashes in code spans to GitHub.
  */
-import { figureHtml, figureOf, hastFromHtml } from '../src/lib/code-figure'
+import { figureHtml, figureOf, hastFromHtml, inlineSnippet } from '../src/lib/code-figure'
 
 import { sourceCitationHtml, sourcePreview } from '../src/lib/source-citation'
 import { REPO } from '../src/lib/status-data'
@@ -90,6 +90,11 @@ export default function rehypeKb() {
           next.push(...(codeFigure(child.children[0], revision).children ?? []))
           continue
         }
+        if (tag === 'table') {
+          walk(child, skip)
+          next.push({ type: 'element', tagName: 'div', properties: { className: ['kb-table-scroll'] }, children: [child] })
+          continue
+        }
         if (tag && /^h[1-6]$/.test(tag)) {
           const depth = Number(tag[1])
           if (depth === 1 && !seenTitle) {
@@ -104,6 +109,15 @@ export default function rehypeKb() {
           child.children = [{ type: 'element', tagName: 'a', properties: { className: ['kb-anchor'], href: '#' + id }, children: child.children ?? [] }]
           next.push(child)
           continue
+        }
+        if (tag === 'code') {
+          const snippet = inlineSnippet(textOf(child))
+          if (snippet) {
+            child.properties = { ...child.properties, 'data-code-lang': snippet.lang }
+            child.children = [{ type: 'text', value: snippet.text }]
+            next.push(child)
+            continue
+          }
         }
         if (tag === 'code' && !skip && child.children?.length === 1 && child.children[0].type === 'text') {
           const value = child.children[0].value ?? ''
