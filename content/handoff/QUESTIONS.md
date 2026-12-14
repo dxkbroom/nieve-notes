@@ -78,3 +78,17 @@ confirmed that the VM completes the empty line stream, while the tree runtime st
 `open_lines`.
 
 Decision, Dec 13. The user accepted the documented embedding differences for phase 4.
+
+Phase 6 follow-up, Dec 14. `load_config` and `count_lines` have passing embedding
+execution tests. The `routes` entry has the same pre-execution failure in the original
+comparison. Its deferred cleanup and other unsupported runtime forms remain outside
+that comparison.
+
+## 018 Compile-time analysis performance
+
+The first paired run measured 329.90 ms before the compiler cutover and 398.97 ms after it
+for the 8,000-function cold check. The existing absolute guard rejected both runs. The
+separate five-sample plain and interpolation medians were within 3 percent in that pair.
+A later matched CPU-pinned comparison put the corrected head 3.13 percent faster than
+the pre-cutover head, within the relative budget. The absolute guard remains open. See
+[the task report](reports/018-remove-tree-interpreter.md).

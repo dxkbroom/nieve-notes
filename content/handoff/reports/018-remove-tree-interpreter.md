@@ -2,9 +2,10 @@
 
 ## Result
 
-In progress. The runtime cutover through `vm/19` passed its gates. The owner also approved
-moving compile-time execution onto FuseVM in this stack. Phase 6 has a shared formatter test
-and a cycle-free VM boundary. Its first compile-time VM path is under verification.
+In progress. The runtime cutover through `vm/19` passed its gates. Phase 6 switches the checker
+to FuseVM and removes compiler tree execution. The draft stack runs both requested host examples
+through the public embedding API. Workspace and performance gates are pending on the restacked
+heads.
 
 ## Changes
 
@@ -33,6 +34,49 @@ and a cycle-free VM boundary. Its first compile-time VM path is under verificati
 - `vm/22-comptime-vm-formatter`, `64a098a`,
   [draft #230](https://github.com/dxkbroom/nieve/pull/230). Projects the first verified attribute
   programs through HIR, Nieve IR, and FuseVM.
+- `vm/23-comptime-call-site-defaults`, `106c1b1`,
+  [draft #231](https://github.com/dxkbroom/nieve/pull/231). Checks a runtime-only default at
+  omission.
+- `vm/24-comptime-local-helpers`, `6238321`,
+  [draft #232](https://github.com/dxkbroom/nieve/pull/232). Allows checked same-package helpers.
+- `vm/25-comptime-closed-values`, `c7b6831`,
+  [draft #233](https://github.com/dxkbroom/nieve/pull/233). Projects scalar and aggregate values.
+- `vm/26-comptime-snapshot-queries`, `fbbfa6d`,
+  [draft #234](https://github.com/dxkbroom/nieve/pull/234). Gives compiler VM runs tracked resource
+  and reflection queries without runtime host authority.
+- `vm/27-comptime-call-execution`, `6e463c9`,
+  [draft #235](https://github.com/dxkbroom/nieve/pull/235). Projects typed patterns, defaults and
+  local write-back.
+- `vm/28-comptime-source-diagnostics`, `00cc18f`,
+  [draft #236](https://github.com/dxkbroom/nieve/pull/236). Preserves query error kinds and guest
+  spans. Eight direct VM tests, formatting and strict workspace Clippy passed.
+- `vm/29-comptime-parity`, `13e9adf`, [draft #237](https://github.com/dxkbroom/nieve/pull/237).
+  Projects caller-relative compiler errors and tests the actual host iterator example through
+  the embedding API.
+- `vm/30-comptime-helper-defaults`, `fbf5350`,
+  [draft #238](https://github.com/dxkbroom/nieve/pull/238). Extends caller-phase default checking
+  to verified ordinary functions.
+- `vm/31-comptime-promise-checks`, `556602f`,
+  [draft #239](https://github.com/dxkbroom/nieve/pull/239). Checks marked declarations without a
+  compile-time caller and reports an ineligible reachable helper at the call from the promise.
+- `vm/32-comptime-vm-parity`, `c2ba8f8`,
+  [draft #240](https://github.com/dxkbroom/nieve/pull/240). Preserves wide integers, characters,
+  bytes, arithmetic source spans, and mutable builder fields used during Markdown interpolation.
+- `vm/33-delete-comptime-tree`, `223266a`,
+  [draft #241](https://github.com/dxkbroom/nieve/pull/241). Switches tracked and bootstrap
+  compiler execution to FuseVM and deletes the tree evaluator and duplicate numeric operations.
+- `vm/34-named-function-values`, `4d6543c`,
+  [draft #242](https://github.com/dxkbroom/nieve/pull/242). Runs named function values and
+  the checked callback for `Result.map_err`.
+- `vm/35-try-report-embedding`, `d3f6405`,
+  [draft #243](https://github.com/dxkbroom/nieve/pull/243). Runs `try_report`, report
+  context changes and the checked-in configuration example through the host boundary.
+- `vm/36-materialize-constants`, `d7aafda`,
+  [draft #244](https://github.com/dxkbroom/nieve/pull/244). Materializes nested typed literals
+  and constants. Reports an opaque member by its field path at the runtime reference.
+- `vm/37-compiler-variant-identity`, `de4fb83`,
+  [draft #245](https://github.com/dxkbroom/nieve/pull/245). Keeps enum ownership on compiler
+  queries and matches native checked results and character values in the VM.
 - [Stack #215](https://github.com/dxkbroom/nieve/stack/215), based on `origin/main` at `4f87ee7`.
 - The CLI parity test now uses Cargo's binary for the test build. The VM links reachable bodies by
   checked callable identity and passes exact module, name, kind and overload keys to hosts.
@@ -152,7 +196,8 @@ runners match in text and JSON listing. The base CLI supports JSON with `--list`
 
 The named embedding entries are `count_lines`, `player_joined`, `load`, and `start`. There is VM
 execution coverage for the host iterator and tree/VM parity for repeated embedding calls and
-map round-tripping. Config loading and routes are still check-only in the existing suite.
+map round-tripping. The parity table records the original runtime cutover observations.
+Phase 6 adds embedding execution coverage for config loading and line counting below.
 
 A separate release probe on `859cb98` used deterministic mock hosts with the original scripts.
 The raw results are in `nieve-vm/_gate-018/17-embed-probe.log`.
@@ -253,13 +298,67 @@ expressed with that API.
   diagnostic reporting still use the reference in this slice. The direct VM assertions passed
   for both a builder program and the checked formatter fixture. The fixture test calls the
   VM path directly before and after an unsaved edit, so the reference cannot mask a refusal.
-- The `mise run bench:incremental` comparison is running on immutable 21 and 22 sources.
-  Per-head formatting, Clippy, and workspace gates are also running.
+- The exact 20, 21, and 22 workspace gates passed with 7,970, 7,970, and 7,972 passes
+  respectively, with five ignored on each. Formatting and Clippy passed on all three heads.
+- The call-site test supplies a compile-time value to a marked helper with a host-backed default.
+  Omitting it in an attribute reports the default as runtime-only. Omitting it at runtime calls
+  the host once and returns its value. The package test verifies that a foreign helper needs an
+  explicit promise and may then call a checked ordinary helper from its own package.
+- The direct VM materialization test returned a record containing a map and list, with the
+  original record identity. Compiler snapshot callbacks also passed direct tests for replacing a
+  named resource and renaming a reflected field through an unsaved edit.
+- The eight on-VM analyzer tests passed on 29. The ordinary and marked default cases passed on
+  30. On 31, all 218 analyzer unit tests passed, along with strict workspace Clippy. The promise
+  regression checks both direct host access and an indirect call after an unsaved edit.
+- The 29 comparison of VM and reference outputs found bootstrap literals with no decoder,
+  runtime-only default omissions, and errors reported at a callee span instead of the checked
+  caller span. Those were corrected in the projection. The repeat audit showed no differences
+  in its session corpus pass. The separate detached-file check passed with both invalid
+  examples updated to call a genuinely runtime-only declaration.
+- `Engine::call` ran the checked-in `count_lines.nv` with two host lines and returned 2.
+  The host recorded `open_lines`, then three `next` calls, including the end of the stream.
+- `mise run bench:incremental` on 21 and 22 exited 101 on both heads. The single 8,000-function cold
+  sample was 1,297.72 ms on 21 and 345.48 ms on 22, above the probe's 285 ms guard. The observed
+  query counts matched. Host load differed across runs, so the results do not establish the
+  3% gate. Logs are in `nieve-vm/_gate-018/22-bench-{base,head}.log`.
+- The VM-only session trial recorded 118 passes and four ignored, including the corpus
+  snapshot, unsaved formatter and derive checks. The focused analyzer evaluator suite recorded
+  18 passes, including wide scalar transport, nested loop fuel, depth, throws and arithmetic
+  source spans. The 23 workspace gate recorded 7,973 passes, five ignored and zero failures.
+- The 35 embedding suite passed all 18 tests. The production `load_config.nv` script called
+  `read_file` and `parse_config` in that order. The typed guest throw test also passed through
+  `try_report`, `map_err`, `change_context` and rethrow. Host callback errors still use the existing
+  `RunError::Host` contract.
+- The first full CLI check of the VM cutover found a Markdown interpolation regression when a
+  mutating builder was stored in a field. The fix went into 32 and the checked-in interpolation
+  example passed. A build whose bundled paths came from a different worktree failed the checkout
+  trust test. The restacked head is being rebuilt in an isolated target directory.
+- The first 31-to-33 pair measured 329.90 ms and 398.97 ms for the 8,000-function cold check.
+  Both exited 101 against the probe's approximately 286 ms guard. The separate interpolation
+  probe measured plain medians of 287.97 ms and 290.39 ms and interpolated medians of 1,386.18 ms
+  and 1,376.95 ms. This pair does not establish the 3 percent gate. See
+  `nieve-vm/_gate-018/33-bench-{base,head}.log`.
+- On 37, all 12 focused VM tests passed. The full workspace formatting and strict Clippy
+  commands exited zero. The corrected head recorded 41 CLI, 222 analyzer, and 20 embedding
+  passes, plus two golden passes and one opt-in fuel golden. Direct CLI checks accepted
+  the Markdown interpolation example, ran the
+  shared formatter with output `[old][number]`, and ran the parser test example with four
+  passes and two declared skips.
+- A supplemental CPU-pinned comparison took 14 cold-check samples per revision, alternating
+  seven-sample batches on CPU 15. The corrected head `de4fb83` had a 341.23 ms median versus
+  352.25 ms on the pre-cutover `556602f`, a 3.13 percent improvement. The two head batch medians
+  changed by minus 2.64 and plus 0.89 percent against the respective base batches. This comparison
+  meets the relative 3 percent budget. The official command's absolute guard remains unverified
+  on the corrected head. Logs are in `nieve-vm/_gate-018/018-paired-confirm-{base,final}.log`.
+- The code guard for `struct Evaluator`, `evaluate_with_programs`, `--tree`, `--vm`,
+  `run_tree`, and `run_vm` returned no matches in production crates or CLI sources. The
+  compile-time cutover commit removed 756 lines and added 13. It retained the checked expression
+  projection, snapshot queries, diagnostics, and shared pure operations.
 - Full runtime removal gates on drafts 225 through 227 each recorded 7,969 passes and five
   ignored, with no failures. The ignored fuel golden also passed in the separate release run.
 
 ## Next
 
-Finish the formatter and boundary gates. Migrate remaining compile-time callers, then remove
-the reference evaluator once phase-specific behavior and diagnostics match. Resolve the
-embedding differences and measure the analysis change against the 3% budget.
+Finish the gates on the restacked draft heads and verify the analysis performance budget.
+The route inventory entry still needs the deferred and other runtime forms listed in its parity
+notes. The two embedding differences requested for `load_config` and `count_lines` are resolved.

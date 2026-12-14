@@ -324,3 +324,8 @@
   `62a3097` passed with 7,974 tests and four ignored. Exact-head debug checks continue.
   The benchmark questions are open in `QUESTIONS.md`, and phase 4 awaits planner acceptance.
   Details are in [the task report](reports/018-remove-tree-interpreter.md).
+
+- Worker, Dec 14, task 018 phase 6 progress. The draft stack removes compiler tree execution
+  and runs `load_config` and `count_lines` through the embedding API. The workspace gates on the
+  restacked drafts and the 3 percent analysis comparison are still open.
+  See [the task report](reports/018-remove-tree-interpreter.md).
