@@ -710,7 +710,7 @@ function drain(_ next: function() -> Option<Int>) -> Int {
     var sum = 0;
     while let .Some(n) = next() {
         sum = add(sum, n);
-    };
+    }
     sum
 }
 ```
@@ -975,7 +975,7 @@ is visible, and so we do not invent a conflicting spelling.
 
 Or-patterns would share one arm across several patterns:
 
-```nieve
+```nieve unchecked
 // Deferred. Not in this version.
 function sign(_ value: Int) -> String {
     match value {
@@ -994,7 +994,7 @@ function start_or_tag(_ event: Event) -> String {
 
 Range patterns would cover a contiguous literal span:
 
-```nieve
+```nieve unchecked
 // Deferred. Not in this version.
 function kind(_ value: Int) -> String {
     match value {

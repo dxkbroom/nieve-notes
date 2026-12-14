@@ -107,7 +107,7 @@ required: $ => seq(
 The clause goes after the effect clause in function, method, trait method and function type
 signatures:
 
-```nieve title=contracts.nv
+```nieve title=contracts.nv unchecked
 // Inferred only (most code):
 function log_line(_ text: String) { logger().info(text) }
 
@@ -141,7 +141,7 @@ requires task_scope(suspend throws WatchError | IndexError), filesystem {
 
 ## Providing requirements
 
-```nieve title=providers.nv
+```nieve title=providers.nv unchecked
 function run_quietly() {
     provide(logger, SilentLogger()) {
         process_orders();
@@ -157,7 +157,7 @@ function run_quietly() {
 (`nv::control::provide<C, T, effect E>`). The first slice adds an overload that takes a
 requirement reference and a value, which needs no `Context<R>` type:
 
-```nieve title=nv/src/control.nv
+```nieve title=nv/src/control.nv unchecked
 #[compiler::lang("provide_one")]
 #[compiler::intrinsic("context.provide_one")]
 #[contract::calls_in_place(action, count: .ExactlyOnce)]
@@ -193,7 +193,7 @@ pub function spawn<T, effect E>(_ body: function() -> T effects E) -> Task<T, E>
 requires task_scope(E);
 ```
 
-```nieve title=nv/src/resource.nv
+```nieve title=nv/src/resource.nv unchecked
 pub requirement resource_scope: ResourceScope;
 
 #[compiler::lang("resource_scope")]

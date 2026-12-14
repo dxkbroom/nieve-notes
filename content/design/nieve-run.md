@@ -25,7 +25,7 @@ updated: 2026-12-10
 
 ## A script
 
-```nieve title=deploy.nv
+```nieve title=deploy.nv unchecked
 #!/usr/bin/env -S nieve run
 #![cli::app(name: "deploy", version: "0.3.0")]
 #![run::grants(run: ["git", "kubectl"], read: ["."], env: ["KUBECONFIG"])]
@@ -132,7 +132,7 @@ shape instead ([subcommands](https://usage.jdx.dev/rust/subcommands), [dispatch]
 
 ### One file, any tree
 
-```nieve title=tool.nv
+```nieve title=tool.nv unchecked
 #!/usr/bin/env -S nieve run
 #![cli::app(name: "tool", version: "0.3.0")]
 

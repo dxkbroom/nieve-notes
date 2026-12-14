@@ -7,8 +7,8 @@
 
 export type Attrs = Record<string, string>
 
-/** Fence languages mapped to what the highlighter knows. Nieve has no grammar yet, so it uses Rust's. */
-const LANG_ALIASES: Record<string, string> = { nieve: 'rust', nv: 'rust', text: 'text', txt: 'text', plaintext: 'text' }
+/** Fence languages mapped to what the highlighter knows. Nieve is rendered by lib/nieve-highlight.ts. */
+const LANG_ALIASES: Record<string, string> = { nieve: 'nieve', nv: 'nieve', text: 'text', txt: 'text', plaintext: 'text' }
 
 const EXT_LANG: Record<string, string> = {
   c: 'c', h: 'c', rs: 'rust', lua: 'lua', nv: 'nieve', js: 'javascript', ts: 'typescript', json: 'json', jsonc: 'jsonc',
@@ -38,6 +38,12 @@ export function paneLang(name: string, lang: string | undefined): string {
 
 export const langLabel = (lang: string) => LANG_LABEL[lang] ?? (lang ? lang[0].toUpperCase() + lang.slice(1) : 'Text')
 export const highlightLang = (lang: string) => LANG_ALIASES[lang] ?? lang
+
+/** Pierre's diff view only knows bundled Shiki languages, so Nieve diffs keep Rust's grammar. */
+export const diffLang = (lang: string) => {
+  const known = highlightLang(lang)
+  return known === 'nieve' ? 'rust' : known
+}
 
 const PLAIN = new Set(['text', 'txt', ''])
 
@@ -120,7 +126,7 @@ export function figureHtml(fig: Figure): string {
     return (
       '<figure class="kb-code" data-kind="diff"' +
       ' data-old-name="' + escapeHtml(fig.oldName) + '" data-new-name="' + escapeHtml(fig.newName) + '"' +
-      ' data-lang="' + escapeHtml(highlightLang(fig.lang)) + '"' +
+      ' data-lang="' + escapeHtml(diffLang(fig.lang)) + '"' +
       ' data-old="' + encodeURIComponent(fig.old) + '"' +
       ' data-new="' + encodeURIComponent(fig.new) + '">' +
       '<div class="kb-code-fallback kb-diff-fallback">' + pre(fig.old, false) + pre(fig.new, false) + '</div>' +

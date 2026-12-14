@@ -161,7 +161,7 @@ exit runs its cleanup.
 
 ## Select
 
-```nieve title=select.nv
+```nieve title=select.nv unchecked
 enum Next { Command(Command), Stop, Idle }
 
 function next_step(_ commands: ReceiveChannel<Command>, _ shutdown: ReceiveChannel<Unit>) -> Next {
@@ -184,7 +184,7 @@ function next_step(_ commands: ReceiveChannel<Command>, _ shutdown: ReceiveChann
 
 ## Flows
 
-```nieve title=flow.nv
+```nieve title=flow.nv unchecked
 struct TodoCount { path: Path, count: Int }
 
 function todo_counts(_ root: Path) -> Flow<TodoCount, FsError> {

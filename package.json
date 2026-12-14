@@ -10,10 +10,12 @@
     "typecheck": "tsc --runExternalCode --noEmit",
     "lint:mdx": "remark content --ext mdx --frail --quiet",
     "check:mdx": "bun scripts/check-mdx.ts",
+    "check:nieve": "bun scripts/check-nieve.ts",
     "lint": "bun run lint:mdx && bun run check:mdx",
-    "check": "bun run lint && bun run typecheck && bun run build"
+    "check": "bun run lint && bun run check:nieve && bun run typecheck && bun run build"
   },
   "dependencies": {
+    "nieve-highlight": "^0.1.0",
     "@pierre/diffs": "1.7.3",
     "@solidjs/web": "2.0.5",
     "@subf/ui": "0.3.0",
@@ -21,7 +23,8 @@
     "@tanstack/solid-start": "2.0.0-rc.12",
     "marked": "18.4.1",
     "mermaid": "^12.4.1",
-    "solid-js": "2.0.5"
+    "solid-js": "2.0.5",
+    "web-tree-sitter": "^0.26.13"
   },
   "devDependencies": {
     "@mdx-js/mdx": "^3.1.1",

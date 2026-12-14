@@ -85,7 +85,7 @@ function __sync_count
 end
 ```
 
-```nieve title=sync.nv
+```nieve title=sync.nv unchecked
 struct Resolved { results: Vec<Ref> }
 struct Ref { oid: String }
 
@@ -160,7 +160,7 @@ the way a REPL prints values.
 
 ## Commands written in Nieve
 
-```nieve title=~/.config/nieve/shell/nav.nv
+```nieve title=~/.config/nieve/shell/nav.nv unchecked
 #![scope::import(sys::shell, members: [shell])]
 
 #[cli::command, meta::doc(#:md("Make a directory and enter it."))]

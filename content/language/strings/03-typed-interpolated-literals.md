@@ -191,7 +191,7 @@ receiver ([02](02-interpolation.md#meaning), rule 9).
    trait.
 2. **Proposed.** `T "text \(a) text \(b, label: x)"` lowers to this, for the type `T` in the prefix:
 
-```nieve
+```nieve unchecked
 {
     var $b = T::begin(literal_length: 10, interpolations: 2);
     $b.append_literal("text ");
@@ -261,7 +261,7 @@ receiver ([02](02-interpolation.md#meaning), rule 9).
     diagnostic in the editor rather than a failure at run time. It does that by implementing an
     optional trait:
 
-```nieve
+```nieve unchecked
 #[compiler::lang("interpolation_segments")]
 pub trait InterpolationSegments: FromInterpolation {
     #[meta::comptime]

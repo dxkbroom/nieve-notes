@@ -89,7 +89,7 @@ without letting native objects into the VM.
 
 ## Streaming
 
-```nieve title=sys/io.nv
+```nieve title=sys/io.nv unchecked
 pub trait Source<T, E> : Iterator<T> {
     effect Next = suspend throws E;
 }
@@ -156,7 +156,7 @@ Every `Source` provides `on_next`, a select clause. Selecting on a source whose 
 issues (or reuses) its `Pull`; losing the select leaves any delivered items in the buffer, so
 nothing is lost (luastd ADR 0009's commit rule).
 
-```nieve title=follow.nv
+```nieve title=follow.nv unchecked
 function follow(_ child: Child, _ input: Source<TermEvent, TermError>) throws IoError | TermError {
     let out = lines(child.stdout);
     loop {
@@ -223,7 +223,7 @@ These are the three layers of `docs/capabilities.md`. Concretely:
 4. **Denial is a policy failure** (D9): the requesting task fails with `Cause::Denied`, which
    `try` does not catch. A guest that wants to adapt asks first:
 
-```nieve title=permission_query.nv
+```nieve title=permission_query.nv unchecked
 #![scope::import(sys::permissions, members: [query])]
 
 function maybe_cache(_ dir: Path) -> Option<Path> {

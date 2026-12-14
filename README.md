@@ -54,7 +54,10 @@ second snippet
 ````
 
 Use `title=name.ext` on a normal fence to set the file name shown in the header.
-Nieve fences (`nieve`) are highlighted as Rust until Nieve has a grammar the highlighter knows.
+Nieve fences (`nieve`) are highlighted by `nieve-highlight`, which packages the Nieve
+tree-sitter grammar and its Neovim highlight query. Diffs stay on Rust, because @pierre/diffs
+only resolves bundled Shiki languages. Add `unchecked` to a fence that is proposed syntax or
+pseudo-code; `bun run check:nieve` skips it.
 
 For inline syntax highlighting in Markdown or MDX, put a language hint inside the backticks, as in
 `` `{lua} async.scope(fn)` `` or `` `{nieve} tasks { }` ``. The hint is hidden in the rendered note.

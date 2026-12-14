@@ -1,6 +1,8 @@
 import type { FileContents } from '@pierre/diffs'
 import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, PALETTES, isPalette, readAppearance, type Palette } from './appearance'
 import { highlightLang } from './code-figure'
+import { renderNieve } from './nieve-highlight'
+import type { ThemeLike } from './theme-scopes'
 
 type Lang = FileContents['lang']
 
@@ -94,9 +96,21 @@ async function highlight(
   text: string,
   lang: string,
   theme: SnippetTheme,
+  palette: ThemeLike,
   isCurrent: () => boolean,
 ) {
   const wanted = highlightLang(lang)
+  if (wanted === 'nieve') {
+    try {
+      const html = await renderNieve(text, palette, code.hasAttribute('data-code-lang'))
+      if (isCurrent()) code.innerHTML = html
+    } catch (error) {
+      // Keep the server-rendered plain block when the wasm or query cannot load.
+      console.warn('Nieve highlighting failed', error)
+    }
+    return
+  }
+
   let html: string
   try {
     html = await shiki.codeToHtml(text, { lang: wanted, theme })
@@ -275,7 +289,7 @@ export function mountCode(root: HTMLElement): () => void {
       const { default: palette } = await shiki.bundledThemes[theme]()
       if (!isCurrent()) return
       await Promise.all(codeBlocks.map(async ({ code, text, lang }) => {
-        await highlight(shiki, code, text, lang, theme, isCurrent)
+        await highlight(shiki, code, text, lang, theme, palette, isCurrent)
         if (!isCurrent()) return
         const pre = code.closest('pre')
         if (!pre) return

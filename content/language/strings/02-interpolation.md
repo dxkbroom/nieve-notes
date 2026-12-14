@@ -61,7 +61,7 @@ This block is a new overload, not a change to `String` or `StringBuilder`. Its s
 
 ### Lowering
 
-```nieve
+```nieve unchecked
 // "hi \(name)!"
 {
     var $b = String::begin(literal_length: 4, interpolations: 1);

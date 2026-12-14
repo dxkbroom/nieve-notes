@@ -15,7 +15,7 @@ declarations, not from compiler special cases. A package that declares a target 
 
 ### Completion inside a hole
 
-```nieve
+```nieve unchecked
 function row(_ index: Int, _ price: Money) -> String {
     "\(index, |) | \(price, |)"
 }

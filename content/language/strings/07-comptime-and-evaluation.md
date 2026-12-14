@@ -62,7 +62,7 @@ The checker resolves every `interpolate` overload first, with ordinary name, ove
 resolution, and only then evaluates the lowered code. `docs/comptime.md` says the same for attribute
 arguments. Evaluation never picks an overload; it runs the one that was chosen.
 
-```nieve
+```nieve unchecked
 // const ROOT = "http://localhost:\(PORT)/v1"; evaluates this block:
 {
     var $b = String::begin(literal_length: 20, interpolations: 1);

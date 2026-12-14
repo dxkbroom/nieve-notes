@@ -208,7 +208,7 @@ signature, and the compiler no longer holds a second copy of it.
 
 ### New `nv` declarations
 
-```nieve
+```nieve unchecked
 // nv/outcome.nv
 #[meta::doc(#:md("Either a successful value of type `T` or an error of type `E`."))]
 #[compiler::lang("result")]
@@ -599,7 +599,7 @@ because the `Int8` literal callable throws, not because `sem/literals.rs` has a 
 
 ### New `nv` declarations
 
-```nieve
+```nieve unchecked
 // nv/lang/literals.nv
 #[compiler::lang("integer_literal")]
 pub type IntegerLiteral;
@@ -794,7 +794,7 @@ table per storage. `Equatable` and `Hashable` are traits.
 
 ### New `nv` declarations
 
-```nieve
+```nieve unchecked
 // nv/op.nv
 #[meta::doc(#:md("Values that can be compared for equality."))]
 #[compiler::lang("equatable")]

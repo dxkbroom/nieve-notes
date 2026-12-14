@@ -400,7 +400,7 @@ value of some type `T` is required, so `throw` works in expression
 position, not only as a statement. After the method step in §4–§5, that
 looks like:
 
-```nieve
+```nieve unchecked
 function first_or_throw<T, E>(_ values: List<T>, _ error: E) -> T throws E {
     (values |> get(at: 0)).unwrap_or(throw(error))
 }
@@ -782,7 +782,7 @@ function throw<E>(_ report: Report<E>) -> Never throws E;
 
 Throwing a report preserves its provenance instead of wrapping it again.
 
-```nieve
+```nieve unchecked
 function try_report<T, effect E>(
     _ action: deferred T effects E,
 ) -> Result<T, Report<errors_of(E)>>

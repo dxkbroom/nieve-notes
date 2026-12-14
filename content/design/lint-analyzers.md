@@ -141,7 +141,7 @@ Why keep `check` and `lint` apart at all, instead of one command:
 A rule is an ordinary function plus three declarations: its `diagnostic` (code, docs, default
 level), an options struct, and a `#[lint::rule]` annotation that says what it visits.
 
-```nieve title=lint/redundant_prefix.nv
+```nieve title=lint/redundant_prefix.nv unchecked
 #![scope::import(nv::lint, types: [Node, Reporter, Fix, Edit])]
 
 #[meta::doc(#:md("`String \"…\"` is the same as `\"…\"`: a quoted literal is already a String."))]
