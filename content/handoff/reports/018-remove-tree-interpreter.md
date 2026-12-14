@@ -4,8 +4,9 @@
 
 In progress. The runtime cutover through `vm/19` passed its gates. Phase 6 switches the checker
 to FuseVM and removes compiler tree execution. The draft stack runs both requested host examples
-through the public embedding API. Workspace and performance gates are pending on the restacked
-heads.
+through the public embedding API. The tip passed the full workspace and release golden suites.
+Intermediate draft gates are in progress. The tip met the relative cold-check budget, while
+the official benchmark exited at its absolute timing guard.
 
 ## Changes
 
@@ -65,19 +66,20 @@ heads.
 - `vm/33-delete-comptime-tree`, `223266a`,
   [draft #241](https://github.com/dxkbroom/nieve/pull/241). Switches tracked and bootstrap
   compiler execution to FuseVM and deletes the tree evaluator and duplicate numeric operations.
-- `vm/34-named-function-values`, `4d6543c`,
+- `vm/34-named-function-values`, `dd44b5c`,
   [draft #242](https://github.com/dxkbroom/nieve/pull/242). Runs named function values and
   the checked callback for `Result.map_err`.
-- `vm/35-try-report-embedding`, `d3f6405`,
+- `vm/35-try-report-embedding`, `066432d`,
   [draft #243](https://github.com/dxkbroom/nieve/pull/243). Runs `try_report`, report
   context changes and the checked-in configuration example through the host boundary.
-- `vm/36-materialize-constants`, `d7aafda`,
+- `vm/36-materialize-constants`, `ed68196`,
   [draft #244](https://github.com/dxkbroom/nieve/pull/244). Materializes nested typed literals
   and constants. Reports an opaque member by its field path at the runtime reference.
-- `vm/37-compiler-variant-identity`, `de4fb83`,
+- `vm/37-compiler-variant-identity`, `200e800`,
   [draft #245](https://github.com/dxkbroom/nieve/pull/245). Keeps enum ownership on compiler
   queries and matches native checked results and character values in the VM.
 - [Stack #215](https://github.com/dxkbroom/nieve/stack/215), based on `origin/main` at `4f87ee7`.
+  A dry-run merge of the tip into `origin/main` at `0e94695` was conflict-free.
 - The CLI parity test now uses Cargo's binary for the test build. The VM links reachable bodies by
   checked callable identity and passes exact module, name, kind and overload keys to hosts.
   It identifies compiler intrinsics by their declaration's hook.
@@ -343,19 +345,78 @@ expressed with that API.
   passes, plus two golden passes and one opt-in fuel golden. Direct CLI checks accepted
   the Markdown interpolation example, ran the
   shared formatter with output `[old][number]`, and ran the parser test example with four
-  passes and two declared skips.
+  passes and two declared skips. Regenerating the diagnostics reference and session corpus
+  exited zero and produced no diff. All three release goldens passed on `de4fb83`, including
+  the opt-in fuel case. The golden suite ran for 57.51 seconds after compilation.
 - A supplemental CPU-pinned comparison took 14 cold-check samples per revision, alternating
   seven-sample batches on CPU 15. The corrected head `de4fb83` had a 341.23 ms median versus
   352.25 ms on the pre-cutover `556602f`, a 3.13 percent improvement. The two head batch medians
   changed by minus 2.64 and plus 0.89 percent against the respective base batches. This comparison
-  meets the relative 3 percent budget. The official command's absolute guard remains unverified
-  on the corrected head. Logs are in `nieve-vm/_gate-018/018-paired-confirm-{base,final}.log`.
+  meets the relative 3 percent budget. The official command on the corrected head recorded
+  383.58 ms and exited 101 because its separate absolute guard is approximately 286 ms.
+  Three of its four tests passed. Logs are in
+  `nieve-vm/_gate-018/018-paired-confirm-{base,final}.log` and `37-bench-exact.log`.
+- The original 35 workspace run caught a mistaken function reference in desugared runtime
+  interpolation. The fix in 34 keeps the checker's first resolved binding for the expression.
+  The focused runtime parity test passed on the corrected 34 source. Restacking preserved the
+  exact source trees of 36 and 37. Their previously green full runs and the tip's performance
+  and release golden samples used those identical trees. Fresh gate runs are in progress.
 - The code guard for `struct Evaluator`, `evaluate_with_programs`, `--tree`, `--vm`,
   `run_tree`, and `run_vm` returned no matches in production crates or CLI sources. The
   compile-time cutover commit removed 756 lines and added 13. It retained the checked expression
   projection, snapshot queries, diagnostics, and shared pure operations.
 - Full runtime removal gates on drafts 225 through 227 each recorded 7,969 passes and five
   ignored, with no failures. The ignored fuel golden also passed in the separate release run.
+
+### Relative cold-check samples by draft
+
+The pinned probe has two seven-sample batches per revision unless indicated. See
+`nieve-vm/_gate-018/{draft}-relative-*.log` for the samples. Concurrent builds made some batches
+noisy. The 24 retry isolated the benchmark from sibling workspace and benchmark runners.
+
+| Draft | Base median | Head median | Change |
+| --- | ---: | ---: | ---: |
+| 21 | 351.57 ms | 335.83 ms | −4.48% |
+| 22 | 318.94 ms | 329.04 ms | +3.17% |
+| 22 retry | 460.58 ms | 465.45 ms | +1.06% |
+| 23 | 322.74 ms | 319.50 ms | −1.01% |
+| 24 initial | 424.46 ms | 453.82 ms | +6.92% |
+| 24 retry | 1,059.71 ms | 1,107.32 ms | +4.49% |
+| 24 balanced | 555.81 ms | 656.05 ms | +18.04% |
+| 24 isolated, 28 samples | 769.98 ms | 688.45 ms | −10.59% |
+| 25 | 593.55 ms | 510.69 ms | −13.96% |
+| 26 | 994.94 ms | 1,017.49 ms | +2.27% |
+| 27 | 464.67 ms | 474.10 ms | +2.03% |
+| 28 | 400.92 ms | 408.52 ms | +1.90% |
+| 30 | 578.53 ms | 514.63 ms | −11.05% |
+| 31 | 601.30 ms | 591.45 ms | −1.64% |
+| 33 | 1,012.58 ms | 843.92 ms | −16.66% |
+| 34 before the binding fix | 1,139.01 ms | 1,130.04 ms | −0.79% |
+
+<!-- Phase 6 exact gate results -->
+
+| Draft | Commit | Format | Clippy | Workspace | Passed | Ignored |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| 20 | `6824170` | 0 | 0 | 0 | 7,970 | 5 |
+| 21 | `03cab36` | 0 | 0 | 0 | 7,970 | 5 |
+| 22 | `64a098a` | 0 | 0 | 0 | 7,972 | 5 |
+| 23 | `106c1b1` | 0 | 0 | 0 | 7,973 | 5 |
+| 24 | `6238321` | 0 | 0 | 0 | 7,974 | 5 |
+| 25 | `c7b6831` | 0 | 0 | 0 | 7,975 | 5 |
+| 26 | `fbbfa6d` | 0 | 0 |  |  |  |
+| 27 | `6e463c9` | 0 | 0 |  |  |  |
+| 28 | `00cc18f` | 0 | 0 | 0 | 7,981 | 5 |
+| 29 | `13e9adf` | 0 | 0 | 0 | 7,982 | 5 |
+| 30 | `fbf5350` | 0 | 0 |  |  |  |
+| 31 | `556602f` | 0 | 0 |  |  |  |
+| 32 | `c2ba8f8` | 0 | 0 |  |  |  |
+| 33 | `223266a` | 0 | 0 |  |  |  |
+| 34 | `dd44b5c` | 0 |  |  |  |  |
+| 35 | `066432d` | 0 | 0 |  |  |  |
+| 36 | `d7aafda` | 0 | 0 | 0 | 7,990 | 5 |
+| 37 | `200e800` | 0 | 0 |  |  |  |
+
+<!-- End Phase 6 exact gate results -->
 
 ## Next
 

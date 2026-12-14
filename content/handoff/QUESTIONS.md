@@ -90,5 +90,6 @@ The first paired run measured 329.90 ms before the compiler cutover and 398.97 m
 for the 8,000-function cold check. The existing absolute guard rejected both runs. The
 separate five-sample plain and interpolation medians were within 3 percent in that pair.
 A later matched CPU-pinned comparison put the corrected head 3.13 percent faster than
-the pre-cutover head, within the relative budget. The absolute guard remains open. See
+the pre-cutover head, within the relative budget. The exact official command on the
+corrected head recorded 383.58 ms and exited 101 at its approximately 286 ms guard. See
 [the task report](reports/018-remove-tree-interpreter.md).
