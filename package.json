@@ -15,7 +15,7 @@
     "check": "bun run lint && bun run check:nieve && bun run typecheck && bun run build"
   },
   "dependencies": {
-    "nieve-highlight": "^0.1.0",
+    "nieve-highlight": "^0.1.1",
     "@pierre/diffs": "1.7.3",
     "@solidjs/web": "2.0.5",
     "@subf/ui": "0.3.0",

@@ -12,7 +12,7 @@
         "@tanstack/solid-start": "2.0.0-rc.12",
         "marked": "18.4.1",
         "mermaid": "^12.4.1",
-        "nieve-highlight": "^0.1.0",
+        "nieve-highlight": "^0.1.1",
         "solid-js": "2.0.5",
         "web-tree-sitter": "^0.26.13",
       },
@@ -976,7 +976,7 @@
 
     "napi-windows-process-start-time": ["napi-windows-process-start-time@0.1.0", "", { "os": "win32", "cpu": [ "x64", "arm64", ] }, "sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw=="],
 
-    "nieve-highlight": ["nieve-highlight@0.1.0", "", { "dependencies": { "web-tree-sitter": "^0.26.13" } }, "sha512-88yXEsoFBbR26Y37a5QgEoROiibjne9PYlBMDh+GeNvEMh2Qt5I3eiikGYpzyV4/puV/lJU1lDtGankOzBeaWQ=="],
+    "nieve-highlight": ["nieve-highlight@0.1.1", "", { "dependencies": { "web-tree-sitter": "^0.26.13" } }, "sha512-HOwGy1h/hU6vYrjmcIOsRpfRgBeF2zOafbXU5HzvI1wF2KctSPorCpGjwLgFW4g9q88rwUg33EJiRC8oTg3o9w=="],
 
     "node-releases": ["node-releases@2.0.68", "", {}, "sha512-lZJDB8ekFEoJtlzAyNZnUXcMYT+bXeLvC4IwVJf4J1rCUfDlMPphEVPzj9b7ysEJqIglwP5qS92CXFqDCg5VxA=="],
 
