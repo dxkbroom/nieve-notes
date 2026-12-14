@@ -361,6 +361,9 @@ expressed with that API.
   The focused runtime parity test passed on the corrected 34 source. Restacking preserved the
   exact source trees of 36 and 37. Their previously green full runs and the tip's performance
   and release golden samples used those identical trees. Fresh gate runs are in progress.
+- The first concurrent 30 workspace run failed a FuseVM subshell test that asserted a shared
+  counter. The same integration binary passed all 5,747 cases when rerun serially. The workspace
+  log retains the original failure, and the serial retry has its own exit status.
 - The code guard for `struct Evaluator`, `evaluate_with_programs`, `--tree`, `--vm`,
   `run_tree`, and `run_vm` returned no matches in production crates or CLI sources. The
   compile-time cutover commit removed 756 lines and added 13. It retained the checked expression
@@ -411,15 +414,40 @@ noisy. The 24 retry isolated the benchmark from sibling workspace and benchmark 
 | 31 | `556602f` | 0 | 0 |  |  |  |
 | 32 | `c2ba8f8` | 0 | 0 |  |  |  |
 | 33 | `223266a` | 0 | 0 |  |  |  |
-| 34 | `dd44b5c` | 0 |  |  |  |  |
+| 34 | `dd44b5c` | 0 | 0 |  |  |  |
 | 35 | `066432d` | 0 | 0 |  |  |  |
 | 36 | `d7aafda` | 0 | 0 | 0 | 7,990 | 5 |
 | 37 | `200e800` | 0 | 0 |  |  |  |
 
 <!-- End Phase 6 exact gate results -->
 
-## Next
+## Handoff
 
-Finish the gates on the restacked draft heads and verify the analysis performance budget.
-The route inventory entry still needs the deferred and other runtime forms listed in its parity
-notes. The two embedding differences requested for `load_config` and `count_lines` are resolved.
+Task 018 remains `in-progress`. Draft stack #215 ends at #245, branch
+`vm/37-compiler-variant-identity`, commit `200e800`. The 34–37 restack fixed binding
+selection on the earlier named-function draft. The new 36 and 37 source trees are identical
+to the previously verified `d7aafda` and `de4fb83`. The corrected 35 draft passed the
+runtime interpolation parity case that failed before the restack.
+
+- Work in `nieve-vm/`. Switch the detached checkout to the draft branch after the root
+  gate finishes. Leave the PRs draft.
+- Check `_gate-018/*-restacked-status.log` for exit codes and the matching
+  `*-restacked-test.log` for failures. At handoff, 26, 27, 30–35 and the current 37 were
+  running. The current 36 was queued behind 35. The scratch runner
+  `_gate-018/run-restacked-gates` takes the absolute log, source and target directories
+  followed by draft numbers. It skips a fully green status for the current commit.
+  Preserve a separate source and target directory per running group.
+- The 30 workspace run hit the shared-counter test failure documented above. Its serial
+  FuseVM integration retry passed. Let the other workspace members finish, then record both
+  results. If a clean one-command rerun is required, archive the original logs and run 30
+  serially with `RUST_TEST_THREADS=1`. Two watchers stop the older sequential runners
+  after 26 and 30 finish, because 27 and 31 already have separate runners.
+- The relative benchmark queue is in `_gate-018/run-relative-gates`. At handoff it was
+  checking 36. Draft 35 measured +5.07% under contention and −0.59% in a 28-sample
+  isolated retry before the binding-only restack. The corrected tip met the relative
+  budget at −3.13%. The official command measured 383.58 ms and exited 101 at the
+  approximately 286 ms absolute guard. The pre-cutover revision also exceeded that guard.
+- Refresh this table with `python3 _gate-018/refresh-report-gates.py` from `nieve-vm`.
+  Mark the task `reported` once the remaining exact gates and benchmark disposition are
+  recorded. The routes example still hits the original unsupported runtime path. Both
+  requested embedding differences have passing execution tests.

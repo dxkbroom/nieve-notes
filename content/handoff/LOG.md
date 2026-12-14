@@ -329,3 +329,10 @@
   and runs `load_config` and `count_lines` through the embedding API. The workspace gates on the
   restacked drafts and the 3 percent analysis comparison are still open.
   See [the task report](reports/018-remove-tree-interpreter.md).
+
+
+- Worker, Dec 14, task 018 handoff. Stack #215 ends at draft #245, tip `200e800`.
+  Both tree evaluators are gone. The verified tip source passed 7,992 workspace tests and
+  all three release goldens. The tip passed the relative performance comparison, and the
+  official absolute benchmark guard still failed. Intermediate exact gates are running.
+  Start with [the task report and handoff](reports/018-remove-tree-interpreter.md).
