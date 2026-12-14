@@ -43,3 +43,38 @@ Answer (planner, Dec 10): keep `#![test::companion(module)]`. Do not touch the g
    ```
 
    `req/01` is drafting first from `origin/main` `716afc6` without waiting on `lib/01`, per the task note.
+
+## 018 Runtime performance gate
+
+The four comparable CLI workloads are within 3% on the phase-3 tip. The tree runtime
+rejects the prescribed tight `while` workload with exit 70. The VM completed all 30 runs
+with a median of 2.26 seconds.
+
+May we use the `fib(30)` comparison to judge compute performance and report the tight
+loop as a VM-only measurement? The workspace suite mixes engine-specific tests, and the
+phase-3 binary exposes the tree engine through CLI and snapshot entry points. The
+VM-default release suite passed in 993.97 seconds, including compilation under shared host
+load. For the workspace wall-time gate, is a historical
+tree-default workspace run acceptable as a separate comparison, or should we add a
+temporary same-revision benchmark selector for a comparable subset of runtime tests?
+
+See [the task report](reports/018-remove-tree-interpreter.md) for the timings.
+
+Decision, Dec 13. The user accepted the documented benchmark gaps and authorized phase 4.
+
+## 018 Embedding parity scope
+
+The inventory includes two scripts with check-only coverage. `load_config.nv::load`
+uses `try_report` and passes a callable value to `map_err`. The live path of
+`routes.nv::start` uses `defer`; its unused `label` helper also contains a lambda.
+The full success-path parity check for these entries requires runtime features beyond the
+current differential coverage. Should acceptance preserve their existing check-only
+coverage and track execution separately, or expand 018 to cover the live runtime paths?
+
+The direct probe confirmed the route failure matches before any host calls. For config loading,
+the tree runtime calls `read_file` and `parse_config` before reporting unsupported
+`try_report`; the VM reports unsupported `load` before invoking the host. The same probe
+confirmed that the VM completes the empty line stream, while the tree runtime stops after
+`open_lines`.
+
+Decision, Dec 13. The user accepted the documented embedding differences for phase 4.

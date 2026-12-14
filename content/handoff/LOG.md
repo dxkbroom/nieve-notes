@@ -317,3 +317,10 @@
   vm 266.961ms fuel_limit 1e8. Report reports/009-vm-run.md. Task next: stop.
 
 - worker (Dec 13, ~3:45 AM): task 009 follow-up — verified drafts #209–#211 (stack #212); tip `28734d7`. STATE/canvas updated. Planner already merged #193 (016) → main `9e95b29`. No ready tasks; wave idle pending planner merges.
+
+- Worker, Dec 13, task 018 phase 3 handoff. Drafts #213, #214, and #216 through #224
+  are in stack #215. The VM is the default for runtime callers. All three release golden
+  tests passed on `859cb98`, including fuel exhaustion. The release workspace suite on
+  `62a3097` passed with 7,974 tests and four ignored. Exact-head debug checks continue.
+  The benchmark questions are open in `QUESTIONS.md`, and phase 4 awaits planner acceptance.
+  Details are in [the task report](reports/018-remove-tree-interpreter.md).
