@@ -63,7 +63,7 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 | scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
 | plan | worker | `nieve-perf/` | `perf/` | 017 merged |
 | run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 and 008 merged; host/05 and later not written yet |
-| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 and 009 merged; **018 ready** (remove the tree interpreter, `vm/07` to `vm/19`); vm/06 (Progress) not written yet |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 and 009 merged; **018 in progress** (runtime cutover through `vm/19`, then comptime on the same stack); vm/06 (Progress) not written yet |
 | tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; **015 changes requested** (#194 to #196) |
 | req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not written yet |
 | test | worker | `nieve-test/` | `test/` | 011 and 016 merged |
@@ -77,15 +77,11 @@ If only one worker session runs, take the lowest-numbered ready task across lane
 
 ## In progress
 
-None. 015 is back with the worker (status `changes-requested`). The planner writes the next tasks:
-req/05 and later, vm/06, host/05 and later, set algebra, fmt/04 and fmt/05.
-
-## Ready for the worker
-
-- **018 Remove the tree interpreter** (lane vm, `tasks/018-remove-tree-interpreter.md`): VM parity,
-  switch every caller, golden snapshots, delete the runtime interpreter (the compile-time evaluator stays),
-  perf check within 3 percent. It absorbs the host enum value item of the old vm/06 plan; the Progress
+- **018 Use FuseVM for runtime and compile-time execution** (lane vm). Continue on the existing
+  stack above `vm/19`. The worker migrates compile-time callers and removes the tree evaluator.
+  Phase 6 of task 018 specifies the phase restrictions and acceptance tests. The Progress
   protocol and chunk cache stay in vm/06.
+- 015 is back with the worker (changes requested).
 
 ## Planned after strings lands on main
 

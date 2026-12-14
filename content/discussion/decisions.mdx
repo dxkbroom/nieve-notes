@@ -520,6 +520,13 @@ These are stated as the design baseline or preferred direction, with the doc's o
   outstanding host requests, no mandatory Tokio (`embedding.md:147-156`).
 - **Semantic registration is independent of native dispatch** (`embedding.md:29-32`, `:268-269`).
 
+## One evaluator for compile time and runtime
+
+The owner selected FuseVM for both phases. Task 018 includes both migrations in the same stack.
+The checker decides compile-time eligibility and supplies tracked reflection and resource data
+from its snapshot. Compile-time execution is bounded and has no runtime host grants. Runtime
+execution uses the host and limits of the running program.
+
 ## Earlier proposals, still waiting for a call
 
 Each links to the note that argues it.
@@ -530,16 +537,14 @@ Each links to the note that argues it.
    ([Nieve IR](/notes/nieve-ir#stage-2-hir-to-nieve-ir))
 3. **`var` parameters as copy-in/copy-out** at run time, the same rule as compile-time write-back.
 4. **Dictionary passing for generics first**, monomorphize hot numeric code later (now D6).
-5. **Compile-time evaluation runs Nieve IR on FuseVM** with no host-call handler, replacing the
-   tree evaluator once stage 2 exists.
-6. **Host calls park the VM** through an extension op and `request_halt()`; parking needs no change in the FuseVM fork (Q1).
+5. **Host calls park the VM** through an extension op and `request_halt()`; parking needs no change in the FuseVM fork (Q1).
    ([FuseVM](/notes/fusevm#parking-how-fusevm-suspends-today))
-7. **Compiler-inserted fuel checks** at loop back-edges and function entry, which park with a
+6. **Compiler-inserted fuel checks** at loop back-edges and function entry, which park with a
    resumable `Budget` event (now also the cancellation and preemption point, D14).
    ([Embedding API](/notes/embedding-api#limits))
-8. **Every host-backed call is a suspension point**; bundled intrinsics are synchronous builtins
+7. **Every host-backed call is a suspension point**; bundled intrinsics are synchronous builtins
    (now D3). ([Host boundary](/notes/host-boundary#proposal-the-crossing-points))
-9. **Host API in three layers:** `Engine`/`compile` (static), `start` with `Grants` and `Limits`
+8. **Host API in three layers:** `Engine`/`compile` (static), `start` with `Grants` and `Limits`
    (per execution), a `Progress` loop (per request). ([Embedding API](/notes/embedding-api#proposal-a-nieve-host-api))
-10. **Snapshots only at suspension points**, with program identity, VM state, Nieve heap, pending
+9. **Snapshots only at suspension points**, with program identity, VM state, Nieve heap, pending
     request ids and spent budgets (D8 adds what restore promises).

@@ -183,16 +183,16 @@ are summarized in `content/discussion/decisions.mdx`, and the open items in `ope
 - They answer short. Match that.
 - When they ask "how are you?", answer like a person-shaped teammate, briefly, with the status.
 
-## 8. Update on task 018 (written, ready)
+## 8. Original runtime cutover plan for task 018
 
 `tasks/018-remove-tree-interpreter.md` is written (commits `28830a5`, `2abb88a`). Key audit
 findings:
 
 - **There is no separate tree interpreter.** It is the compile-time evaluator in
   `crates/nieve_analysis/src/eval/`, which `db/run.rs` reuses through `evaluate_with_host`. The
-  analyzer also needs it for constants, attributes, reflection and derive. The task removes only
-  the runtime mode and keeps the compile-time evaluator ("decision D-eval"). Confirm that with
-  the owner before phase 4.
+  analyzer also needs it for constants, attributes, reflection and derive. The runtime cutover through vm/19 preserves the compile-time evaluator temporarily.
+  The owner has since decided to migrate compile-time execution to FuseVM in this same stack.
+  Continue with phase 6 of task 018. Completion requires a single evaluator for both phases.
 - **The VM gap is large.**
   - Only the entry module is compiled, not imports or the bundled core library.
   - The VM has 9 intrinsics against the interpreter's 107.

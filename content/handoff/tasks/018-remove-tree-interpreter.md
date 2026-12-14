@@ -2,13 +2,13 @@ status: in-progress
 lane: vm
 next: stop
 
-# 018 Remove the tree interpreter: the VM is the only engine
+# 018 Use FuseVM for runtime and compile-time execution
 
 ## Goal
-Make the FuseVM bytecode path the only way Nieve programs run, then delete the runtime tree
-interpreter. After this task `nieve run`, `nieve test`, `nieve_embed` and `Snapshot::run*` all
-execute chunks on the vendored FuseVM, every program that ran before still produces the same
-stdout, stderr and exit status, and no tree-interpreter code, flag or doc is left.
+Use FuseVM to execute Nieve in both phases. The runtime cutover through `vm/19` is the
+first milestone. Continue on the same draft stack to migrate the analyzer's compile-time callers.
+The checker owns eligibility, source diagnostics and dependency tracking. Both phases execute
+guest operations through the same FuseVM implementation.
 
 Why now: two engines mean every language feature, library method and host operation is written and
 debugged twice, and the VM stack (009) already exists. Each new feature that lands interpreter-only
@@ -30,14 +30,12 @@ So there are two layers, and this task treats them differently:
 | Layer | Used by | This task |
 | :--- | :--- | :--- |
 | **Runtime mode**: `db/run.rs`, `compile_runtime_body`, `host_forwarding_program`, `evaluate_with_host`, `Limits`, `HostCall`, `Kind::Host`, soft failures, the `Lowering.runtime` flag | `nieve run`, `nieve test`, embed, session | **Delete** (phase 4) |
-| **Compile-time mode**: `evaluate`, `evaluate_with_programs`, the `Intrinsic` table, constants, attributes, literals, reflection, `nv::eval::*` diagnostics | the analyzer, on every `check` | **Keep** (decision D-eval below) |
+| **Compile-time mode**: `evaluate`, `evaluate_with_programs`, the `Intrinsic` table, constants, attributes, literals, reflection, `nv::eval::*` diagnostics | the analyzer, on every `check` | Migrate callers to FuseVM above vm/19, then delete tree execution |
 
-**Decision D-eval (recommended; the planner confirms in review).** Keep the compile-time
-evaluator. It is pure (no host, no suspension, 10,000 fuel) and the analyzer cannot call the VM:
-`nieve_vm` depends on `nieve_analysis` and `nieve_ir` (a cycle). After this task the code no
-longer claims to be an interpreter for programs: doc comments, `docs/` and `AGENTS.md` call it
-"the compile-time evaluator" only. If the worker thinks D-eval is wrong, write the question in
-`QUESTIONS.md` and stop before phase 4; do not widen scope.
+**Owner decision.** Keep compile-time evaluation as a language feature. Replace its execution
+backend in this stack. The current dependency from `nieve_vm` to `nieve_analysis` rules out a
+direct reverse dependency. Establish a cycle-free boundary for compiling a checked expression
+and its reachable helpers while the surrounding package is still being analyzed.
 
 ## Current state (origin/main `4f87ee7`, Dec 13)
 
@@ -82,7 +80,7 @@ longer claims to be an interpreter for programs: doc comments, `docs/` and `AGEN
 | Tests that run programs | `tests/cli.rs` (about 35 run/test invocations: `run_*` l.1564-1830, `test_*` l.1837-1920, host scripts l.1308-1390), `crates/nieve_session/src/host_tests.rs:515,544`, `crates/nieve_embed/tests/engine.rs`, `crates/nieve_vm/tests/differential.rs` | all go through `run`/`run_argv` | must pass on the VM with unchanged expectations |
 | Examples used as run inputs | `examples/run/*.nv` (21), `examples/test/*.nv` and `examples/test/package`, `examples/host/**` | | the parity corpus (phase 1) |
 | Corpus snapshot | `crates/nieve_session/src/snapshots/corpus.txt`, `corpus_tests.rs` | **analysis only**; it never runs programs. It records `nv::eval::*` diagnostics from the compile-time evaluator | unchanged unless the compile-time evaluator changes; bless anyway and review the diff |
-| Compile-time evaluator callers (kept) | `db/evaluation.rs`, `db/reflection.rs`, `semantic/resolve/{annotation,derive,interpolation,evaluation}.rs`, `semantic/contracts/proof.rs`, `examples/semantics/eval/`, `tests/cli.rs:343` | comptime | do not touch |
+| Compile-time evaluator callers (kept) | `db/evaluation.rs`, `db/reflection.rs`, `semantic/resolve/{annotation,derive,interpolation,evaluation}.rs`, `semantic/contracts/proof.rs`, `examples/semantics/eval/`, `tests/cli.rs:343` | comptime | preserve during runtime cutover, then migrate in phase 6 |
 | Docs and generated | `docs/run.md:3`, `AGENTS.md:8,37`, `docs/architecture.md:49`, `docs/reference/host-operations.md`, `docs/reference/syntax/numeric.md:43`, `nieve.usage.kdl:95`, `man/man1/nieve.1:299`, `completions/`, `docs/reference/diagnostics.md` | say "tree evaluator/interpreter", document `--vm` | rewrite, regenerate |
 | LSP, lint, docs crates, Neovim plugin | `crates/nieve_lsp`, `crates/nieve_lint`, `crates/nieve_docs`, `editors/nvim` | **none** (searched: no `run_entry`, `eval`, `nieve run` or `nieve test`); the plugin only starts `nieve lsp start` and `nieve docs` | none; `mise run nvim:test` is not needed |
 | Benchmarks | `tasks.toml` `bench:incremental` | analysis latency only | add a run benchmark (phase 5) |
@@ -247,6 +245,35 @@ Only after phases 1 to 3 and the measurement are accepted by the planner.
 - Acceptance: workspace builds with no warnings, the golden test passes, `git grep` guard clean,
   gate green. Binary size and build time before and after in the report (informational).
 
+### Phase 6. Compile-time evaluation on the same VM
+
+Append drafts above `vm/19-docs-generated` in this stack. Keep the existing runtime checks.
+Start with a real attribute and a runtime entry calling the same annotated string formatter.
+Exercise overload selection, a mutable builder and a returned string. Verify equal output and
+that an unsaved edit changes the value seen by the checker.
+
+- Check the body of a `#[meta::comptime]` declaration and its reachable helpers. Permit verified
+  ordinary helpers within the package. Across package boundaries require an explicit comptime
+  promise for called helpers. Diagnose an ineligible operation at the call with the dependency
+  on the marked declaration visible. A marked helper remains callable at runtime.
+- Check supplied arguments and omitted defaults in the caller's phase. Cover a runtime-only
+  default with both an explicit constant argument and an omitted argument.
+- Use bounded execution for comptime and retain the existing fuel, nesting and value-size
+  protections and diagnostic spans. Allow local mutation and typed throws. Surface an uncaught
+  throw at the compile-time use. Runtime retains its own limits, host operations and grants.
+- Give compile-time reflection and declared resource queries tracked inputs from the current
+  compiler snapshot. Exercise derive after an unsaved field rename. Exclude runtime host
+  callbacks, suspension, arbitrary filesystem access and clock reads from this environment.
+- Materialize constants as durable values, including supported aggregates recursively. Diagnose
+  a non-materializable member at the relevant field. Compiler metadata follows its existing
+  snapshot and dependency rules.
+- Migrate constants, attributes, typed literals, interpolation, reflection, derive and other
+  evaluator callers. Compare values and diagnostics against the old path during migration.
+  Remove tree execution and fallbacks after parity. Shared primitive operations use one
+  implementation. Retain compiler-owned checking, reflection data and diagnostics.
+- Exercise normal check, editor, run, test and embedding paths. Run the incremental benchmark
+  on the analysis changes and apply the existing 3 percent budget. Record results in report 018.
+
 ## Merge gate (per branch)
 - `cargo fmt --check`
 - `cargo clippy --workspace --all-targets -- -D warnings`
@@ -266,7 +293,6 @@ Run the gate on each head with real exit codes, and keep logs in the worktree as
 - The `Progress` protocol, request ids, snapshots and the chunk cache (`vm/06-progress`); tasks and
   async (`async/`); JIT tiers; the shell; executing lambdas (row 19); the grammar and strings work;
   new library methods or host operations.
-- Making the compile-time evaluator run on the VM (D-eval).
 - Changing observable behaviour. If the interpreter has a bug, copy the behaviour, record it in the
   report, and fix it in a later task.
 
@@ -294,10 +320,12 @@ Run the gate on each head with real exit codes, and keep logs in the worktree as
   tests (`examples/semantics/eval`, `nv::eval::*`). Delete in small steps and run the full gate.
 
 ## Done when
-- Thirteen (or fewer, merged sensibly) drafts stacked on `origin/main`, each with the gate green,
+- Runtime and compile-time drafts form one stack on `origin/main`, each with the gate green,
   and the planner can merge bottom-up.
 - `nieve run`, `nieve test`, `nieve_embed` and the session API run on the VM only; no
   `--vm`, `--tree`, `run_vm`, `run_tree`, `db/run.rs` or runtime lowering remains.
+- The checker executes compile-time Nieve on FuseVM and the tree evaluator is removed. Phase 6
+  has passing tests for eligibility, authority, budgets, diagnostics and incremental edits.
 - Golden tests cover every program in the inventory and pass.
 - `reports/018-remove-tree-interpreter.md` is written and the task status line says `reported`.
 
