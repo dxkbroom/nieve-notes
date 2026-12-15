@@ -48,7 +48,7 @@ op (and anything else the JIT has to see) lands there. D2 is updated.
 scope requirement `task_scope`. The notes ([Async](/notes/async-concurrency),
 [Requirements](/notes/requirements), [Shell language](/notes/shell-language)) use these names now.
 The options considered, kept as the reasoning trail; Kotlin's names are what
-`docs/architecture.md` and `docs/requirements.md` still say, and what luastd uses. The same fan-out in
+:cite[docs/architecture.md] and :cite[docs/requirements.md] still say, and what luastd uses. The same fan-out in
 each option:
 
 <Tabs titles={["A. Kotlin","B. Tasks (chosen)","C. Swift-style groups","D. Go-style"]} active={2}>
@@ -131,7 +131,7 @@ tasks {
 the scheduler, `Cause::Cancelled`), and nothing is lost: Kotlin needs two verbs because `Job` and
 `Deferred` differ, while `Task<Unit, E>` covers both. A plain `scope` was considered and dropped:
 `scope` is already the `nv::lang::scope` namespace of `scope::import`, and
-`docs/requirements.md` asks for no public bare `scope` requirement. The trade-off of one verb is
+:cite[docs/requirements.md] asks for no public bare `scope` requirement. The trade-off of one verb is
 that discarding a `Task<User, …>` no longer signals "I meant fire-and-forget"; a lint
 (`unused_task_value`) flags a discarded task whose `T` is not `Unit`. The requirement names in
 [Requirements](/notes/requirements#names) use the chosen names.
@@ -171,7 +171,7 @@ The question as asked:
 
 
 D9 classifies a grant denial as a policy failure. That adds a variant to the `Cause` sketch in
-`docs/errors.md` §11. Acceptable, or should denial ride on `Defect` with a kind?
+:cite[docs/errors.md] §11. Acceptable, or should denial ride on `Defect` with a kind?
 
 </Question>
 
@@ -182,7 +182,7 @@ D9 classifies a grant denial as a policy failure. That adds a variant to the `Ca
 The question as asked:
 
 
-D5 settles representation, but the arithmetic contract is still open in `docs/numeric_types.md`.
+D5 settles representation, but the arithmetic contract is still open in :cite[docs/numeric_types.md].
 The runtime can trap (a defect) or wrap by default, with explicit `wrapping_*`/`checked_*`
 operations for the other. Trapping is the safer default and costs one check per operation on the
 narrow types; on `Int64` it costs an overflow-flag branch.

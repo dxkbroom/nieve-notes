@@ -1,44 +1,64 @@
-import { escapeHtml } from './code-figure.ts'
+import { type Citation } from './citation.ts'
 import { REPO } from './status-data.ts'
+import { type HastNode, type HastElement } from './code-figure.ts'
 
-function sourceCitation(text: string, revision?: string) {
-  const match = /^([\w.-]+(?:\/[\w.-]+)+?)(?::([1-9]\d*)(?:-([1-9]\d*))?)?(?:@([0-9a-f]{40}))?$/.exec(text)
-  if (!match) return
-  const [, path, first, last, override] = match
-  const commit = override ?? revision
-  if (!commit || !/^[0-9a-f]{40}$/.test(commit)) return
-  const parts = path.split('/')
-  if (!/\.[\w-]+$/.test(path) || parts.some((part) => part === '.' || part === '..')) return
-  if (last && Number(last) < Number(first)) return
-  const fragment = first ? '#L' + first + (last ? '-L' + last : '') : ''
-  const label = last ? 'lines ' + first + '–' + last : first ? 'line ' + first : ''
-  const href = REPO + '/blob/' + commit + '/' + parts.map(encodeURIComponent).join('/') + fragment
-  return { href, path, label, first, last }
+export type CitationInfo = {
+  href: string
+  path: string
+  /** Two trailing path segments, for the chip. */
+  name: string
+  /** Full path and line range, for the tooltip. */
+  label: string
+  /** L12–14, or empty when the citation has no line range. */
+  lines: string
+  /** lines 12–14, or empty. */
+  range: string
 }
 
-export function sourcePreview(text: string, source: string, revision?: string): string | undefined {
-  const citation = sourceCitation(source, revision)
-  if (!citation?.first) return
+const isSha = (value: string) => value.length === 40 && [...value].every((c) => (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))
+
+/** Resolve a citation token against the note's pinned commit. Without a commit there is nothing to link to. */
+export function citationInfo(citation: Citation, revision?: string): CitationInfo | undefined {
+  const commit = citation.sha ?? revision
+  if (!commit || !isSha(commit)) return undefined
+  const parts = citation.path.split('/')
+  const fragment = citation.first ? '#L' + citation.first + (citation.last ? '-L' + citation.last : '') : ''
+  const lines = citation.last ? 'L' + citation.first + '–' + citation.last : citation.first ? 'L' + citation.first : ''
+  const range = citation.last ? 'lines ' + citation.first + '–' + citation.last : citation.first ? 'line ' + citation.first : ''
+  return {
+    href: REPO + '/blob/' + commit + '/' + parts.map(encodeURIComponent).join('/') + fragment,
+    path: citation.path,
+    name: parts.slice(-2).join('/'),
+    label: citation.path + (range ? ' · ' + range : ''),
+    lines,
+    range,
+  }
+}
+
+const el = (tagName: string, properties: Record<string, unknown>, children: HastNode[] = []): HastElement => ({ type: 'element', tagName, properties, children })
+const text = (value: string): HastNode => ({ type: 'text', value })
+
+/** A fenced `source-preview` block: the cited lines, with their real line numbers. */
+export function sourcePreviewHast(body: string, citation: Citation, revision?: string): HastNode[] | undefined {
+  const info = citationInfo(citation, revision)
+  if (!info || !citation.first) return undefined
   const first = Number(citation.first)
-  const lines = text.split('\n').map((line, index) =>
-    '<span class="kb-source-line"><span aria-hidden="true" class="kb-source-number">' +
-    (first + index) + '</span>' + escapeHtml(line) + '</span>',
-  ).join('\n')
-  return '<details class="kb-source-preview"><summary>Preview source</summary>' +
-    '<div class="kb-source-header"><span>' + escapeHtml(citation.path) + ' · ' + citation.label + '</span>' +
-    '<a href="' + citation.href + '" target="_blank" rel="noreferrer">Open on GitHub ↗</a></div>' +
-    '<pre tabindex="0" aria-label="Source excerpt"><code>' + lines + '</code></pre></details>'
-}
-
-export function sourceCitationHtml(text: string, revision?: string): string | undefined {
-  const citation = sourceCitation(text, revision)
-  if (!citation) return
-  const name = citation.path.split('/').slice(-2).join('/')
-  const label = citation.path + (citation.label ? ' · ' + citation.label : '')
-  const lines = citation.first ? 'L' + citation.first + (citation.last ? '–' + citation.last : '') : ''
-  return '<a class="kb-source-cite" href="' + citation.href + '" target="_blank" rel="noreferrer"' +
-    ' title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(label) + '">' +
-    '<span class="kb-source-file-icon" aria-hidden="true">&lt;/&gt;</span>' +
-    '<code>' + escapeHtml(name) + '</code>' +
-    (lines ? '<span class="kb-source-range" aria-hidden="true">' + lines + '</span>' : '') + '</a>'
+  const lines = body.split('\n').map((line, index) =>
+    el('span', { className: ['kb-source-line'] }, [
+      el('span', { ariaHidden: 'true', className: ['kb-source-number'] }, [text(String(first + index))]),
+      text(line),
+    ]),
+  )
+  return [
+    el('details', { className: ['kb-source-preview'] }, [
+      el('summary', {}, [text('Preview source')]),
+      el('div', { className: ['kb-source-header'] }, [
+        el('span', {}, [text(info.path + (info.range ? ' · ' + info.range : ''))]),
+        el('a', { href: info.href, target: '_blank', rel: ['noreferrer'] }, [text('Open on GitHub ↗')]),
+      ]),
+      el('pre', { tabIndex: 0, ariaLabel: 'Source excerpt' }, [
+        el('code', {}, lines.flatMap((line) => [line, text('\n')])),
+      ]),
+    ]),
+  ]
 }

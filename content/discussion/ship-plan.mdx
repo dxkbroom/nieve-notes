@@ -74,7 +74,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 <Card title="Strings">
 
 - **Branches:** `str/01-lexical-forms` (#152) to `str/08-docs-and-guides` (#175), plus `str/09-review-fixes` (#176). **Merged** as `716afc6`
-- **Design:** `strings/00-overview.md` to `09-end-to-end.md` (outside the site)
+- **Design:** :cite[strings/00-overview.md] to `09-end-to-end.md` (outside the site)
 - **Owner:** planner
 
 </Card>
@@ -216,7 +216,7 @@ The conformance suite is luastd's port of the kotlinx coroutines tests:
 Why this order:
 
 - **#153 lands before strings.** It is on `main` already and shares only three files with the
-  strings stack (`eval/mod.rs`, `semantic/model.rs`, `resolve/evaluation.rs`). Landing it first
+  strings stack (:cite[eval/mod.rs], :cite[semantic/model.rs], :cite[resolve/evaluation.rs]). Landing it first
   lets the runtime lane stack on `main` instead of on a moving draft; the planner rebases the
   strings stack once over it (part of R1).
 - **No VM exists yet.** #153 runs on the compile-time tree evaluator. Async needs tasks as saved
@@ -235,7 +235,7 @@ Why this order:
 
 ## Working with the worker
 
-The protocol is in `handoff/PROTOCOL.md` beside the repo. In plain words:
+The protocol is in :cite[handoff/PROTOCOL.md] beside the repo. In plain words:
 
 - The planner writes a task file per piece of work in `handoff/tasks/`, with a `lane:`
   line, its branches, docs, checks and a "done when". The worker writes a report per task in
@@ -256,7 +256,7 @@ The protocol is in `handoff/PROTOCOL.md` beside the repo. In plain words:
 | --- | --- | --- | --- | --- |
 | strings | planner's strings worker | `nieve-strings-impl/` | `str/` | the strings crates |
 | library | worker, lane `lib` | `nieve-lib/` | `lib/` | grammar, `nieve_syntax`, `nieve_analysis`, `nieve_core_lib/nv` |
-| run | worker | `nieve-run-mvp/` (exists, on #153), then `nieve-runtime/` | `runtime/`, `host/` | `src/cli/run*`, `db/run.rs`, `nieve_session`, `nieve_embed`, `examples/run` |
+| run | worker | `nieve-run-mvp/` (exists, on #153), then `nieve-runtime/` | `runtime/`, `host/` | `src/cli/run*`, :cite[db/run.rs], `nieve_session`, `nieve_embed`, `examples/run` |
 | vm | worker | `nieve-vm/` | `vm/`, `async/` | `crates/fusevm`, `crates/nieve_ir`, `crates/nieve_vm`, `tests/async` |
 | req | worker | `nieve-req/` | `req/` | grammar (after R1), `nieve_analysis/semantic` |
 | tools | worker | `nieve-tools/` | `lint/`, `fmt/` | `crates/nieve_config`, `crates/nieve_lint`, `crates/nieve_fmt`, `schema/` |
@@ -275,7 +275,7 @@ the run lane may take it over.
   <Step title="R2, vm/06 and req/05 on main" tone="violet">Async and streaming host operations start here.</Step>
 </Flow>
 
-Two lanes that both add a `src/cli.rs` subcommand or a `mise` task resolve it at rebase; the later
+Two lanes that both add a :cite[src/cli.rs] subcommand or a `mise` task resolve it at rebase; the later
 PR adds its line after the earlier one.
 
 ## Merge policy

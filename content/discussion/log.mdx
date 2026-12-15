@@ -105,14 +105,14 @@ bun and Vite.
 
 - Nieve [origin/main](https://github.com/dxkbroom/nieve/tree/main) at `37a81e8`: architecture, inspiration (Strykelang, Zshrs, FuseVM, Monty,
   Lua sections), embedding, effects, capabilities, comptime, resources, requirements, bindings,
-  value flow; `crates/nieve_analysis/src/eval/mod.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`; `crates/nieve_embed/src/lib.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9`; the
+  value flow; :cite[crates/nieve_analysis/src/eval/mod.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9]; :cite[crates/nieve_embed/src/lib.rs@37a81e8b541cd3d4fbc1dde5f412ca5d8138d2d9]; the
   planning folder's `architecture-review.md`.
 - Strykelang at `099249294` (Nov 14, 2026): README, `FUSEVM_MIGRATION_CHECKLIST.md`,
   `fusevm_bridge.rs`, `fusevm_native.rs`, `embed.rs`, `hosted.rs`, `bytecode.rs`.
 - FuseVM 0.26.7 from the cargo registry: README, `lib.rs`, `value.rs`, `chunk.rs`, `op.rs`,
   `vm.rs`, `sched.rs`.
 - Monty at `7a37d3d`: README, Rust quick start, host functions, host objects, snapshots, resource
-  limits; `run_progress.rs` and `bytecode/vm/mod.rs`.
+  limits; `run_progress.rs` and :cite[bytecode/vm/mod.rs].
 - Lua 5.4 reference manual sections 4.4 to 4.7 and the API entries for `lua_CFunction`, `lua_resume`,
   `lua_yieldk`, `lua_sethook` and `lua_Alloc`.
 
@@ -141,19 +141,19 @@ Nieve), covering what zshrs and strykelang handle, with the local shell dotfiles
 
 <Fact label="Read">
 
-- luastd at `2553d40`: `README.md`, `PLAN.md`, `GLOSSARY.md`, ADRs 0001-0010, `docs/process.md`,
-  `docs/todo/async-runtime-roadmap.md`, `docs/todo/flow-api-sketch.md`, the runtime stubs
-  (`async`, `flow`, `fs`, `process`, `env`, `error`), `src/lib.rs`, `src/prompt.rs`,
-  `src/select.rs`, `src/permissions.rs`, `src/sandbox.rs`.
+- luastd at `2553d40`: `README.md`, `PLAN.md`, `GLOSSARY.md`, ADRs 0001-0010, :cite[docs/process.md],
+  :cite[docs/todo/async-runtime-roadmap.md], :cite[docs/todo/flow-api-sketch.md], the runtime stubs
+  (`async`, `flow`, `fs`, `process`, `env`, `error`), :cite[src/lib.rs], :cite[src/prompt.rs],
+  :cite[src/select.rs], :cite[src/permissions.rs], :cite[src/sandbox.rs].
 - usage: the spec reference (overview, top-level, `cmd`, `arg`, `flag`, `complete`), scripts and
   completions guides on usage.jdx.dev; the local `usage 7.3.0` help for `generate completion` and
   `complete-word`.
 - The shell dotfiles at `c99e8d9`: README, zshrs README and notes, `.zshrc`, `completion.zsh`, the
   `usageex-*` functions and specs, the `usage-zshrs` plugin README, fish `config.fish` and
-  `sync.fish`, `docs/fish-argparse-vs-usage-spec.md`, `docs/stryke/`.
+  `sync.fish`, :cite[docs/fish-argparse-vs-usage-spec.md], `docs/stryke/`.
 - zshrs at `cbaa1c6c` and strykelang at `099249294`: README sections on architecture, bytecode
   caching, concurrency, job control, the fish drop-in, embedding, usage and REPL.
-- Nieve [origin/main](https://github.com/dxkbroom/nieve/tree/main) at `142b3eb`: `docs/effects.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/capabilities.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/requirements.md@142b3ebca2e54b2827160b8b178a14605a98069b`,
+- Nieve [origin/main](https://github.com/dxkbroom/nieve/tree/main) at `142b3eb`: :cite[docs/effects.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/capabilities.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/requirements.md@142b3ebca2e54b2827160b8b178a14605a98069b],
   `errors.md` §11-12, `embedding.md` (scheduling and integration shapes), `generics.md` (channel
   variance), `typed_literals.md`, `numeric_types.md`, syntax references for pipelines, lambdas,
   strings, attributes and `defer`, and the host examples. The strings proposal's interpolation
@@ -192,15 +192,15 @@ requirements, starting with `coroutine_scope`.
 
 <Fact label="Read">
 
-- Nieve [origin/main](https://github.com/dxkbroom/nieve/tree/main) at `142b3eb`: `docs/requirements.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/context.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/capabilities.md@142b3ebca2e54b2827160b8b178a14605a98069b`,
-  `docs/effects.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/modules.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/tooling.md@142b3ebca2e54b2827160b8b178a14605a98069b`, `docs/code_objects.md@142b3ebca2e54b2827160b8b178a14605a98069b`; the syntax references for lint,
+- Nieve [origin/main](https://github.com/dxkbroom/nieve/tree/main) at `142b3eb`: :cite[docs/requirements.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/context.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/capabilities.md@142b3ebca2e54b2827160b8b178a14605a98069b],
+  :cite[docs/effects.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/modules.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/tooling.md@142b3ebca2e54b2827160b8b178a14605a98069b], :cite[docs/code_objects.md@142b3ebca2e54b2827160b8b178a14605a98069b]; the syntax references for lint,
   attributes, strings, loops, match, collections, structs and defer; `grammar.js` (effect clause,
-  declaration kinds, reserved words); `nv/src/control.nv` (`provide`), `lang/capability.nv`,
-  `lang/lint.nv`, `lang/diagnostic.nv`, `text.nv`, `collections.nv`; `mise.toml`, `tasks.toml`,
+  declaration kinds, reserved words); :cite[nv/src/control.nv] (`provide`), :cite[lang/capability.nv],
+  :cite[lang/lint.nv], :cite[lang/diagnostic.nv], `text.nv`, `collections.nv`; `mise.toml`, `tasks.toml`,
   `nieve.usage.kdl`; the host examples.
 - Biome at `caaa90bc`: `biome_configuration/src/analyzer` (`RuleConfiguration`,
-  `RulePlainConfiguration`), `biome_analyze/src/rule.rs` (`FixKind`), `plugins/no-object-assign.grit`.
-- oxc at `b54b83c5`: `oxlintrc.json`, `oxc_linter/src/rule.rs` (`RuleCategory`), the oxlint app's
+  `RulePlainConfiguration`), :cite[biome_analyze/src/rule.rs] (`FixKind`), :cite[plugins/no-object-assign.grit].
+- oxc at `b54b83c5`: `oxlintrc.json`, :cite[oxc_linter/src/rule.rs] (`RuleCategory`), the oxlint app's
   config loader and JS plugin folder.
 - Mago at `d7eccc0`: `mago.toml`; the linter, analyzer and extension docs (linter vs analyzer,
   extension execution model, extension hosts).
@@ -224,8 +224,8 @@ CLI groups without `module` in [nieve run](/notes/nieve-run#subcommands); the lo
 in [Shell language](/notes/shell-language#as-the-login-shell); new design notes
 [Requirements](/notes/requirements), [nieve.json](/notes/nieve-json),
 [Lint and analyzers](/notes/lint-analyzers) and [Formatter](/notes/formatter). In
-`rune-editor/`: `lint/keymap_lhs.nv`, `host/lint/api.nv`, `samples/keymaps_lint.nv`,
-`nieve.json`, `schema/nieve.schema.json` and `src/lint.rs`.
+`rune-editor/`: :cite[lint/keymap_lhs.nv], :cite[host/lint/api.nv], :cite[samples/keymaps_lint.nv],
+`nieve.json`, :cite[schema/nieve.schema.json] and :cite[src/lint.rs].
 
 </Fact>
 
@@ -246,10 +246,10 @@ environment variables and similar).
 
 <Fact label="Read">
 
-- usage-rs docs at `/jdx/usage`: `docs/rust/subcommands.md`, `dispatch.md`, `args-and-flags.md` (subcommand
+- usage-rs docs at `/jdx/usage`: :cite[docs/rust/subcommands.md], `dispatch.md`, `args-and-flags.md` (subcommand
   enums, `Option<Commands>`, nesting, `flatten`, `default_subcommand`, `run` dispatch) and the spec
   reference for `cmd`, `default_subcommand` and `subcommand_required`.
-- Nieve `docs/requirements.md` "Optional consumption" and "Core requirements"; the syntax reference
+- Nieve :cite[docs/requirements.md] "Optional consumption" and "Core requirements"; the syntax reference
   for attributes, enums and patterns.
 - `bun test --help` from the installed bun; Vitest's reporters and test-context guides; pytest's
   fixture and built-in fixture references; the Rust and Zig test models from memory (the local zig

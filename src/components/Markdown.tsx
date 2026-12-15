@@ -1,5 +1,5 @@
 import { useRouter } from '@tanstack/solid-router'
-import { Show, createEffect } from 'solid-js'
+import { createEffect } from 'solid-js'
 import type { Note } from '~/lib/content.ts'
 import { mountCode } from '~/lib/code.ts'
 import { mdxComponents } from './mdx-components.tsx'
@@ -25,11 +25,11 @@ function revealHash() {
 }
 
 function MdxBody(props: { note: Note }) {
-  const Page = props.note.Component!
+  const Page = props.note.Component
   return <Page components={mdxComponents(props.note)} />
 }
 
-/** A note body: rendered markdown (.md) or a compiled MDX component, with code views mounted over the code blocks. */
+/** A note body: the compiled MDX page, with code views mounted over the code blocks. */
 export function Markdown(props: { note: Note }) {
   const router = useRouter()
   let el: HTMLElement | undefined
@@ -57,9 +57,7 @@ export function Markdown(props: { note: Note }) {
   }
   return (
     <article ref={(e) => (el = e)} class="kb-prose" onClick={onClick}>
-      <Show when={props.note.kind === 'mdx'} fallback={<div innerHTML={props.note.html} />}>
-        <MdxBody note={props.note} />
-      </Show>
+      <MdxBody note={props.note} />
     </article>
   )
 }

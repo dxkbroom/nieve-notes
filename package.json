@@ -16,14 +16,13 @@
     "check": "bun run lint && bun run check:nieve && bun run typecheck && bun run build"
   },
   "dependencies": {
-    "nieve-highlight": "^0.1.1",
     "@pierre/diffs": "1.7.3",
     "@solidjs/web": "2.0.5",
     "@subf/ui": "0.3.0",
     "@tanstack/solid-router": "2.0.0-rc.12",
     "@tanstack/solid-start": "2.0.0-rc.12",
-    "marked": "18.4.1",
-    "mermaid": "^12.4.1",
+    "nieve-highlight": "^0.1.1",
+    "pele": "^1.13.0",
     "solid-js": "2.0.5",
     "web-tree-sitter": "^0.26.13"
   },
@@ -34,12 +33,16 @@
     "@solidjs/vite-plugin": "3.0.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "^22.5.4",
+    "hast-util-to-html": "^9.0.7",
+    "mdast-util-to-hast": "^13.2.2",
     "mdx-content-mapper": "0.0.4",
     "oxlint": "^1.98.0",
     "remark-cli": "^12.0.1",
+    "remark-directive": "^4.0.0",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-lint": "^10.0.1",
+    "remark-lint-no-literal-urls": "^4.0.0",
     "remark-mdx": "^3.1.1",
     "remark-preset-lint-consistent": "^6.0.1",
     "remark-preset-lint-recommended": "^7.0.1",
@@ -47,6 +50,8 @@
     "typescript": "7.1.1-rc",
     "typescript-lsp-sdk": "npm:typescript@5.9.3",
     "unified": "^11.0.5",
-    "vite": "8.4.2"
+    "unist-util-visit": "^5.2.0",
+    "vite": "8.4.2",
+    "yaml": "^2.9.1"
   }
 }

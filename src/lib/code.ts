@@ -10,7 +10,7 @@ type Lang = FileContents['lang']
  * Finishes the code figures that content.ts and the MDX plugin render:
  *  - highlights code blocks and comparison panes with the selected Shiki theme,
  *  - renders real before/after diffs with @pierre/diffs,
- *  - renders mermaid diagrams in the site's color mode,
+ *  - renders Mermaid diagrams with Pele, colored from the site palette,
  *  - wires the copy buttons.
  * Runs in the browser only; the server-rendered <pre> stays until then.
  */
@@ -161,32 +161,31 @@ function wireCopy(root: HTMLElement) {
   }
 }
 
-let mermaidReady: Promise<typeof import('mermaid').default> | undefined
-let diagramQueue = Promise.resolve()
-let diagramId = 0
-
-function renderMermaid(fig: HTMLElement, dark: boolean, isCurrent: () => boolean) {
-  // Mermaid's configuration is shared across renders.
-  diagramQueue = diagramQueue.then(async () => {
+/**
+ * Pele renders Mermaid syntax to SVG and reads its colors from CSS variables, so a diagram never
+ * needs re-rendering when the appearance changes.
+ */
+function mountDiagrams(figures: HTMLElement[], isCurrent: () => boolean, cleanups: (() => void)[]) {
+  if (!figures.length) return
+  void import('pele').then(({ mount }) => {
     if (!isCurrent()) return
-    const mermaid = await (mermaidReady ??= import('mermaid').then((m) => m.default))
-    if (!isCurrent()) return
-    mermaid.initialize({
-      startOnLoad: false,
-      securityLevel: 'strict',
-      theme: dark ? 'dark' : 'default',
-      fontFamily: 'ui-sans-serif, system-ui, sans-serif',
-      flowchart: { curve: 'basis', padding: 12, nodeSpacing: 36, rankSpacing: 44, htmlLabels: true, useMaxWidth: true },
-    })
-    const source = decodeURIComponent(fig.dataset.src ?? '')
-    const { svg } = await mermaid.render('kb-mermaid-' + ++diagramId, source)
-    if (!isCurrent()) return
-    const box = document.createElement('div')
-    box.className = 'kb-mermaid-svg'
-    box.innerHTML = svg
-    const previous = fig.querySelector('.kb-mermaid-svg, pre')
-    if (previous) previous.replaceWith(box)
-    else fig.appendChild(box)
+    for (const fig of figures) {
+      const box = document.createElement('div')
+      // Pele reads --pele-* from this element (or a parent); it does not add `.pele` itself.
+      box.className = 'kb-mermaid-svg pele'
+      const fallback = fig.querySelector<HTMLElement>('pre')
+      if (fallback) fallback.replaceWith(box)
+      else fig.appendChild(box)
+      try {
+        const mounted = mount(box, decodeURIComponent(fig.dataset.src ?? ''), { zoom: 'auto' })
+        cleanups.push(() => mounted.destroy())
+      } catch (error) {
+        // Keep the source visible when the diagram cannot be drawn.
+        console.warn('diagram failed to render', error)
+        if (fallback) box.replaceWith(fallback)
+        else box.remove()
+      }
+    }
   }).catch((error) => {
     console.warn('diagram failed to render', error)
   })
@@ -201,7 +200,6 @@ export function mountCode(root: HTMLElement): () => void {
   }))
   let disposed = false
   let revision = 0
-  let diagramRevision = 0
   let previousDark: boolean | undefined
   let selected: Palette = DEFAULT_PALETTE
   const darkMedia = matchMedia(DARK_QUERY)
@@ -228,6 +226,7 @@ export function mountCode(root: HTMLElement): () => void {
     root.appendChild(picker.menu)
     cleanups.push(() => picker.menu.remove())
   }
+  mountDiagrams(figures.filter((fig) => fig.dataset.kind === 'mermaid'), () => !disposed, cleanups)
 
   for (const fig of figures) {
     const kind = fig.dataset.kind
@@ -310,13 +309,7 @@ export function mountCode(root: HTMLElement): () => void {
   function refreshAppearance() {
     const { mode } = readAppearance()
     const dark = mode === 'dark' || (mode === 'system' && darkMedia.matches)
-    if (dark !== previousDark) {
-      previousDark = dark
-      const current = ++diagramRevision
-      for (const fig of figures) {
-        if (fig.dataset.kind === 'mermaid') renderMermaid(fig, dark, () => !disposed && current === diagramRevision)
-      }
-    }
+    previousDark = dark
     const theme = effectiveTheme(dark)
     if (theme === appliedTheme) return
     appliedTheme = theme

@@ -63,7 +63,7 @@ function NotePage() {
 
         <PageNav note={note()} />
         <p class="mt-8 text-xs text-zinc-600">
-          Source: <code class="text-zinc-500">content/{note().path}.md</code>
+          Source: <code class="text-zinc-500">content/{note().path}.mdx</code>
         </p>
       </div>
       <Show when={hasToc()}>

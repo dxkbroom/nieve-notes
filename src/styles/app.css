@@ -545,9 +545,28 @@ html[data-sidebar='collapsed'] .kb-compare {
   }
 }
 
-/* Mermaid diagrams */
+/* Mermaid syntax, rendered to SVG by Pele. Its colors come from the site palette through CSS
+   variables, so switching the appearance never re-renders a diagram. */
 .kb-mermaid {
   background: var(--kb-base);
+}
+.kb-mermaid .pele {
+  --pele-bg: var(--kb-base);
+  --pele-fg: var(--kb-text);
+  --pele-muted: var(--kb-muted);
+  --pele-line: var(--kb-muted);
+  --pele-surface: var(--kb-panel);
+  --pele-surface-alt: var(--kb-panel);
+  --pele-border: var(--kb-muted);
+  --pele-accent: var(--kb-accent);
+  --pele-critical: var(--kb-red);
+  --pele-series-1: var(--kb-accent);
+  --pele-series-2: var(--kb-green);
+  --pele-series-3: var(--kb-amber);
+  --pele-series-4: var(--kb-red);
+  --pele-series-5: var(--kb-violet);
+  --pele-font: ui-sans-serif, system-ui, sans-serif;
+  --pele-font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .kb-mermaid-svg {
   display: flex;
