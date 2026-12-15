@@ -1,9 +1,9 @@
 import { useRouter } from '@tanstack/solid-router'
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { Dialog } from '@subf/ui/dialog'
-import { TABS, countIn, search } from '~/lib/nav'
-import { noteBySlug } from '~/lib/content'
-import { searchOpen, setSearchOpen } from '~/lib/ui'
+import { TABS, countIn, search } from '~/lib/nav.ts'
+import { noteBySlug } from '~/lib/content.ts'
+import { searchOpen, setSearchOpen } from '~/lib/ui.ts'
 
 type Item = { key: string; title: string; where: string; line?: string; go: () => void }
 

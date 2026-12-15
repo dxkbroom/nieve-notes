@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/solid-router'
 import { Show } from 'solid-js'
-import type { Note } from '~/lib/content'
-import { statusChip } from '~/lib/ui'
+import type { Note } from '~/lib/content.ts'
+import { statusChip } from '~/lib/ui.ts'
 
 /** A compact card for one note, used on the home and section pages. */
 export function NoteRow(props: { note: Note }) {

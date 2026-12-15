@@ -1,6 +1,6 @@
 import { For, Show } from 'solid-js'
-import { REPO, STATES, type Stack, type State } from '~/lib/status-data'
-import { PrLink } from './links'
+import { REPO, STATES, type Stack, type State } from '~/lib/status-data.ts'
+import { PrLink } from './links.tsx'
 
 export const stateMeta = (s: State) => STATES.find((x) => x.id === s)!
 

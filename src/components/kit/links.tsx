@@ -1,5 +1,5 @@
 import { For, Show } from 'solid-js'
-import { REPO } from '~/lib/status-data'
+import { REPO } from '~/lib/status-data.ts'
 
 /** A pull request number linked to its page on GitHub. */
 export function PrLink(props: { n: number }) {

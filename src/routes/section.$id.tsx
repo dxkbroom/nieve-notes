@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from '@tanstack/solid-router'
 import { For, Show, createMemo, createSignal } from 'solid-js'
 import { Link } from '@tanstack/solid-router'
-import { NoteRow } from '~/components/NoteRow'
-import { SearchBox } from '~/components/kit/data'
-import { Stat, StatTiles } from '~/components/kit'
-import type { Note } from '~/lib/content'
-import { folderAnchor, pinnedOf, tabById, treeOf, type FolderNode, type Tab, type TreeNode } from '~/lib/nav'
+import { NoteRow } from '~/components/NoteRow.tsx'
+import { SearchBox } from '~/components/kit/data.tsx'
+import { Stat, StatTiles } from '~/components/kit/index.tsx'
+import type { Note } from '~/lib/content.ts'
+import { folderAnchor, pinnedOf, tabById, treeOf, type FolderNode, type Tab, type TreeNode } from '~/lib/nav.ts'
 
 export const Route = createFileRoute('/section/$id')({
   loader: ({ params }) => {

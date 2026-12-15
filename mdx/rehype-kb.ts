@@ -4,10 +4,10 @@
  *  - turns fenced code into the figure placeholders that lib/code.ts mounts as diff views,
  *  - links PR numbers (#162) and commit hashes in code spans to GitHub.
  */
-import { figureHtml, figureOf, hastFromHtml, inlineSnippet } from '../src/lib/code-figure'
+import { figureHtml, figureOf, hastFromHtml, inlineSnippet } from '../src/lib/code-figure.ts'
 
-import { sourceCitationHtml, sourcePreview } from '../src/lib/source-citation'
-import { REPO } from '../src/lib/status-data'
+import { sourceCitationHtml, sourcePreview } from '../src/lib/source-citation.ts'
+import { REPO } from '../src/lib/status-data.ts'
 
 type Node = {
   type: string

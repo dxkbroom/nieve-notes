@@ -2,11 +2,11 @@ import { Link } from '@tanstack/solid-router'
 import { Dialog } from '@subf/ui/dialog'
 import { Popover } from '@subf/ui/popover'
 import { For, Show, createEffect, createSignal } from 'solid-js'
-import { Appearance } from '~/components/Appearance'
-import { NavIcon, sectionIcon } from '~/components/NavIcon'
-import { SidebarTree } from '~/components/SidebarTree'
-import { TABS, countIn, type Tab } from '~/lib/nav'
-import { drawerOpen, setDrawerOpen } from '~/lib/ui'
+import { Appearance } from '~/components/Appearance.tsx'
+import { NavIcon, sectionIcon } from '~/components/NavIcon.tsx'
+import { SidebarTree } from '~/components/SidebarTree.tsx'
+import { TABS, countIn, type Tab } from '~/lib/nav.ts'
+import { drawerOpen, setDrawerOpen } from '~/lib/ui.ts'
 
 export function NavigationDrawer(props: { tab: Tab; active: () => string; onSection: (tab: Tab) => void }) {
   const [selecting, setSelecting] = createSignal(false)

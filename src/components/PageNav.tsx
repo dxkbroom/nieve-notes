@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/solid-router'
 import { Show } from 'solid-js'
-import type { Note } from '~/lib/content'
-import { neighbours } from '~/lib/nav'
+import type { Note } from '~/lib/content.ts'
+import { neighbours } from '~/lib/nav.ts'
 
 /** Previous and next page within the section, in sidebar order. */
 export function PageNav(props: { note: Note }) {

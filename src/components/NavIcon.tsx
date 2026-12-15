@@ -6,7 +6,7 @@ import code from '@primer/octicons/build/svg/code-16.svg?raw'
 import handoff from '@primer/octicons/build/svg/git-pull-request-16.svg?raw'
 import sidebar from '@primer/octicons/build/svg/sidebar-expand-16.svg?raw'
 import close from '@primer/octicons/build/svg/x-16.svg?raw'
-import type { TabId } from '~/lib/nav'
+import type { TabId } from '~/lib/nav.ts'
 
 const icons = { book, check, chevronDown, chevronRight, code, handoff, sidebar, close }
 

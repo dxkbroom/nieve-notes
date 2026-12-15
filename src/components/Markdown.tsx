@@ -1,8 +1,8 @@
 import { useRouter } from '@tanstack/solid-router'
 import { Show, createEffect } from 'solid-js'
-import type { Note } from '~/lib/content'
-import { mountCode } from '~/lib/code'
-import { mdxComponents } from './mdx-components'
+import type { Note } from '~/lib/content.ts'
+import { mountCode } from '~/lib/code.ts'
+import { mdxComponents } from './mdx-components.tsx'
 
 /** Open the collapsed sections around the element a #hash points to, then scroll to it. */
 function revealHash() {

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/solid-router'
 import { For, Show } from 'solid-js'
-import type { Note } from '~/lib/content'
-import { ancestorIds, folderAnchor, folderLabel, tabOfNote } from '~/lib/nav'
+import type { Note } from '~/lib/content.ts'
+import { ancestorIds, folderAnchor, folderLabel, tabOfNote } from '~/lib/nav.ts'
 
 const Sep = () => <span class="text-zinc-700">/</span>
 

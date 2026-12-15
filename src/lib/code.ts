@@ -1,8 +1,8 @@
 import type { FileContents } from '@pierre/diffs'
-import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, PALETTES, isPalette, readAppearance, type Palette } from './appearance'
-import { highlightLang } from './code-figure'
-import { renderNieve } from './nieve-highlight'
-import type { ThemeLike } from './theme-scopes'
+import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, PALETTES, isPalette, readAppearance, type Palette } from './appearance.ts'
+import { highlightLang } from './code-figure.ts'
+import { renderNieve } from './nieve-highlight.ts'
+import type { ThemeLike } from './theme-scopes.ts'
 
 type Lang = FileContents['lang']
 

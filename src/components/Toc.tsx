@@ -1,5 +1,5 @@
 import { For, Show, createEffect, createSignal } from 'solid-js'
-import type { Heading } from '~/lib/content'
+import type { Heading } from '~/lib/content.ts'
 
 export function createReadingPosition(
   slug: () => string,

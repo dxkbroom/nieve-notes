@@ -1,6 +1,6 @@
 import { createRouter } from '@tanstack/solid-router'
-import { routeTree } from './routeTree.gen'
-import { NotFound } from './components/NotFound'
+import { routeTree } from './routeTree.gen.ts'
+import { NotFound } from './components/NotFound.tsx'
 
 export function getRouter() {
   return createRouter({

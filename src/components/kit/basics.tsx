@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js'
 import type { JSX } from '@solidjs/web'
-import { TONES, toneOf, type Tone } from './tone'
+import { TONES, toneOf, type Tone } from './tone.ts'
 
 /**
  * Building blocks for MDX pages. Content goes in as children, so markdown inside a component renders

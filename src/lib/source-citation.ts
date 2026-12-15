@@ -1,5 +1,5 @@
-import { escapeHtml } from './code-figure'
-import { REPO } from './status-data'
+import { escapeHtml } from './code-figure.ts'
+import { REPO } from './status-data.ts'
 
 function sourceCitation(text: string, revision?: string) {
   const match = /^([\w.-]+(?:\/[\w.-]+)+?)(?::([1-9]\d*)(?:-([1-9]\d*))?)?(?:@([0-9a-f]{40}))?$/.exec(text)

@@ -1,9 +1,9 @@
 import { Show, createEffect, createSignal, onSettled } from 'solid-js'
 import type { JSX } from '@solidjs/web'
-import { slugify } from '~/lib/slug'
-import { Chip } from './basics'
-import { SearchBox } from './data'
-import { TONES, toneOf } from './tone'
+import { slugify } from '~/lib/slug.ts'
+import { Chip } from './basics.tsx'
+import { SearchBox } from './data.tsx'
+import { TONES, toneOf } from './tone.ts'
 
 /**
  * Collections of cards written as children: <Decisions>, <Entries>, <Questions>, <Cards>, plus a

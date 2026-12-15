@@ -1,5 +1,5 @@
 import { dynamic } from '@solidjs/web'
-import { resolveHref, type Note } from '~/lib/content'
+import { resolveHref, type Note } from '~/lib/content.ts'
 
 const TAGS = [
   'blockquote', 'br', 'code', 'del', 'details', 'div', 'em', 'figure', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'img', 'input', 'li', 'ol', 'p', 'pre',

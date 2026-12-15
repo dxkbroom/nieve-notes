@@ -1,7 +1,7 @@
 import grammarWasm from 'nieve-highlight/nieve.wasm?url'
 import runtimeWasm from 'web-tree-sitter/web-tree-sitter.wasm?url'
-import { escapeHtml } from './code-figure'
-import { scopeResolver, type ThemeLike } from './theme-scopes'
+import { escapeHtml } from './code-figure.ts'
+import { scopeResolver, type ThemeLike } from './theme-scopes.ts'
 
 type Nieve = typeof import('nieve-highlight')
 

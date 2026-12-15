@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from '@tanstack/solid-router'
 import { Show } from 'solid-js'
-import { Breadcrumbs } from '~/components/Breadcrumbs'
-import { Markdown } from '~/components/Markdown'
-import { PageNav } from '~/components/PageNav'
-import { MobileToc, ReadingProgress, Toc, createReadingPosition } from '~/components/Toc'
-import { noteBySlug } from '~/lib/content'
-import { statusChip } from '~/lib/ui'
+import { Breadcrumbs } from '~/components/Breadcrumbs.tsx'
+import { Markdown } from '~/components/Markdown.tsx'
+import { PageNav } from '~/components/PageNav.tsx'
+import { MobileToc, ReadingProgress, Toc, createReadingPosition } from '~/components/Toc.tsx'
+import { noteBySlug } from '~/lib/content.ts'
+import { statusChip } from '~/lib/ui.ts'
 
 export const Route = createFileRoute('/notes/$slug')({
   loader: ({ params }) => {

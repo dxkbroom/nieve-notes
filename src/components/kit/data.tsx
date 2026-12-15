@@ -1,9 +1,9 @@
 import type { JSX } from '@solidjs/web'
 import { For, Show, createMemo, createSignal } from 'solid-js'
-import { notes } from '~/lib/content'
-import { MERGES, STACKS, STATES, stackById, type State } from '~/lib/status-data'
-import { CommitLink, PrList } from './links'
-import { StateBadge, stateMeta } from './stack'
+import { notes } from '~/lib/content.ts'
+import { MERGES, STACKS, STATES, stackById, type State } from '~/lib/status-data.ts'
+import { CommitLink, PrList } from './links.tsx'
+import { StateBadge, stateMeta } from './stack.tsx'
 
 /* ---------- search box shared by the data components ---------- */
 

@@ -1,5 +1,5 @@
 import { For, createSignal, onSettled } from 'solid-js'
-import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, MODES, PALETTES, isPalette, readAppearance, setAppearance, type Mode, type Palette } from '~/lib/appearance'
+import { APPEARANCE_CHANGE, DARK_QUERY, DEFAULT_PALETTE, MODES, PALETTES, isPalette, readAppearance, setAppearance, type Mode, type Palette } from '~/lib/appearance.ts'
 
 export function Appearance(props: { id?: string }) {
   const menuId = () => props.id ?? 'kb-appearance'

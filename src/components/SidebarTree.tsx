@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/solid-router'
 import { For, Show, createEffect, createMemo, createSignal, onSettled } from 'solid-js'
-import { ancestorIds, pinnedOf, treeOf, type FolderNode, type Tab, type TreeNode } from '~/lib/nav'
-import { NavIcon } from '~/components/NavIcon'
-import { notes } from '~/lib/content'
+import { ancestorIds, pinnedOf, treeOf, type FolderNode, type Tab, type TreeNode } from '~/lib/nav.ts'
+import { NavIcon } from '~/components/NavIcon.tsx'
+import { notes } from '~/lib/content.ts'
 
 const STORE = 'nieve-notes:nav-open'
 
