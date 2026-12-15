@@ -1,7 +1,7 @@
 ---
 title: Orchestrator handoff, picking up the planner's hat
 label: Orchestrator handoff
-summary: Who the planner is, how the owner likes to work, how to review and merge Cursor's stacks, where everything lives, what was designed, and what is next.
+summary: Who the planner is, how the owner likes to work, how to review and merge the worker's stacks, where everything lives, what was designed, and what is next.
 status: living
 updated: 2026-12-13
 ---
@@ -28,7 +28,7 @@ at `content/discussion/tldr.mdx`.
   rather than bouncing them back.
 - **No "later".** The owner said: "don't give me 'later'". Every gap gets a concrete step, an
   owner, and a place in the plan. Deferring is only OK when the owner decided it (the shell).
-- **Proactive but in scope.** Push the needle: when Cursor reports, review, gate and merge
+- **Proactive but in scope.** Push the needle: when the worker reports, review, gate and merge
   without being asked twice. Don't start unrelated work on your own.
 
 ## 2. Hard rules from the owner
@@ -37,7 +37,7 @@ at `content/discussion/tldr.mdx`.
   Say "the owner".
 - **Don't use cloud agents for Nieve.** Work directly on the owner's machine.
 - **Never edit the owner's main checkout `nieve/`.** Use worktrees (`git -C nieve worktree add ...`).
-- **Cursor opens draft PRs as `gh stack` stacks and never merges. The planner merges.**
+- **The worker opens draft PRs as `gh stack` stacks and never merges. The planner merges.**
 - **Reviews stay light** but catch real problems. **Perf budget is 3 percent.**
 - **Leave no uncommitted changes in `notes/`** ("don't leave any git changes there"). Commit in
   small, logical commits.
@@ -53,11 +53,11 @@ at `content/discussion/tldr.mdx`.
   `nieve-planner-rebase`, `nieve-embed-src` (path dependency of `rune-editor`), and others.
   Lanes and branch prefixes are in `STATE.md`.
 - `notes/`: the notes site plus all out-of-repo markdown. Symlinks at the root:
-  `cursor-handoff -> notes/content/handoff`, `runtime-kb -> notes`,
+  `handoff -> notes/content/handoff`, `runtime-kb -> notes`,
   `library-methods-plan -> notes/content/language/library-methods`.
-- Handoff to Cursor: `notes/content/handoff/` with `README.md` (entry), `PROTOCOL.md`,
+- Handoff to the worker: `notes/content/handoff/` with `README.md` (entry), `PROTOCOL.md`,
   `STATE.md`, `LOG.md`, `QUESTIONS.md`, `tasks/NNN-*.md`, and `reports/NNN-*.md`. You write tasks;
-  Cursor writes reports.
+  the worker writes reports.
 - Notes site: TanStack Start rc, Solid 2, Vite 8, Tailwind 4, bun, MDX for Solid. Run
   `bun run dev` on port 4317 from `notes/`; `bun run check` = MDX lint + typecheck + check-mdx +
   build. Components come from `~/components/kit`; stack data is `src/lib/status-data.ts` (drives
@@ -66,7 +66,7 @@ at `content/discussion/tldr.mdx`.
 
 ## 4. The review and merge loop
 
-When the owner says "Cursor finished, review it" (or Cursor reports):
+When the owner says "the worker finished, review it" (or the worker reports):
 
 1. `gh pr list --repo dxkbroom/nieve --state open`; map PRs to tasks and stacks. Read each
    `reports/NNN` against `tasks/NNN`.
@@ -87,7 +87,7 @@ When the owner says "Cursor finished, review it" (or Cursor reports):
 6. Update the notes: `status-data.ts` (MAIN, stacks), `tldr.mdx`, `status.mdx`, `ship-plan.mdx`,
    `log.mdx`, `handoff/STATE.md`, `LOG.md`; `bun run check`; commit; `git status` clean.
 7. Report to the owner: per stack, the verdict, merge commit and time (UTC-6), what you fixed,
-   what was held and why, and what Cursor picks up next.
+   what was held and why, and what the worker picks up next.
 
 ## 5. State as of Dec 13, 2026, ~5 AM (Managua)
 
@@ -100,7 +100,7 @@ When the owner says "Cursor finished, review it" (or Cursor reports):
 - **Held:** formatter #194 to #196 (task 015, `changes-requested`). After formatting, 18 of 253
   examples fail `nieve check`: keywords get glued to return types (`-> Intrequires`), pattern
   tokens are dropped, and the shebang line is refused. The fix list is on #196. Re-review when
-  Cursor reports.
+  the worker reports.
 - **Being written:** `tasks/018-remove-tree-interpreter.md`. The owner wants the tree interpreter
   gone, so FuseVM becomes the only engine. The phases are: VM parity first (only 4 of 14
   examples/run ran on the VM at merge time), then switch every caller, then golden snapshots
@@ -175,7 +175,7 @@ are summarized in `content/discussion/decisions.mdx`, and the open items in `ope
 
 - A full-stack and backend engineer with a fintech background. They work in Neovim on Arch
   Linux with Omarchy, using fish, mise, wt worktrees, gh stacks and a `ship` command.
-- They use other agents for other repos. Cursor is the coding worker here.
+- They use other agents for other repos. The coding agent is the worker here.
 - They work late. They like real UI over walls of markdown and want the notes to be pleasant to
   navigate.
 - They prefer you to decide and proceed, explaining in one line, rather than ask. Ask only for
@@ -201,4 +201,4 @@ findings:
   - 7 of 21 `examples/run` programs run on the VM.
 - **Branches:** parity is `vm/07` to `vm/15`, switching callers is `vm/16`, goldens are `vm/17`,
   then perf is measured before deletion, and deletion is `vm/18` and `vm/19`.
-- `nieve-vm/` is already on `vm/07-parity-ledger` at `4f87ee7`, so Cursor may have started.
+- `nieve-vm/` is already on `vm/07-parity-ledger` at `4f87ee7`, so the worker may have started.

@@ -1,6 +1,6 @@
 ---
 title: Ship plan
-summary: What ships, in which stacks and order, how the work is split between the planner and Cursor through cursor-handoff, the merge policy, and the calls on Q6 to Q9.
+summary: What ships, in which stacks and order, how the work is split between the planner and the worker through cursor-handoff, the merge policy, and the calls on Q6 to Q9.
 status: living
 order: 5
 layout: wide
@@ -28,8 +28,8 @@ export const s = stackStats()
 - **Deferred: `nieve sh`** and the [shell language](/notes/shell-language). Not scheduled. Q3 is
   shell-only and stays open with it.
 - **Two sides, several lanes.** The planner writes tasks, merges, and oversees the strings stack and the library
-  batch, and merges. Cursor is the worker: it takes the runtime, VM, requirements, async, tooling
-  and test lanes through `cursor-handoff/`, one worktree per lane.
+  batch, and merges. The coding agent is the worker: it takes the runtime, VM, requirements, async, tooling
+  and test lanes through `handoff/`, one worktree per lane.
 - **Stacks merge bottom-up into `main`** once `cargo test`, clippy and `cargo fmt --check` pass.
   Reviews are light: build, tests, and a skim against the design. No long review cycles.
 
@@ -49,7 +49,7 @@ PRs) landed this evening; runtime and compile-time both run on FuseVM. The forma
 What remains, in rough order:
 
 <Flow>
-  <Step title="Formatter fixes" tone="warn">Cursor fixes 015: `nieve fmt` breaks 18 valid examples.</Step>
+  <Step title="Formatter fixes" tone="warn">The worker fixes 015: `nieve fmt` breaks 18 valid examples.</Step>
   <Step title="Next tasks" tone="info">The planner writes req/05 and later, vm/06, host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
   <Step title="Rebase point R2" tone="violet">`vm/06` and `req/05` open R2 for async and the ported luastd corpus.</Step>
   <Step title="Later work">The later host, test, lint and formatter work.</Step>
@@ -83,7 +83,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `lib/01..`, planned by handoff task 002 into `library-methods-plan/`. Methods for `String`, `Option`, `Result` and the nine collections; trait default bodies; effect forwarding if needed; operations through `Ordered`-style traits; the `Option::Some` lambda inference fix; `+=` and boolean toggle as methods; `pub` on new inherent methods; Rust-style field visibility; integer overflow traps with `wrapping_*` and `checked_*` (Q7)
 - **Design:** `language/library-methods/`
-- **Owner:** Cursor, lane `lib` (moved from the planner, Dec 10). `lib/01` to `07` **merged** (#180 to #186); `lib/08` to `12` **merged** (#198 to #202, task 014); set algebra deferred
+- **Owner:** worker, lane `lib` (moved from the planner, Dec 10). `lib/01` to `07` **merged** (#180 to #186); `lib/08` to `12` **merged** (#198 to #202, task 014); set algebra deferred
 
 </Card>
 
@@ -91,7 +91,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `runtime/01-run-mvp` (#153), `runtime/02-embed-editor` (#158), `runtime/03-signature-spec`, `runtime/04-shebang-complete`, `runtime/05-arg-types`, `runtime/06-subcommands`, `runtime/07-entries-and-exits`
 - **Design:** [nieve run](/notes/nieve-run), [usage-spec](/notes/usage-spec), [Embedding API](/notes/embedding-api)
-- **Owner:** Cursor, lane `run`
+- **Owner:** worker, lane `run`
 
 </Card>
 
@@ -99,7 +99,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `vm/01-fusevm-fork`, `vm/02-hir`, `vm/03-ir`, `vm/04-chunks`, `vm/05-run-on-vm`, `vm/06-progress` (suspending host calls, request ids, `.nvc` chunk cache)
 - **Design:** [FuseVM](/notes/fusevm), [Nieve IR](/notes/nieve-ir), [Embedding API](/notes/embedding-api)
-- **Owner:** Cursor, lane `vm`
+- **Owner:** worker, lane `vm`
 
 </Card>
 
@@ -107,7 +107,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `host/01-declared-ops`, `host/02-sys-core` (env, process, time), `host/03-sys-fs`, `host/04-sys-term-random-signal-permissions`, `host/05-streams`, `host/06-sys-net`, `host/07-grants` (policy, `--allow-*` flags, prompts, trust on first run by source hash, `Cause::Denied`)
 - **Design:** [Host operations](/notes/host-operations), [Host boundary](/notes/host-boundary), [luastd](/notes/luastd)
-- **Owner:** Cursor, lane `run`
+- **Owner:** worker, lane `run`
 
 </Card>
 
@@ -115,7 +115,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `req/01-syntax` to `req/08-docs`, mandatory requirements only
 - **Design:** [Requirements](/notes/requirements#pr-stack)
-- **Owner:** Cursor, lane `req`
+- **Owner:** worker, lane `req`
 
 </Card>
 
@@ -123,7 +123,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `async/01-scheduler` (tasks as FuseVM stacks, `tasks`, `supervised`, `spawn` returning `Task<T, E>`), `async/02-cancellation` (timeouts, `defer`), `async/03-channels`, `async/04-select`, `async/05-flows`, `async/06-corpus`, `async/07-corpus-as-tests`
 - **Design:** [Async](/notes/async-concurrency)
-- **Owner:** Cursor, lane `vm`
+- **Owner:** worker, lane `vm`
 
 </Card>
 
@@ -131,7 +131,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `lint/01-config`: `nieve.jsonc` loading, merging, overrides, `schema config`, `render:schema`
 - **Design:** [nieve.json](/notes/nieve-json)
-- **Owner:** Cursor, lane `tools`
+- **Owner:** worker, lane `tools`
 
 </Card>
 
@@ -139,7 +139,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `lint/02-command` to `lint/06-project-tier`, plus `public_requires_explicit` (Q8) and `lint.plugins` (Q9)
 - **Design:** [Lint and analyzers](/notes/lint-analyzers)
-- **Owner:** Cursor, lane `tools`
+- **Owner:** worker, lane `tools`
 
 </Card>
 
@@ -147,7 +147,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `fmt/01-printer` to `fmt/05-corpus`
 - **Design:** [Formatter](/notes/formatter)
-- **Owner:** Cursor, lane `tools`
+- **Owner:** worker, lane `tools`
 
 </Card>
 
@@ -155,7 +155,7 @@ Each card is one PR stack. Branches are the PR heads; each stack is a `gh stack`
 
 - **Branches:** `test/01-attributes` to `test/10-host-fixtures`, then `test/11-property` (property-based testing with shrinking over `rng`), `test/12-fake-data` (a seeded Faker-style library), `test/13-coverage` (exploration: `--coverage` from the FuseVM line table)
 - **Design:** [nieve test](/notes/nieve-test#implementation-pr-plan)
-- **Owner:** Cursor, lane `test`
+- **Owner:** worker, lane `test`
 
 </Card>
 
@@ -233,18 +233,18 @@ Why this order:
   same turn). Streams, `sys::net` and prompts need real suspension and wait for `vm/06` and
   `async/01`.
 
-## Working with Cursor
+## Working with the worker
 
-The protocol is in `cursor-handoff/PROTOCOL.md` beside the repo. In plain words:
+The protocol is in `handoff/PROTOCOL.md` beside the repo. In plain words:
 
-- The planner writes a task file per piece of work in `cursor-handoff/tasks/`, with a `lane:`
-  line, its branches, docs, checks and a "done when". Cursor writes a report per task in
+- The planner writes a task file per piece of work in `handoff/tasks/`, with a `lane:`
+  line, its branches, docs, checks and a "done when". The worker writes a report per task in
   `reports/`, asks in `QUESTIONS.md` and logs one line per handoff in `LOG.md`.
-- **One Cursor session per lane can run at once.** Inside a lane, Cursor takes the lowest-numbered
+- **One worker session per lane can run at once.** Inside a lane, the worker takes the lowest-numbered
   ready task. A task marked `next: continue` lets it go straight on to the next ready task of the
   same lane after reporting; otherwise it stops and waits.
-- **Cursor opens PRs as drafts in a `gh stack`. The planner marks them ready and merges.** Cursor
-  never merges.
+- **The worker opens PRs as drafts in a `gh stack`. The planner marks them ready and merges.** The
+  worker never merges.
 - **001 (review of the strings PRs) is the last review-only task.** Its findings are applied only
   where they are real bugs.
 
@@ -255,12 +255,12 @@ The protocol is in `cursor-handoff/PROTOCOL.md` beside the repo. In plain words:
 | Lane | Who | Worktree | Branch prefixes | Main files |
 | --- | --- | --- | --- | --- |
 | strings | planner's strings worker | `nieve-strings-impl/` | `str/` | the strings crates |
-| library | Cursor, lane `lib` | `nieve-lib/` | `lib/` | grammar, `nieve_syntax`, `nieve_analysis`, `nieve_core_lib/nv` |
-| run | Cursor | `nieve-run-mvp/` (exists, on #153), then `nieve-runtime/` | `runtime/`, `host/` | `src/cli/run*`, `db/run.rs`, `nieve_session`, `nieve_embed`, `examples/run` |
-| vm | Cursor | `nieve-vm/` | `vm/`, `async/` | `crates/fusevm`, `crates/nieve_ir`, `crates/nieve_vm`, `tests/async` |
-| req | Cursor | `nieve-req/` | `req/` | grammar (after R1), `nieve_analysis/semantic` |
-| tools | Cursor | `nieve-tools/` | `lint/`, `fmt/` | `crates/nieve_config`, `crates/nieve_lint`, `crates/nieve_fmt`, `schema/` |
-| test | Cursor | `nieve-test/` | `test/` | `crates/nieve_test`, `nv::test`, `src/cli/test*` |
+| library | worker, lane `lib` | `nieve-lib/` | `lib/` | grammar, `nieve_syntax`, `nieve_analysis`, `nieve_core_lib/nv` |
+| run | worker | `nieve-run-mvp/` (exists, on #153), then `nieve-runtime/` | `runtime/`, `host/` | `src/cli/run*`, `db/run.rs`, `nieve_session`, `nieve_embed`, `examples/run` |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | `crates/fusevm`, `crates/nieve_ir`, `crates/nieve_vm`, `tests/async` |
+| req | worker | `nieve-req/` | `req/` | grammar (after R1), `nieve_analysis/semantic` |
+| tools | worker | `nieve-tools/` | `lint/`, `fmt/` | `crates/nieve_config`, `crates/nieve_lint`, `crates/nieve_fmt`, `schema/` |
+| test | worker | `nieve-test/` | `test/` | `crates/nieve_test`, `nv::test`, `src/cli/test*` |
 
 </SortableTable>
 
@@ -284,7 +284,7 @@ PR adds its line after the earlier one.
   <Step title="Bottom-up" tone="info">A stack merges from its lowest PR into `main`. After each merge the next PR is retargeted to `main` (`gh stack` does this) and rebased if needed.</Step>
   <Step title="Gate" tone="warn">`cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings` and `cargo fmt --check` pass on the PR head. `mise run nvim:test` when grammar or queries change; `rumdl check` on changed Markdown; the 8,000-function benchmark only for PRs that touch the analysis hot path, within 3 percent.</Step>
   <Step title="Light review" tone="violet">The planner builds, runs the gate, and skims the diff against the design. Real bugs get fixed before merge; style and follow-ups go into the next task, not a review loop.</Step>
-  <Step title="Who merges" tone="good">The planner marks PRs ready (`gh pr ready`) and merges with a merge commit, as the history already does. Cursor never marks ready or merges.</Step>
+  <Step title="Who merges" tone="good">The planner marks PRs ready (`gh pr ready`) and merges with a merge commit, as the history already does. The worker never marks ready or merges.</Step>
 </Flow>
 
 - **Docs move with code.** Each stack's last PR updates `docs/` to what was implemented.

@@ -22,9 +22,9 @@ still held. Next vm task to write: Progress (`vm/06`).
 
 </Entry>
 
-<Entry date="2026-12-13, 4:55 AM" title="Cursor's wave merged, formatter held" open>
+<Entry date="2026-12-13, 4:55 AM" title="the worker's wave merged, formatter held" open>
 
-Reviewed and gated the five stacks Cursor reported. Merged test equality #193 (3:35 AM, `9e95b29`),
+Reviewed and gated the five stacks the worker reported. Merged test equality #193 (3:35 AM, `9e95b29`),
 the fusevm lock-poison fix #209 (3:51 AM, `e9de52d`), host operations #204 to #207 (4:11 AM,
 `4cd05de`), library methods #198 to #202 (4:14 AM, `06ecfe9`) and the VM run #210 and #211 (4:49 AM,
 `4f87ee7`). Each stack was rebased onto the fresh `main`, its generated files were regenerated, and it
@@ -42,8 +42,8 @@ no longer check after formatting. The review is on #196 and the fix list is in t
 <Entry date="2026-12-13, 1:00 AM" title="notes reorganized and the site redesigned" open>
 
 Gathered the notes, plans and the knowledge base site that lived beside `nieve/` into one `notes/`
-folder, its own git repo outside the Nieve repo. `cursor-handoff` and `runtime-kb` at the planning
-root are now symlinks into it, so the paths Cursor uses keep working. Removed eight stale worktrees
+folder, its own git repo outside the Nieve repo. `handoff` and `runtime-kb` at the planning
+root are now symlinks into it, so the paths the worker uses keep working. Removed eight stale worktrees
 whose branches were merged, plus old gate logs and scratch probes. Kept `nieve-embed-src/` (still a
 dependency of `rune-editor`), `nieve-strings-bench/`, `playground/` and the active lanes. Then split
 the first notes commit into seven logical ones and redesigned the site: section tabs for the runtime
@@ -55,7 +55,7 @@ page and landing pages with cards.
 
 <Entry date="2026-12-13, 1:00 AM" title="every open stack merged" open>
 
-Merged everything Cursor had open, in this order: the VM foundation (#162 to #164), the run command
+Merged everything the worker had open, in this order: the VM foundation (#162 to #164), the run command
 line (#168 to #172), `nieve lint` (#178), the test runner (#177), the cold-check fix (#179), the
 library language features (#180 to #186) and requirements (#188 to #191). `main` is `a5a4711`. Each
 stack was rebased onto the previous one and its generated files regenerated, then gated with fmt,
@@ -67,7 +67,7 @@ fusevm test that poisons a mutex, and the `large_file_report` latency assert, wh
 The perf fix was merged on the worker's quiet measurement (cold check +0.7 percent against the
 pre-strings baseline); the planner's own runs were too noisy under load to confirm it. The generated
 files (corpus snapshot, usage spec, man page, diagnostics reference) were regenerated in one commit
-at each rebased stack's tip. At 1:12 AM Cursor acknowledged the merges and started 008, 009, 014, 015
+at each rebased stack's tip. At 1:12 AM the worker acknowledged the merges and started 008, 009, 014, 015
 and 016 from a fresh `origin/main`.
 
 Brought [Current status](/notes/status), the [Ship plan](/notes/ship-plan), [Decisions](/notes/decisions)
@@ -79,11 +79,11 @@ and [Open questions](/notes/open-questions) up to date, and added a [TL;DR](/not
 
 Added [Current status](/notes/status), a page with the state of every stack and lane. `main` is
 `716afc6` with strings, `runtime/01` and `02`, `lint/01` and `test/01` merged. The run stack
-(#168 to #172) and the VM stack (#162 to #164) wait for Cursor to rebase them. Cursor has not
+(#168 to #172) and the VM stack (#162 to #164) wait for the worker to rebase them. The worker has not
 reported or changed anything since 12:13 PM, and the ready tasks 008 to 013 and 015 to 017 are not
 picked up yet. Marked the strings row in the ship plan as merged.
 
-*Correction, Dec 13:* this describes Dec 10 at 2:55 PM only. Later on Dec 10 Cursor picked the work
+*Correction, Dec 13:* this describes Dec 10 at 2:55 PM only. Later on Dec 10 the worker picked the work
 back up, and on Dec 12 it reported tasks 004, 005, 010, 011, 012, 013 and 017 as drafts. See the
 entries below and the handoff [log](/notes/handoff--log).
 
@@ -284,13 +284,13 @@ new note [nieve test](/notes/nieve-test). Decisions D19 (revised), D20, D24 to D
 
 </Entry>
 
-<Entry date="2026-12-10" title="ship plan and the handoff to Cursor">
+<Entry date="2026-12-10" title="ship plan and the handoff to the worker">
 
 <Fact label="Asked">
 
 Make everything designed real and land it: tests, lint, host operations, strings and
 library methods, async with a ported luastd corpus, usage-spec entry points and scripts. The shell
-stays deferred. Record what ships, how the work is split with Cursor, the branches, and the merge
+stays deferred. Record what ships, how the work is split with the worker, the branches, and the merge
 policy. Keep reviews light.
 
 </Fact>

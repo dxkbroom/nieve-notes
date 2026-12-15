@@ -1,10 +1,10 @@
 /// <reference types="vite/client" />
 import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/solid-router'
 import type { JSX } from '@solidjs/web'
-import { NotFound } from '~/components/NotFound'
-import { Shell } from '~/components/Shell'
-import { APPEARANCE_INIT } from '~/lib/appearance'
-import { SIDEBAR_INIT } from '~/lib/ui'
+import { NotFound } from '~/components/NotFound.tsx'
+import { Shell } from '~/components/Shell.tsx'
+import { APPEARANCE_INIT } from '~/lib/appearance.ts'
+import { SIDEBAR_INIT } from '~/lib/ui.ts'
 import appCss from '~/styles/app.css?url'
 
 const FAVICON =
@@ -19,7 +19,7 @@ export const Route = createRootRoute({
       { charset: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'Nieve notes' },
-      { name: 'description', content: 'Nieve notes: the runtime knowledge base, language design notes and the Cursor handoff.' },
+      { name: 'description', content: 'Nieve notes: the runtime knowledge base, language design notes and the handoff.' },
     ],
     links: [
       { rel: 'stylesheet', href: appCss },

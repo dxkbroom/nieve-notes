@@ -334,7 +334,7 @@ export const STACKS: Stack[] = [
     task: '015',
     prs: [{ n: 194 }, { n: 195 }, { n: 196 }],
     summary: 'The formatter printer, comments and nieve fmt.',
-    next: 'Held: nieve fmt breaks 18 valid examples (keywords glued to return types, dropped pattern tokens) and refuses shebang files. Review on #196; back with Cursor.',
+    next: 'Held: nieve fmt breaks 18 valid examples (keywords glued to return types, dropped pattern tokens) and refuses shebang files. Review on #196; back with the worker.',
     progress: 0,
   },
   {

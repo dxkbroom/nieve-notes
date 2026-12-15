@@ -14,7 +14,7 @@ markdown you can read as files, and the same files are served by the site.
 | `archive/` | Finished scratch experiments, kept for reference, not served. |
 | `src/`, `package.json`, … | The site (TanStack Start, Solid, Vite). |
 
-Old paths still work through symlinks next to this folder: `../cursor-handoff`, `../runtime-kb`
+Old paths still work through symlinks next to this folder: `../handoff`, `../runtime-kb`
 and `../library-methods-plan`.
 
 ## Run
@@ -23,8 +23,13 @@ and `../library-methods-plan`.
 bun install
 bun run dev        # http://localhost:4317
 bun run check      # typecheck + build
+bun run lint       # markdown/MDX checks + oxlint
 bun run preview    # serve the production build on port 4317
 ```
+
+Relative imports in `src/`, `mdx/` and `scripts/` always carry their file extension
+(`./slug.ts`, `~/lib/ui.ts`, `./kit/index.tsx`). Vite's config loader needs it, and oxlint's
+`import/extensions` rule (see `.oxlintrc.json`) enforces it.
 
 ## Add a note
 
@@ -41,7 +46,6 @@ updated: 2026-12-10
 ---
 ```
 
-Fenced code renders with @pierre/diffs. A `compare` fence renders a split diff of two snippets
 Fenced code renders with @pierre/diffs. A `compare` fence renders a split diff of two snippets
 separated by a line that holds only `=====`:
 

@@ -1,10 +1,10 @@
 import { Marked, Renderer, type MarkedExtension, type Tokens } from 'marked'
 import type { Component } from 'solid-js'
 import mdxSources from 'virtual:mdx-sources'
-import { slugify } from './slug'
-import { figureHtml, figureOf, inlineSnippet } from './code-figure'
-import { REPO } from './status-data'
-import { sourceCitationHtml, sourcePreview } from './source-citation'
+import { slugify } from './slug.ts'
+import { figureHtml, figureOf, inlineSnippet } from './code-figure.ts'
+import { REPO } from './status-data.ts'
+import { sourceCitationHtml, sourcePreview } from './source-citation.ts'
 
 /** Every markdown file under /content, bundled at build time as raw text. */
 const files = import.meta.glob(['/content/**/*.md', '!/content/handoff/tmp/**'], {
@@ -314,7 +314,7 @@ function paragraphsFrom(lines: string[], start: number): string[] {
 
 /** Hand-written summaries for the handoff files, which carry no frontmatter and are written by other jobs. */
 const SUMMARY_OVERRIDES: Record<string, string> = {
-  'handoff/README': 'How the planner and the Cursor worker share work through this folder: the files, who writes what and how a task flows.',
+  'handoff/README': 'How the planner and the worker share work through this folder: the files, who writes what and how a task flows.',
   'handoff/STATE': 'The current picture from the planner: the plan, the repository, stack status, open PRs and what runs next.',
   'handoff/PROTOCOL': 'The rules both sides follow: task states, the merge gate, how drafts are opened and how reports are written.',
   'handoff/LOG': 'The running log of what the planner and the worker did.',

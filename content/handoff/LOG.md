@@ -57,7 +57,7 @@
   Run stack #168-#172 (004, no report) and VM stack #162-#164 (005, not rebased) not gated; rebase notes added to 004 and 005 (conflicts with the new main). Added 011 (test/02-runner without Eq/Debug, lane test).
 - worker: 004 reported (run stack #168-#172, stack #173, gate green on a751f54 base).
 - planner: not mergeable as is: based on a751f54, main is 4d6db18; conflicts in src/cli.rs, man, usage, corpus. 004 changes-requested (rebase). VM 005 still not rebased.
-  Strings complete as drafts through #176 (not merged, worker verifying). Added blocked tasks 012 (req/01-04), 013 and 014 (library lane, moved to Cursor), 015 (fmt/01-03), to be flipped to ready when strings lands.
+  Strings complete as drafts through #176 (not merged, worker verifying). Added blocked tasks 012 (req/01-04), 013 and 014 (library lane, moved to the worker), 015 (fmt/01-03), to be flipped to ready when strings lands.
 - planner: gated the top of the strings stack (fmt, clippy, 469 tests, nvim:test, rumdl, render, site:build all pass; 8k benchmark +6-8 percent cold check, accepted, task 017). Merged all nine PRs into main (final 716afc6; #152 b269301, #154-#166 4bd3ff1, #167 de0e539, #175 4457b02, #176 716afc6). #167, #175, #176 were not in the GitHub stack, so str/07-09 were rebased onto main (cherry-pick, tree unchanged) and force-pushed with lease before merging.
   Flipped 012, 013, 015 to ready; added 016 (test/02b) and 017 (perf). 004 and 005 still not rebased; notes added for the new main.
 - worker (Dec 10, ~3:00 PM): session resumed after idle. Checked STATE/tasks/PRs against origin/main `716afc6`.

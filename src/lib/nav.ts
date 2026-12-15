@@ -1,4 +1,4 @@
-import { notes, type Heading, type Note } from './content'
+import { notes, type Heading, type Note } from './content.ts'
 
 export type TabId = 'kb' | 'language' | 'handoff'
 
@@ -37,7 +37,7 @@ export const TABS: Tab[] = [
   {
     id: 'handoff',
     label: 'Handoff',
-    blurb: 'The planner and Cursor worker protocol: current state, log, questions, task briefs and reports.',
+    blurb: 'The planner and the worker worker protocol: current state, log, questions, task briefs and reports.',
     pinned: [],
     order: ['README', 'STATE', 'PROTOCOL', 'LOG', 'QUESTIONS', 'STRINGS-NOTES', 'tasks', 'reports'],
     foldersFirst: false,

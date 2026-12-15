@@ -1,7 +1,7 @@
 import { For, Show, createMemo, createSignal } from 'solid-js'
-import { LANES, MAIN, NEXT, REPO, STACKS, STATES, UPDATED, stackStats, type State } from '~/lib/status-data'
-import { MergeTimeline } from './kit/data'
-import { StackCard, StateBadge as Badge, stateMeta as meta } from './kit/stack'
+import { LANES, MAIN, NEXT, REPO, STACKS, STATES, UPDATED, stackStats, type State } from '~/lib/status-data.ts'
+import { MergeTimeline } from './kit/data.tsx'
+import { StackCard, StateBadge as Badge } from './kit/stack.tsx'
 
 export function StatusBoard() {
   const [filter, setFilter] = createSignal<State | 'all'>('all')
@@ -80,8 +80,8 @@ export function StatusBoard() {
       </section>
 
       <section class="rounded-xl border border-sky-900/60 bg-sky-950/20 px-4 py-3 text-sm text-zinc-300">
-        <span class="font-medium text-sky-300">Cursor is working on five tasks.</span> Overnight on Dec 12 and 13 the planner merged
-        all {stackStats().nightPrs} of its earlier draft PRs. At 1:12 AM Cursor acknowledged that and started 008 host operations, 009 VM run (with the
+        <span class="font-medium text-sky-300">The worker is working on five tasks.</span> Overnight on Dec 12 and 13 the planner merged
+        all {stackStats().nightPrs} of its earlier draft PRs. At 1:12 AM the worker acknowledged that and started 008 host operations, 009 VM run (with the
         flaky fusevm test fix first), 014 library methods, 015 formatter and 016 test equality, each from a fresh origin/main.
         No new PRs are open yet. See the <a href="/notes/tldr" class="text-sky-400 hover:underline">TL;DR</a>.
       </section>

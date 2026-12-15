@@ -1,7 +1,7 @@
 ---
 title: TL;DR, the latest
 label: TL;DR
-summary: The latest in brief: what landed, what Cursor is working on, what needs attention, the risks, and quick links.
+summary: The latest in brief: what landed, what the worker is working on, what needs attention, the risks, and quick links.
 status: living
 order: 0
 updated: 2026-12-14
@@ -27,7 +27,7 @@ As of Dec 14, 2026, ~6:05 PM (Managua time). `main` is `ea858bf`. Three PRs are 
 </StatTiles>
 
 - **FuseVM is the only engine.** Task 018 merged: parity, goldens, caller switch, runtime tree deletion, then compile-time on FuseVM. Stack #215, tip merge `ea858bf` at 6:04 PM.
-- **The formatter is still held.** Same breakages as before; back with Cursor.
+- **The formatter is still held.** Same breakages as before; back with the worker.
 - **Next vm work is Progress (`vm/06`),** still unwritten. Host enum conversion was absorbed into 018.
 - **Nothing is waiting on a decision from the owner.**
 
@@ -56,7 +56,7 @@ Rebased onto `0e94695`, marked ready, atomic stack merge of #213–#245. Tip gat
 ## Next after that
 
 <Flow>
-  <Step title="Formatter fixes" tone="warn">Cursor fixes 015 and adds the round-trip corpus test.</Step>
+  <Step title="Formatter fixes" tone="warn">The worker fixes 015 and adds the round-trip corpus test.</Step>
   <Step title="Write the tasks" tone="info">The planner writes vm/06 Progress, req/05 and later, host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
   <Step title="Rebase point R2" tone="violet">`vm/06` and `req/05` are on `main`.</Step>
   <Step title="Async and the corpus" tone="good">Async and the ported luastd corpus start once R2 is reached.</Step>
@@ -78,7 +78,7 @@ Rebased onto `0e94695`, marked ready, atomic stack merge of #213–#245. Tip gat
 <LinkGrid>
   <LinkCard title="Status" href="/notes/status">Stacks, lanes and the live dashboard</LinkCard>
   <LinkCard title="Ship plan" href="/notes/ship-plan">What ships and in what order</LinkCard>
-  <LinkCard title="Handoff" href="/notes/handoff">Tasks, reports and protocol for Cursor</LinkCard>
+  <LinkCard title="Handoff" href="/notes/handoff">Tasks, reports and protocol for the worker</LinkCard>
   <LinkCard title="Report 018" href="/notes/handoff--reports--018-remove-tree-interpreter">
     FuseVM cutover report
   </LinkCard>

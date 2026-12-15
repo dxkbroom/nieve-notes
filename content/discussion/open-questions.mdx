@@ -15,7 +15,7 @@ None of these is a design question waiting on the owner; they are follow-ups fro
 <Callout type="warning" title="Flaky fusevm test">
   `v0_12_2_apis::request_halt_after_pipeline_begin_before_subshell_end_host`
   fails in about 2 of 8 runs, and when it fails it poisons a shared mutex so about 1,468 other tests
-  in the same binary fail with it. Cursor is fixing it as part of task 009.
+  in the same binary fail with it. The worker is fixing it as part of task 009.
 </Callout>
 
 <Callout type="warning" title="large_file_report calibration">

@@ -3,7 +3,7 @@
 PR stack plan for `lib/01…` after the strings stack lands on `main` (rebase point R1). Owner:
 planner lane, worktree `nieve-lib/`.
 
-Status (Dec 13, 2026): the owner moved to Cursor's `lib` lane on Dec 10. Strings and `lib/01` to
+Status (Dec 13, 2026): the owner moved to the worker's `lib` lane on Dec 10. Strings and `lib/01` to
 `lib/07` (task 013, #180 to #186) are merged; `lib/08` to `lib/12` (task 014) are in progress.
 The plan folder is now `language/library-methods/` in `notes/`. Methods for `String`, `Option`, `Result` and the nine
 bundled collections, written in Nieve where bodies are possible; language features that unblock

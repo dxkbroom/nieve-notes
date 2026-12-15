@@ -1,9 +1,9 @@
 import { Link, createFileRoute } from '@tanstack/solid-router'
 import { For, Show } from 'solid-js'
-import { noteBySlug, notes } from '~/lib/content'
-import { TABS, countIn, treeOf, type FolderNode, type Tab } from '~/lib/nav'
-import { STACKS, STATES, UPDATED } from '~/lib/status-data'
-import { setSearchOpen } from '~/lib/ui'
+import { noteBySlug, notes } from '~/lib/content.ts'
+import { TABS, countIn, treeOf, type FolderNode, type Tab } from '~/lib/nav.ts'
+import { STACKS, STATES, UPDATED } from '~/lib/status-data.ts'
+import { setSearchOpen } from '~/lib/ui.ts'
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [{ title: 'Nieve notes' }] }),
@@ -68,7 +68,7 @@ export function Home() {
       <h1 class="mt-2 text-4xl font-semibold tracking-tight text-zinc-100">Nieve notes</h1>
       <p class="mt-4 max-w-2xl leading-relaxed text-zinc-400">
         Everything written down around the Nieve language, in one place and outside the repo: the runtime knowledge base,
-        the language design notes, and the Cursor handoff that keeps the shipping work moving. Pick a section, or press{' '}
+        the language design notes, and the handoff that keeps the shipping work moving. Pick a section, or press{' '}
         <button type="button" onClick={() => setSearchOpen(true)} class="rounded border border-zinc-700 px-1.5 py-0.5 text-xs text-zinc-300 hover:border-sky-600">
           Ctrl K
         </button>{' '}

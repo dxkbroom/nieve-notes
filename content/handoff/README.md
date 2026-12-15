@@ -3,7 +3,7 @@
 This folder lets two agents work together on Nieve through files.
 
 - **The planner** writes tasks and reviews results. It decides what to do next and checks the work.
-- **The worker** (Cursor) does the coding: reads a task, implements it, runs the checks, and writes a report.
+- **The worker** does the coding: reads a task, implements it, runs the checks, and writes a report.
 
 The person running both carries messages between them, or simply points each agent at this folder.
 
