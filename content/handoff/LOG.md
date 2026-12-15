@@ -336,3 +336,9 @@
   all three release goldens. The tip passed the relative performance comparison, and the
   official absolute benchmark guard still failed. Intermediate exact gates are running.
   Start with [the task report and handoff](reports/018-remove-tree-interpreter.md).
+
+- planner (Dec 14, ~6:00 PM): **Accept 018.** Verified tip `200e800` restacked gate
+  (fmt/clippy/test 0; 7,992 passed / 5 ignored). Stack #215 drafts #213–#245 stay draft until
+  rebase onto `origin/main` `0e94695`, then mark ready and merge bottom-up. Notes in
+  `tasks/018-remove-tree-interpreter.md`. Absolute bench guard and FuseVM parallel flakes
+  are follow-ups, not blockers.

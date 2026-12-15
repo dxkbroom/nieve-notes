@@ -2,11 +2,13 @@
 
 ## Result
 
-In progress. The runtime cutover through `vm/19` passed its gates. Phase 6 switches the checker
+Reported. The runtime cutover through `vm/19` passed its gates. Phase 6 switches the checker
 to FuseVM and removes compiler tree execution. The draft stack runs both requested host examples
 through the public embedding API. The tip passed the full workspace and release golden suites.
-Intermediate draft gates are in progress. The tip met the relative cold-check budget, while
-the official benchmark exited at its absolute timing guard.
+Restacked exact gates are green through draft 37. Draft 30 needed a serial workspace rerun after
+a concurrent FuseVM flake; that rerun exited zero. The tip met the relative cold-check budget.
+The official benchmark still exits at its absolute timing guard, which the pre-cutover revision
+also exceeded.
 
 ## Changes
 
@@ -360,10 +362,13 @@ expressed with that API.
   interpolation. The fix in 34 keeps the checker's first resolved binding for the expression.
   The focused runtime parity test passed on the corrected 34 source. Restacking preserved the
   exact source trees of 36 and 37. Their previously green full runs and the tip's performance
-  and release golden samples used those identical trees. Fresh gate runs are in progress.
-- The first concurrent 30 workspace run failed a FuseVM subshell test that asserted a shared
-  counter. The same integration binary passed all 5,747 cases when rerun serially. The workspace
-  log retains the original failure, and the serial retry has its own exit status.
+  and release golden samples used those identical trees. Fresh restacked gates for 26–29 and
+  31–37 exited zero. Draft 30's concurrent workspace run failed one FuseVM subshell case
+  (`subshell_fourteen_begins_twelve_ends_last_end_status_wins`, left 15 right 14) and is
+  archived under `_gate-018/archive/` and `_gate-018/30-concurrent-*.log`. The FuseVM
+  integration binary passed all 5,747 cases when rerun serially
+  (`30-fusevm-serial-retry.log`). The full serial workspace rerun with `RUST_TEST_THREADS=1`
+  on `exact-30-serial-source` exited zero with 7,982 passed and five ignored.
 - The code guard for `struct Evaluator`, `evaluate_with_programs`, `--tree`, `--vm`,
   `run_tree`, and `run_vm` returned no matches in production crates or CLI sources. The
   compile-time cutover commit removed 756 lines and added 13. It retained the checked expression
@@ -395,6 +400,9 @@ noisy. The 24 retry isolated the benchmark from sibling workspace and benchmark 
 | 31 | 601.30 ms | 591.45 ms | −1.64% |
 | 33 | 1,012.58 ms | 843.92 ms | −16.66% |
 | 34 before the binding fix | 1,139.01 ms | 1,130.04 ms | −0.79% |
+| 35 | 2,669.18 ms | 2,804.39 ms | +5.07% |
+| 35 isolated, 28 samples | 1,087.79 ms | 1,081.37 ms | −0.59% |
+| 36 | 944.63 ms | 805.51 ms | −14.73% |
 
 <!-- Phase 6 exact gate results -->
 
@@ -406,48 +414,35 @@ noisy. The 24 retry isolated the benchmark from sibling workspace and benchmark 
 | 23 | `106c1b1` | 0 | 0 | 0 | 7,973 | 5 |
 | 24 | `6238321` | 0 | 0 | 0 | 7,974 | 5 |
 | 25 | `c7b6831` | 0 | 0 | 0 | 7,975 | 5 |
-| 26 | `fbbfa6d` | 0 | 0 |  |  |  |
-| 27 | `6e463c9` | 0 | 0 |  |  |  |
+| 26 | `fbbfa6d` | 0 | 0 | 0 | 7,978 | 5 |
+| 27 | `6e463c9` | 0 | 0 | 0 | 7,979 | 5 |
 | 28 | `00cc18f` | 0 | 0 | 0 | 7,981 | 5 |
 | 29 | `13e9adf` | 0 | 0 | 0 | 7,982 | 5 |
-| 30 | `fbf5350` | 0 | 0 |  |  |  |
-| 31 | `556602f` | 0 | 0 |  |  |  |
-| 32 | `c2ba8f8` | 0 | 0 |  |  |  |
-| 33 | `223266a` | 0 | 0 |  |  |  |
-| 34 | `dd44b5c` | 0 | 0 |  |  |  |
-| 35 | `066432d` | 0 | 0 |  |  |  |
-| 36 | `d7aafda` | 0 | 0 | 0 | 7,990 | 5 |
-| 37 | `200e800` | 0 | 0 |  |  |  |
+| 30 | `fbf5350` | 0 | 0 | 0 | 7,982 | 5 |
+| 31 | `556602f` | 0 | 0 | 0 | 7,983 | 5 |
+| 32 | `c2ba8f8` | 0 | 0 | 0 | 7,985 | 5 |
+| 33 | `223266a` | 0 | 0 | 0 | 7,985 | 5 |
+| 34 | `dd44b5c` | 0 | 0 | 0 | 7,986 | 5 |
+| 35 | `066432d` | 0 | 0 | 0 | 7,988 | 5 |
+| 36 | `ed68196` | 0 | 0 | 0 | 7,990 | 5 |
+| 37 | `200e800` | 0 | 0 | 0 | 7,992 | 5 |
 
 <!-- End Phase 6 exact gate results -->
 
 ## Handoff
 
-Task 018 remains `in-progress`. Draft stack #215 ends at #245, branch
-`vm/37-compiler-variant-identity`, commit `200e800`. The 34–37 restack fixed binding
-selection on the earlier named-function draft. The new 36 and 37 source trees are identical
-to the previously verified `d7aafda` and `de4fb83`. The corrected 35 draft passed the
-runtime interpolation parity case that failed before the restack.
+Task 018 is `reported`. Draft stack #215 ends at #245, branch
+`vm/37-compiler-variant-identity`, commit `200e800`. Restacked exact gates for 26–37 are
+green. Tip workspace count is 7,992 passed and five ignored. Draft 30 recorded a concurrent
+FuseVM flake, a green FuseVM serial retry, and a green full serial workspace
+(`RUST_TEST_THREADS=1`, 7,982 passed).
 
-- Work in `nieve-vm/`. Switch the detached checkout to the draft branch after the root
-  gate finishes. Leave the PRs draft.
-- Check `_gate-018/*-restacked-status.log` for exit codes and the matching
-  `*-restacked-test.log` for failures. At handoff, 26, 27, 30–35 and the current 37 were
-  running. The current 36 was queued behind 35. The scratch runner
-  `_gate-018/run-restacked-gates` takes the absolute log, source and target directories
-  followed by draft numbers. It skips a fully green status for the current commit.
-  Preserve a separate source and target directory per running group.
-- The 30 workspace run hit the shared-counter test failure documented above. Its serial
-  FuseVM integration retry passed. Let the other workspace members finish, then record both
-  results. If a clean one-command rerun is required, archive the original logs and run 30
-  serially with `RUST_TEST_THREADS=1`. Two watchers stop the older sequential runners
-  after 26 and 30 finish, because 27 and 31 already have separate runners.
-- The relative benchmark queue is in `_gate-018/run-relative-gates`. At handoff it was
-  checking 36. Draft 35 measured +5.07% under contention and −0.59% in a 28-sample
-  isolated retry before the binding-only restack. The corrected tip met the relative
-  budget at −3.13%. The official command measured 383.58 ms and exited 101 at the
-  approximately 286 ms absolute guard. The pre-cutover revision also exceeded that guard.
-- Refresh this table with `python3 _gate-018/refresh-report-gates.py` from `nieve-vm`.
-  Mark the task `reported` once the remaining exact gates and benchmark disposition are
-  recorded. The routes example still hits the original unsupported runtime path. Both
-  requested embedding differences have passing execution tests.
+- Leave the PRs draft until review.
+- Relative queue finished through 36. Draft 35 measured +5.07% under contention and −0.59%
+  isolated; draft 36 measured −14.73%. The tip met the relative budget at −3.13% versus
+  pre-cutover `556602f`. Official absolute-guard disposition: `mise run bench:incremental`
+  measured 383.58 ms and exited 101 against the approximately 286 ms guard; the pre-cutover
+  revision also exceeded that guard. Not a tip regression.
+- Refresh the exact-gate table with `python3 _gate-018/refresh-report-gates.py` from
+  `nieve-vm` if statuses change. The routes example still hits the original unsupported
+  runtime path. Both requested embedding differences have passing execution tests.

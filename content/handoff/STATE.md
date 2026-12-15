@@ -1,4 +1,4 @@
-# State (as of Dec 13, 2026, 4:55 AM Managua time)
+# State (as of Dec 14, 2026, ~6:00 PM Managua time)
 
 ## The plan
 
@@ -19,11 +19,11 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 ## Repository
 
 - Repo: `github.com/dxkbroom/nieve`. Local root: `/home/kbroom/dxkbroom/Projects/tries/2026-11-28-nieve/`.
-- `origin/main` is at `4f87ee7` (Dec 13, 4:49 AM): everything through requirements `a5a4711`, then
-  test equality, the fusevm flake fix, host operations, library methods and the VM run stack.
+- `origin/main` is at `0e94695` (Dec 14): CI/Node 26 and `nieve-highlight` on top of `4f87ee7`
+  (Dec 13, 4:49 AM: requirements through the VM run stack).
 - The main checkout `nieve/` belongs to the owner. Don't edit it.
 
-## Status (Dec 13, 4:55 AM)
+## Status (Dec 14, ~6:00 PM)
 
 - **Merged by the planner on Dec 13, early morning** (bottom-up, gated with fmt, clippy and the full
   `cargo test --workspace` including fusevm, every branch checked as an ancestor of main):
@@ -63,7 +63,7 @@ The ship plan is in the knowledge base: http://localhost:4317/notes/ship-plan
 | scratch | planner | `nieve-merge-check/`, `nieve-planner-rebase/` (merge gate) | `pl/` (local only) | n/a |
 | plan | worker | `nieve-perf/` | `perf/` | 017 merged |
 | run | worker | `nieve-runtime/` | `runtime/`, `host/` | 004 and 008 merged; host/05 and later not written yet |
-| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 and 009 merged; **018 in progress** (runtime cutover through `vm/19`, then comptime on the same stack); vm/06 (Progress) not written yet |
+| vm | worker | `nieve-vm/` | `vm/`, `async/` | 005 and 009 merged; **018 accepted** (stack #215 drafts #213–#245, tip `200e800`); rebase onto `0e94695` then merge; vm/06 (Progress) not written yet |
 | tools | worker | `nieve-tools/` | `lint/`, `fmt/` | 010 merged; **015 changes requested** (#194 to #196) |
 | req | worker | `nieve-req/` | `req/` | 012 merged; req/05 and later not written yet |
 | test | worker | `nieve-test/` | `test/` | 011 and 016 merged |
@@ -72,15 +72,15 @@ If only one worker session runs, take the lowest-numbered ready task across lane
 
 ## Open PRs
 
+- #213 to #245, FuseVM cutover (gh stack #215), task 018: **accepted**, awaiting rebase onto
+  `0e94695` then planner merge.
 - #194 to #196, the formatter (gh stack #197), task 015: changes requested, see the review on #196
   and the review notes in tasks/015-formatter.md.
 
 ## In progress
 
-- **018 Use FuseVM for runtime and compile-time execution** (lane vm). Continue on the existing
-  stack above `vm/19`. The worker migrates compile-time callers and removes the tree evaluator.
-  Phase 6 of task 018 specifies the phase restrictions and acceptance tests. The Progress
-  protocol and chunk cache stay in vm/06.
+- **018** accepted; planner rebases and merges stack #215. After land: set 018 to `merged`,
+  update `status-data.ts` / TL;DR, invent the next vm-lane task (vm/06 Progress still unwritten).
 - 015 is back with the worker (changes requested).
 
 ## Planned after strings lands on main

@@ -1,4 +1,4 @@
-status: in-progress
+status: accepted
 lane: vm
 next: stop
 
@@ -344,3 +344,19 @@ Write `notes/content/handoff/reports/018-remove-tree-interpreter.md` with the te
 Add a `LOG.md` line as usual. `next: stop`.
 
 ## Review notes
+
+Dec 14 (planner): **Accept.** Tip `200e800` (#245) gate verified from
+`_gate-018/37-restacked-status.log` (fmt/clippy/test = 0) and the restacked test log
+(7,992 passed, 5 ignored, 0 failed). Production grep is clean for `struct Evaluator`,
+`evaluate_with_programs`, `--tree`, `--vm`, `run_tree`, `run_vm`; `db/run.rs` is gone;
+compile-time `evaluate` routes to FuseVM. Owner decisions in `QUESTIONS.md` cover the
+benchmark gaps and embedding parity scope. Notes only:
+
+- Absolute `bench:incremental` guard (~286 ms) still fails on tip and pre-cutover; relative
+  cold-check budget met (−3.13%). Recalibrate the absolute guard separately.
+- FuseVM still flakes under parallel jobs; serial retries are green (same class as #209).
+- `routes.nv` remains unsupported by design for this task.
+- AGENTS/`docs/run.md` still say "compile-time evaluator" for the analysis module that now
+  runs on FuseVM — naming drift, not a behavior bug.
+- `origin/main` moved to `0e94695` (CI/highlight only); dry merge is conflict-free. Rebase
+  the stack onto current main before marking ready and merging #213–#245.
