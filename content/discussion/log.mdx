@@ -3,7 +3,7 @@ title: Discussion log
 summary: The running record of what was asked and what was read, newest first.
 status: living
 order: 30
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 import { Entries, Entry, Fact } from '~/components/kit'
@@ -11,6 +11,16 @@ import { Entries, Entry, Fact } from '~/components/kit'
 Newest first. Open an entry for what was asked, read, checked and changed.
 
 <Entries>
+
+<Entry date="2026-12-14, 6:05 PM" title="FuseVM cutover merged (018)" open>
+
+Accepted and merged task 018. Tip gate before accept: fmt/clippy/test 0, 7,992 passed / 5 ignored
+on `200e800` (then rebased). Stack #215 (#213–#245) rebased onto `0e94695`, marked ready, atomic
+merge as `ea858bf` at 6:04 PM. Runtime and compile-time both run on FuseVM; the tree evaluators
+are gone. Absolute cold-check guard and FuseVM parallel flakes remain follow-ups. Formatter 015
+still held. Next vm task to write: Progress (`vm/06`).
+
+</Entry>
 
 <Entry date="2026-12-13, 4:55 AM" title="Cursor's wave merged, formatter held" open>
 

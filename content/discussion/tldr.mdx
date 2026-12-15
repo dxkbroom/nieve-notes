@@ -4,7 +4,7 @@ label: TL;DR
 summary: The latest in brief: what landed, what Cursor is working on, what needs attention, the risks, and quick links.
 status: living
 order: 0
-updated: 2026-12-13
+updated: 2026-12-14
 layout: wide
 ---
 
@@ -13,48 +13,37 @@ import { MAIN, OPEN_PRS, REPO, stackStats } from '~/lib/status-data'
 
 export const s = stackStats()
 
-As of Dec 13, 2026, 4:55 AM (Managua time). `main` is `4f87ee7`. Three PRs are open, all from the formatter, which is held.
+As of Dec 14, 2026, ~6:05 PM (Managua time). `main` is `ea858bf`. Three PRs are open, all from the formatter, which is still held.
 
 ## At a glance
 
 <StatTiles cols={3}>
-  <Stat label="main" value={MAIN} hint="after 13 merges this morning" tone="good" href={REPO + '/commit/' + MAIN} />
+  <Stat label="main" value={MAIN} hint="FuseVM cutover landed" tone="good" href={REPO + '/commit/' + MAIN} />
   <Stat label="Stacks merged" value={s.merged + ' of ' + s.total} hint="of the stacks that ship" tone="good" href="/notes/status" />
-  <Stat label="Merged this morning" value="13 PRs" hint="5 stacks, 3:35 to 4:49 AM" />
+  <Stat label="This evening" value="32 PRs" hint="018, #213–#245 as ea858bf" />
   <Stat label="Held" value="Formatter" hint="#194 to #196, changes requested" tone="warn" href="#held-back" />
   <Stat label="Open PRs" value={OPEN_PRS} hint="only the formatter" />
-  <Stat label="Planner fixes" value={3} hint="fs.write truncation, VM string escapes, Int.min / -1" tone="info" href="#fixed-by-the-planner" />
+  <Stat label="Engine" value="FuseVM" hint="runtime and compile-time" tone="info" />
 </StatTiles>
 
-- **Cursor's wave landed.** Test equality (#193), the fusevm flake fix (#209), host operations (#204 to #207), library methods (#198 to #202) and the VM run (#210, #211) are on `main`.
-- **The flaky fusevm test is fixed.** Parallel `cargo test --workspace` is clean again, so the gate no longer needs a serial fusevm run.
-- **The formatter is held.** It passes its own tests but breaks 18 valid examples when it formats them. It's back with Cursor.
-- **The planner fixed three real bugs** on top of the stacks before merging them (below).
+- **FuseVM is the only engine.** Task 018 merged: parity, goldens, caller switch, runtime tree deletion, then compile-time on FuseVM. Stack #215, tip merge `ea858bf` at 6:04 PM.
+- **The formatter is still held.** Same breakages as before; back with Cursor.
+- **Next vm work is Progress (`vm/06`),** still unwritten. Host enum conversion was absorbed into 018.
 - **Nothing is waiting on a decision from the owner.**
 
-## What landed this morning
+## What landed this evening
 
-Each stack was rebased onto the fresh `main`, its generated files were regenerated, and it was gated with fmt, clippy and the full workspace tests (fusevm included, in parallel) before merging bottom-up.
+Rebased onto `0e94695`, marked ready, atomic stack merge of #213–#245. Tip gate before accept: fmt/clippy/test 0, 7,992 passed / 5 ignored.
+
+<MergeTimeline batch="evening" />
+
+### Earlier: Dec 13 morning
 
 <MergeTimeline batch="dawn" />
 
 ### Earlier: the night of Dec 12 and 13
 
 <MergeTimeline batch="night" />
-
-## Fixed by the planner
-
-<Callout type="note" title="fs.write silently truncated text">
-  `fs.write` and `fs.append` turned each character into a byte with a lossy cast, so `é€` came out as garbage on disk. They now refuse characters above U+00FF, and new `fs.write_text` and `fs.append_text` write UTF-8.
-</Callout>
-
-<Callout type="note" title="The VM printed escapes raw">
-  HIR kept string literals as they were spelled in the source, so `\u{e9}` printed as is on `nieve run --vm`. HIR now holds the decoded string, the same value the tree interpreter uses. The VM also panicked on `Int.min / -1`; it now reports an overflow, and `--vm` runs the missing host-op preflight.
-</Callout>
-
-<Callout type="note" title="Duplicate Vec equality">
-  Test equality and library methods both added `Equatable for Vec`. The library's version stays.
-</Callout>
 
 ## Held back
 
@@ -68,7 +57,7 @@ Each stack was rebased onto the fresh `main`, its generated files were regenerat
 
 <Flow>
   <Step title="Formatter fixes" tone="warn">Cursor fixes 015 and adds the round-trip corpus test.</Step>
-  <Step title="Write the tasks" tone="info">The planner writes req/05 and later, vm/06 (including host enum values on the VM), host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
+  <Step title="Write the tasks" tone="info">The planner writes vm/06 Progress, req/05 and later, host/05 to host/07, set algebra, and fmt/04 and fmt/05.</Step>
   <Step title="Rebase point R2" tone="violet">`vm/06` and `req/05` are on `main`.</Step>
   <Step title="Async and the corpus" tone="good">Async and the ported luastd corpus start once R2 is reached.</Step>
   <Step title="Deferred">The shell (`nieve sh`) stays deferred.</Step>
@@ -76,30 +65,21 @@ Each stack was rebased onto the fresh `main`, its generated files were regenerat
 
 ## Needs attention
 
-<Callout type="warning" title="VM coverage is still thin">
-  4 of the 14 programs in `examples/run/` run on the VM. The rest are on a SKIP list with reasons. Host calls that pass or return enum values print as `["File"]` on the VM; that belongs in vm/06.
+<Callout type="warning" title="Absolute cold-check guard is stale">
+  `mise run bench:incremental` still exits 101 against about 286 ms on both pre-cutover and tip. The relative 3 percent budget for 018 was met. Recalibrate `large_file_report` / the absolute guard as a follow-up.
 </Callout>
 
-<Callout type="warning" title="Cold-check performance">
-  None of today's stacks change the checker or resolver, so no benchmark ran this round. `large_file_report` still fails on `main` and needs recalibrating and a quiet re-measure.
-</Callout>
-
-<Callout type="note" title="Small follow-ups">
-  When `assert` or `check` fails on a call, it evaluates the arguments a second time to print them, which repeats side effects. In host operations, `glob` lets `*` match across `/`.
+<Callout type="note" title="FuseVM parallel flakes">
+  Shared-counter subshell tests can still fail under concurrent workspace runs. Serial retries are green. Same class as the earlier lock-poison issue.
 </Callout>
 
 ## Quick links
 
 <LinkGrid>
-  <LinkCard kicker="Dashboard" title="Current status" href="/notes/status">Every stack and lane, with filters.</LinkCard>
-  <LinkCard kicker="Plan" title="Ship plan" href="/notes/ship-plan">What ships, in which stacks and order, and how the work is split.</LinkCard>
-  <LinkCard kicker="Handoff" title="Handoff state" href="/notes/handoff--state">The current picture from the planner.</LinkCard>
-  <LinkCard kicker="Handoff" title="Handoff log" href="/notes/handoff--log">The running log of what the planner and the worker did.</LinkCard>
-  <LinkCard kicker="Report" title="008 host operations" href="/notes/handoff--reports--008-host-ops" />
-  <LinkCard kicker="Report" title="009 VM run" href="/notes/handoff--reports--009-vm-run" />
-  <LinkCard kicker="Report" title="014 library methods" href="/notes/handoff--reports--014-lib-methods" />
-  <LinkCard kicker="Report" title="015 formatter" href="/notes/handoff--reports--015-formatter" />
-  <LinkCard kicker="Report" title="016 test equality" href="/notes/handoff--reports--016-test-equality" />
-  <LinkCard kicker="Discussion" title="Discussion log" href="/notes/log" />
-  <LinkCard kicker="GitHub" title="Formatter review (#196)" href="https://github.com/dxkbroom/nieve/pull/196" />
+  <LinkCard title="Status" href="/notes/status">Stacks, lanes and the live dashboard</LinkCard>
+  <LinkCard title="Ship plan" href="/notes/ship-plan">What ships and in what order</LinkCard>
+  <LinkCard title="Handoff" href="/notes/handoff">Tasks, reports and protocol for Cursor</LinkCard>
+  <LinkCard title="Report 018" href="/notes/handoff--reports--018-remove-tree-interpreter">
+    FuseVM cutover report
+  </LinkCard>
 </LinkGrid>

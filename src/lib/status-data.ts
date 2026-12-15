@@ -30,13 +30,19 @@ export type Lane = {
   note: string
 }
 
-export const UPDATED = 'Dec 13, 2026, 4:55 AM (Managua time)'
-export const MAIN = '4f87ee7'
+export const UPDATED = 'Dec 14, 2026, ~6:05 PM (Managua time)'
+export const MAIN = 'ea858bf'
 export const REPO = 'https://github.com/dxkbroom/nieve'
 export const OPEN_PRS = 3
 
-/** When a stack landed on main. "dawn" is the Dec 13 early-morning batch, "night" the Dec 12 and 13 batch, "earlier" Dec 10. Times are Managua time. */
-export type Merge = { stack: string; commit: string; at: string; batch: 'dawn' | 'night' | 'earlier'; label: string }
+/** When a stack landed on main. "evening" is Dec 14, "dawn" Dec 13 morning, "night" Dec 12/13, "earlier" Dec 10. Times are Managua time. */
+export type Merge = {
+  stack: string
+  commit: string
+  at: string
+  batch: 'evening' | 'dawn' | 'night' | 'earlier'
+  label: string
+}
 
 export const MERGES: Merge[] = [
   { stack: 'strings', commit: '716afc6', at: '2026-12-10', batch: 'earlier', label: 'Dec 10' },
@@ -54,6 +60,13 @@ export const MERGES: Merge[] = [
   { stack: 'host', commit: '4cd05de', at: '2026-12-13 04:11', batch: 'dawn', label: 'Dec 13, 4:11 AM' },
   { stack: 'lib-methods', commit: '06ecfe9', at: '2026-12-13 04:14', batch: 'dawn', label: 'Dec 13, 4:14 AM' },
   { stack: 'vm-run', commit: '4f87ee7', at: '2026-12-13 04:49', batch: 'dawn', label: 'Dec 13, 4:49 AM (fusevm fix #209 at 3:51 AM as e9de52d)' },
+  {
+    stack: 'vm-cutover',
+    commit: 'ea858bf',
+    at: '2026-12-14 18:04',
+    batch: 'evening',
+    label: 'Dec 14, 6:04 PM (32 PRs, #213–#245)',
+  },
 ]
 
 export const stackById = (id: string) => STACKS.find((s) => s.id === id)
@@ -170,7 +183,54 @@ export const STACKS: Stack[] = [
     task: '009',
     prs: [{ n: 209 }, { n: 210 }, { n: 211 }],
     summary: 'Bytecode chunks, including the integer overflow checks, and nieve run executing on the VM.',
-    next: 'Merged as 4f87ee7 (the fusevm flake fix #209 first, as e9de52d). The planner fixed string escapes on the VM, Int.min / -1 and the preflight. 4 of 14 run examples run on the VM; the rest are listed with reasons. Next: vm/06.',
+    next: 'Merged as 4f87ee7 (the fusevm flake fix #209 first, as e9de52d). Superseded by the FuseVM cutover (018).',
+    progress: 1,
+  },
+  {
+    id: 'vm-cutover',
+    name: 'FuseVM runtime and compile-time cutover',
+    branches: 'vm/07 to vm/37',
+    lane: 'vm',
+    state: 'merged',
+    stateLabel: 'Merged',
+    task: '018',
+    prs: [
+      { n: 213 },
+      { n: 214 },
+      { n: 216 },
+      { n: 217 },
+      { n: 218 },
+      { n: 219 },
+      { n: 220 },
+      { n: 221 },
+      { n: 222 },
+      { n: 223 },
+      { n: 224 },
+      { n: 225 },
+      { n: 226 },
+      { n: 227 },
+      { n: 228 },
+      { n: 229 },
+      { n: 230 },
+      { n: 231 },
+      { n: 232 },
+      { n: 233 },
+      { n: 234 },
+      { n: 235 },
+      { n: 236 },
+      { n: 237 },
+      { n: 238 },
+      { n: 239 },
+      { n: 240 },
+      { n: 241 },
+      { n: 242 },
+      { n: 243 },
+      { n: 244 },
+      { n: 245 },
+    ],
+    summary:
+      'Parity, goldens, runtime switch, delete the tree runtime, then compile-time execution on FuseVM. One engine for run, test, embed and the checker.',
+    next: 'Merged as ea858bf. Next vm work is Progress (vm/06), still unwritten. Recalibrate the absolute cold-check guard.',
     progress: 1,
   },
   {
@@ -332,7 +392,7 @@ export const STACKS: Stack[] = [
 export const LANES: Lane[] = [
   { id: 'strings', name: 'strings', worktree: 'none', prefixes: 'str/', tasks: 'none', state: 'merged', stateLabel: 'Done', note: 'The strings stack is merged.' },
   { id: 'run', name: 'run', worktree: 'nieve-runtime/', prefixes: 'runtime/, host/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '004 and 008 merged. host/05 to host/07 are not written yet.' },
-  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '005 and 009 merged, with the fusevm flake fix. vm/06 is not written yet.' },
+  { id: 'vm', name: 'vm', worktree: 'nieve-vm/', prefixes: 'vm/, async/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '005, 009 and 018 merged. FuseVM is the only engine. vm/06 (Progress) is not written yet.' },
   { id: 'tools', name: 'tools', worktree: 'nieve-tools/', prefixes: 'lint/, fmt/', tasks: '015', state: 'blocked', stateLabel: 'Changes requested', note: '010 merged. The formatter (015, #194 to #196) is held: it changes the meaning of valid programs.' },
   { id: 'test', name: 'test', worktree: 'nieve-test/', prefixes: 'test/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '011 and 016 merged.' },
   { id: 'req', name: 'req', worktree: 'nieve-req/', prefixes: 'req/', tasks: 'none yet', state: 'merged', stateLabel: 'Merged', note: '012 merged. req/05 and later are not written yet.' },
@@ -341,9 +401,9 @@ export const LANES: Lane[] = [
 ]
 
 export const NEXT: string[] = [
-  'Main is 4f87ee7. 13 PRs merged this morning: test equality, the fusevm flake fix, host operations, library methods and the VM run stack.',
-  'The formatter (#194 to #196) is held with changes requested: it breaks 18 valid examples. Cursor fixes it and adds a corpus round-trip test.',
-  'The planner writes the next tasks: req/05 and later, vm/06 (with host enum values on the VM), host/05 to host/07, set algebra, fmt/04 and fmt/05.',
+  'Main is ea858bf. FuseVM cutover (018, 32 PRs) landed Dec 14 evening. Runtime and compile-time both run on FuseVM.',
+  'The formatter (#194 to #196) is still held with changes requested: it breaks 18 valid examples.',
+  'Write the next tasks: vm/06 Progress, req/05 and later, host/05 to host/07, set algebra, fmt/04 and fmt/05.',
   'Async and the ported luastd corpus start once vm/06 and req/05 are on main.',
-  'Small follow-ups: assert/check evaluates call arguments twice on failure, and the large_file_report latency assert.',
+  'Follow-ups: recalibrate the absolute cold-check guard (~286 ms), FuseVM parallel flakes, routes.nv execution, assert/check double-eval on failure.',
 ]

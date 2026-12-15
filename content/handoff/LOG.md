@@ -342,3 +342,7 @@
   rebase onto `origin/main` `0e94695`, then mark ready and merge bottom-up. Notes in
   `tasks/018-remove-tree-interpreter.md`. Absolute bench guard and FuseVM parallel flakes
   are follow-ups, not blockers.
+
+- planner (Dec 14, 6:04 PM): **Merged 018.** Rebased #215 onto `0e94695`, marked ready,
+  atomic merge of #213–#245 as `ea858bf`. FuseVM is the only engine. Next: write vm/06
+  Progress (and other unwritten tasks); formatter 015 still held.

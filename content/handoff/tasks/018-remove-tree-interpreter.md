@@ -1,4 +1,4 @@
-status: accepted
+status: merged
 lane: vm
 next: stop
 
@@ -360,3 +360,7 @@ benchmark gaps and embedding parity scope. Notes only:
   runs on FuseVM — naming drift, not a behavior bug.
 - `origin/main` moved to `0e94695` (CI/highlight only); dry merge is conflict-free. Rebase
   the stack onto current main before marking ready and merging #213–#245.
+
+Dec 14 (planner): **Merged.** Rebased stack #215 onto `0e94695`, marked #213–#245 ready,
+`gh stack merge 215 --merge --yes` → `ea858bf` at 6:04 PM Managua. Every branch tip is an
+ancestor of `origin/main`. Task status `merged`.
